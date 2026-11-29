@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-28T13:17:10.525Z",
+  "checkedAt": "2026-11-29T13:34:42.911Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 474,
-  "updated": 310,
-  "failed": 164,
+  "updated": 365,
+  "failed": 109,
   "manualRetained": 0,
   "offerAttempts": 489,
   "fallbackUpdated": 0,
@@ -15,14 +15,14 @@
   "sources": {
     "regard.ru": {
       "attempted": 30,
-      "updated": 19,
-      "failed": 11,
+      "updated": 18,
+      "failed": 12,
       "reasons": {
         "http-429": 1,
-        "source-rate-limited": 10
+        "source-rate-limited": 11
       },
       "causes": {
-        "http-429": 10
+        "http-429": 11
       }
     },
     "lifebook-shop.ru": {
@@ -34,10 +34,10 @@
     },
     "kns.ru": {
       "attempted": 183,
-      "updated": 76,
-      "failed": 107,
+      "updated": 132,
+      "failed": 51,
       "reasons": {
-        "product-not-confirmed": 107
+        "product-not-confirmed": 51
       },
       "causes": {}
     },
