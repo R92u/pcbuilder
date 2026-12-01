@@ -1,15 +1,15 @@
 {
-  "checkedAt": "2026-11-30T15:47:35.638Z",
+  "checkedAt": "2026-12-01T22:52:26.678Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 474,
-  "updated": 282,
-  "failed": 192,
+  "updated": 367,
+  "failed": 107,
   "manualRetained": 0,
-  "offerAttempts": 493,
+  "offerAttempts": 490,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
@@ -34,11 +34,11 @@
       "causes": {}
     },
     "kns.ru": {
-      "attempted": 185,
-      "updated": 47,
-      "failed": 138,
+      "attempted": 184,
+      "updated": 132,
+      "failed": 52,
       "reasons": {
-        "product-not-confirmed": 138
+        "product-not-confirmed": 52
       },
       "causes": {}
     },
@@ -122,9 +122,11 @@
       "updated": 0,
       "failed": 1,
       "reasons": {
-        "timeout": 1
+        "robots-unavailable": 1
       },
-      "causes": {}
+      "causes": {
+        "timeout": 1
+      }
     },
     "cybermarket.by": {
       "attempted": 2,
@@ -134,11 +136,11 @@
       "causes": {}
     },
     "dns-shop.ru": {
-      "attempted": 8,
+      "attempted": 6,
       "updated": 0,
-      "failed": 8,
+      "failed": 6,
       "reasons": {
-        "unsupported-source": 8
+        "unsupported-source": 6
       },
       "causes": {}
     },
