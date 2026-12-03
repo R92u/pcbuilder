@@ -1,45 +1,41 @@
 {
-  "checkedAt": "2026-12-01T22:52:26.678Z",
+  "checkedAt": "2026-12-03T04:00:04.837Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 474,
-  "updated": 367,
-  "failed": 107,
+  "updated": 370,
+  "failed": 104,
   "manualRetained": 0,
-  "offerAttempts": 490,
+  "offerAttempts": 488,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
       "attempted": 30,
-      "updated": 21,
-      "failed": 9,
+      "updated": 24,
+      "failed": 6,
       "reasons": {
-        "product-not-confirmed": 2,
-        "http-429": 1,
-        "source-rate-limited": 6
+        "product-not-confirmed": 6
       },
-      "causes": {
-        "http-429": 6
-      }
+      "causes": {}
+    },
+    "kns.ru": {
+      "attempted": 182,
+      "updated": 132,
+      "failed": 50,
+      "reasons": {
+        "product-not-confirmed": 50
+      },
+      "causes": {}
     },
     "lifebook-shop.ru": {
       "attempted": 26,
       "updated": 26,
       "failed": 0,
       "reasons": {},
-      "causes": {}
-    },
-    "kns.ru": {
-      "attempted": 184,
-      "updated": 132,
-      "failed": 52,
-      "reasons": {
-        "product-not-confirmed": 52
-      },
       "causes": {}
     },
     "andpro.ru": {
@@ -125,7 +121,7 @@
         "robots-unavailable": 1
       },
       "causes": {
-        "timeout": 1
+        "network-error": 1
       }
     },
     "cybermarket.by": {
