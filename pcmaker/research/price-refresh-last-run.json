@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-12-04T05:22:44.142Z",
+  "checkedAt": "2026-12-05T13:30:41.734Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 474,
-  "updated": 362,
-  "failed": 112,
+  "updated": 365,
+  "failed": 109,
   "manualRetained": 0,
-  "offerAttempts": 489,
+  "offerAttempts": 490,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
       "attempted": 30,
-      "updated": 15,
-      "failed": 15,
+      "updated": 19,
+      "failed": 11,
       "reasons": {
         "http-429": 1,
-        "source-rate-limited": 14
+        "source-rate-limited": 10
       },
       "causes": {
-        "http-429": 14
+        "http-429": 10
       }
     },
     "lifebook-shop.ru": {
@@ -33,11 +33,11 @@
       "causes": {}
     },
     "kns.ru": {
-      "attempted": 183,
+      "attempted": 184,
       "updated": 132,
-      "failed": 51,
+      "failed": 52,
       "reasons": {
-        "product-not-confirmed": 51
+        "product-not-confirmed": 52
       },
       "causes": {}
     },
@@ -118,9 +118,11 @@
     },
     "ultraprice.by": {
       "attempted": 1,
-      "updated": 1,
-      "failed": 0,
-      "reasons": {},
+      "updated": 0,
+      "failed": 1,
+      "reasons": {
+        "timeout": 1
+      },
       "causes": {}
     },
     "cybermarket.by": {
