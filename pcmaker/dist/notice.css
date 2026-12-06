@@ -53,7 +53,8 @@ html[data-background-tone=light] #toast {
 .notice-in .notice-waves { animation: notice-rim 480ms both; }
 .notice-in .notice-glass { animation: notice-unfold 480ms backwards; }
 .notice-in .notice-label { animation: notice-text 210ms 190ms both; }
-#toast.notice-out { opacity: 0; transition: opacity 150ms ease-out; }
+#toast.notice-out { animation: notice-dismiss 150ms ease-out both; }
+@keyframes notice-dismiss { from { opacity: 1; } to { opacity: 0; } }
 @keyframes notice-rim {
   0% { opacity: 0; }
   13%, 77% { opacity: 1; }
@@ -67,7 +68,7 @@ html[data-background-tone=light] #toast {
 @keyframes notice-text { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   #toast * { animation: none; }
-  #toast.notice-out { transition: none; }
+  #toast.notice-out { animation: none; opacity: 0; }
 }
 @media (forced-colors: active) {
   #toast { --notice-ink: CanvasText; --notice-tint: Canvas; --notice-rim: CanvasText; }

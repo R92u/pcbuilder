@@ -23,7 +23,8 @@ export function createNotice(element, dock) {
     </svg><span class="notice-label"></span>`;
   const label = element.querySelector('.notice-label');
   const nativePopover = typeof element.showPopover === 'function';
-  let timer, listeners, observer;
+  const waveAnimations = element.querySelectorAll('animate');
+  let timer, listeners, observer, dialogObserver, shownAt, leavingAt;
 
   function position() {
     const rect = dock?.getBoundingClientRect();
@@ -40,26 +41,45 @@ export function createNotice(element, dock) {
     element.style.setProperty('--notice-bottom', bottom + 'px');
   }
 
-  function bringForward() {
-    // A modal makes its siblings inert, including live regions.
+  // Moving a popover between modal layers restarts CSS and SVG animations.
+  // Resume both clocks before the browser paints the new layer.
+  function syncMotion() {
+    if (reducedMotion.matches) return;
+    const now = performance.now();
+    const age = now - shownAt;
+    for (const animation of element.getAnimations({subtree:true})) {
+      const start = animation.animationName === 'notice-dismiss' ? leavingAt : shownAt;
+      if (start != null) animation.currentTime = now - start;
+    }
+    if (age < 480) {
+      for (const wave of waveAnimations) wave.beginElementAt(-age / 1000);
+    }
+  }
+
+  function bringForward(raise = false) {
     const dialogs = document.querySelectorAll('dialog[open]');
     const parent = document.activeElement?.closest('dialog[open]') || dialogs[dialogs.length - 1] || document.body;
-    if (nativePopover && element.matches(':popover-open')) element.hidePopover();
-    if (element.parentElement !== parent) parent.append(element);
-    if (nativePopover) element.showPopover();
+    const moved = element.parentElement !== parent;
+    if (moved) parent.append(element);
+    if (nativePopover) {
+      if (!moved && raise && element.matches(':popover-open')) element.hidePopover();
+      if (!element.matches(':popover-open')) element.showPopover();
+    }
     position();
+    if (element.classList.contains('notice-in') && (moved || raise)) syncMotion();
   }
 
   function layerChanged(event) {
     if (event.target === element) return;
-    if (event.type === 'fullscreenchange' || event.target instanceof HTMLDialogElement ||
-        (event.newState === 'open' && event.target.hasAttribute('popover'))) bringForward();
+    if (event.type === 'fullscreenchange' ||
+        (event.newState === 'open' && event.target.hasAttribute('popover'))) bringForward(true);
   }
 
   function hide() {
     listeners.abort();
     listeners = null;
     observer?.disconnect();
+    dialogObserver.disconnect();
     if (nativePopover && element.matches(':popover-open')) element.hidePopover();
     element.hidden = true;
     if (element.parentElement !== document.body) document.body.append(element);
@@ -74,7 +94,13 @@ export function createNotice(element, dock) {
       const options = {capture:true, passive:true, signal:listeners.signal};
       window.addEventListener('resize', position, options);
       document.addEventListener('scroll', position, options);
-      for (const event of ['toggle', 'close', 'fullscreenchange']) document.addEventListener(event, layerChanged, options);
+      // The dialog's toggle/close events arrive after a possible paint. An
+      // attribute observer follows showModal(), close() and Escape before it.
+      dialogObserver ??= new MutationObserver(records => {
+        if (records.some(record => record.target instanceof HTMLDialogElement)) bringForward();
+      });
+      dialogObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+      for (const event of ['toggle', 'fullscreenchange']) document.addEventListener(event, layerChanged, options);
       if (dock) {
         observer ??= new ResizeObserver(position);
         observer.observe(dock);
@@ -85,12 +111,13 @@ export function createNotice(element, dock) {
     bringForward();
     label.textContent = message;
     position();
+    shownAt = performance.now();
+    leavingAt = null;
     element.classList.add('notice-in');
-    if (!reducedMotion.matches) {
-      for (const animation of element.querySelectorAll('animate')) animation.beginElement();
-    }
+    syncMotion();
     timer = setTimeout(() => {
       if (reducedMotion.matches) { hide(); return; }
+      leavingAt = performance.now();
       element.classList.add('notice-out');
       timer = setTimeout(hide, 160);
     }, 3500);

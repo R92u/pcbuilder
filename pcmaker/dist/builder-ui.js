@@ -1,4 +1,4 @@
-import {createNotice} from './notice.js';
+import {createNotice} from './notice.js?v=2';
 const auditDesign=document.body.dataset.auditDesign==='true';
 import './navigation.js';
 import {loadLivePrices} from './live-price-data.js';
@@ -157,7 +157,19 @@ document.querySelectorAll('[data-rgb-mode]').forEach(b=>b.onclick=()=>changeLigh
 document.querySelectorAll('[data-rgb-color]').forEach(b=>b.onclick=()=>changeLighting({mode:'color',color:b.dataset.rgbColor}));
 $('rgb-color').oninput=()=>changeLighting({mode:'color',color:$('rgb-color').value});
 function resetSimulation(){thermalPanel.reset();lastTarget=null;running=false;hasRun=false;elapsed=0;thermals=initialThermals(settings.ambient);scene?.setOptions({running:false});}
-function choosePart(key,id,keepOpen=false){if(id)assemblyPanel.dismissHint();assemblyPanel.chooseRow(key);build[key]=id;resetSimulation();renderBuild();if(!keepOpen)$('catalog-dialog').close();toast(id?`${byId[id].short} добавлен в сборку`:'Компонент убран из сборки');}
+function choosePart(key,id,keepOpen=false){
+ const previous=byId[build[key]],next=byId[id];
+ if(id)assemblyPanel.dismissHint();
+ assemblyPanel.chooseRow(key);
+ build[key]=id;
+ resetSimulation();
+ renderBuild();
+ if(!keepOpen)$('catalog-dialog').close();
+ let message='Компонент убран из сборки';
+ if(next)message=previous?`Заменили ${previous.short} на ${next.short}`:`Добавлено в сборку: ${next.short}`;
+ toast(message);
+ return message;
+}
 const shop=createShop({getBuild:()=>build,getPrices:()=>priceData,getSource:sourceFor,onChoose:(key,id)=>choosePart(key,id,true),beforeOpen:()=>{closeWorkshopMenu(false);closeInspector(false);},icon});
 function openCatalog(key){shop.open(key);}
 $('shop-button').onclick=()=>shop.open();
