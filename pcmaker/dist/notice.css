@@ -1,0 +1,74 @@
+#toast {
+  --notice-tint: rgba(25, 34, 43, .48);
+  --notice-ink: #fff;
+  --notice-rim: rgba(232, 247, 255, .76);
+  position: fixed;
+  inset: auto auto max(var(--notice-bottom, 20px), env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  isolation: isolate;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 24px));
+  margin: 0;
+  padding: 12px 19px;
+  border: 0;
+  border-radius: 16px;
+  overflow: visible;
+  background: transparent;
+  color: var(--notice-ink);
+  text-align: center;
+  font: 550 13px/1.4 PCsans, Arial, sans-serif;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#toast[hidden] { display: none; }
+#toast::backdrop { background: transparent; pointer-events: none; }
+html[data-background-tone=light] #toast {
+  --notice-tint: rgba(235, 243, 249, .55);
+  --notice-ink: #17232c;
+  --notice-rim: rgba(53, 76, 91, .66);
+}
+.notice-glass, .notice-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.notice-glass {
+  border-radius: inherit;
+  background: linear-gradient(155deg, #ffffff24, transparent 56%), var(--notice-tint);
+  border: 1px solid var(--notice-rim);
+  box-shadow: inset 0 1px 0 #ffffff35, 0 4px 16px #0002;
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+}
+.notice-label { position: relative; }
+.notice-waves {
+  fill: none;
+  stroke: var(--notice-rim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.notice-in .notice-waves { animation: notice-rim 480ms both; }
+.notice-in .notice-glass { animation: notice-unfold 480ms backwards; }
+.notice-in .notice-label { animation: notice-text 210ms 190ms both; }
+#toast.notice-out { opacity: 0; transition: opacity 150ms ease-out; }
+@keyframes notice-rim {
+  0% { opacity: 0; }
+  13%, 77% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes notice-unfold {
+  0%, 12% { clip-path: inset(92% 26% 6% round 16px); opacity: 0; }
+  42% { clip-path: inset(38% 8% 15% round 16px); opacity: .63; }
+  100% { clip-path: inset(0 round 16px); opacity: 1; }
+}
+@keyframes notice-text { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #toast * { animation: none; }
+  #toast.notice-out { transition: none; }
+}
+@media (forced-colors: active) {
+  #toast { --notice-ink: CanvasText; --notice-tint: Canvas; --notice-rim: CanvasText; }
+}

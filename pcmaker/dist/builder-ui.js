@@ -1,3 +1,4 @@
+import {createNotice} from './notice.js';
 const auditDesign=document.body.dataset.auditDesign==='true';
 import './navigation.js';
 import {loadLivePrices} from './live-price-data.js';
@@ -105,7 +106,7 @@ function saveWiring(){try{localStorage.setItem('pcmaker-wiring',JSON.stringify({
 }
 function missingWires(){return wiringMissing(build,wireMode,connections,fanLayout);}
 function persist(){try{localStorage.setItem('pcmaker-build',JSON.stringify(build));}catch{}}
-function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timeout);toast.timeout=setTimeout(()=>$('toast').hidden=true,3500);}
+const toast=createNotice($('toast'),document.querySelector('.workplace-overview'));
 function sourceFor(id){const source=sourceData.catalog.find(p=>p.appId===id);return {...source,...byId[id]};}
 function priceFor(id){const p=priceData.items[id];return p&&Number.isFinite(p.price)&&p.price>0?p:null;}
 function setTab(tab,{reveal=true}={}){if(reveal){buildPanel.open();showWorkplaceMode('computer');if(workplace&&tab==='wiring')scene?.view('assembly');}closeWorkshopMenu(false);if(tab==='wiring'||tab==='fans')closeInspector(false);activeTab=tab;for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;if(b.role==='tab')b.setAttribute('aria-selected',active);b.classList.toggle('active',active);}$('parts-panel').hidden=tab!=='parts';$('simulation-panel').hidden=tab!=='simulation';$('wiring-panel').hidden=tab!=='wiring';$('fans-panel').hidden=tab!=='fans';$('fans-button').setAttribute('aria-pressed',String(tab==='fans'));renderWiring();fanUI.render();}
