@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-12-09T18:04:02.749Z",
+  "checkedAt": "2026-12-10T19:54:21.340Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 474,
-  "updated": 367,
-  "failed": 107,
+  "updated": 364,
+  "failed": 110,
   "manualRetained": 0,
   "offerAttempts": 490,
   "fallbackUpdated": 0,
@@ -15,15 +15,14 @@
   "sources": {
     "regard.ru": {
       "attempted": 30,
-      "updated": 20,
-      "failed": 10,
+      "updated": 17,
+      "failed": 13,
       "reasons": {
-        "product-not-confirmed": 2,
         "http-429": 1,
-        "source-rate-limited": 7
+        "source-rate-limited": 12
       },
       "causes": {
-        "http-429": 7
+        "http-429": 12
       }
     },
     "lifebook-shop.ru": {
