@@ -1,3 +1,4 @@
+import {reducedMotion} from './motion-preference.js';
 function outline(width, height, wavelength, project = (x, y) => [x, y], sweep = 1, startAtFront = false) {
   const inset = 2;
   const radius = Math.min(26, width / 2 - inset, height / 2 - inset);
@@ -54,7 +55,6 @@ const groups = [
 const selection = ':scope > button:is([aria-selected=true], [aria-pressed=true], .active)';
 const previous = new WeakMap();
 const running = new WeakMap();
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function directedOutline(rect, vertical, forward, front) {
   const {x, y, width, height} = rect;
@@ -70,6 +70,10 @@ function stopTrace(group) {
   running.delete(group);
   group.removeAttribute('data-wave-tracing');
 }
+
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) document.querySelectorAll('[data-wave-tracing]').forEach(stopTrace);
+});
 
 function traceSelection(group, from, to) {
   const dx = to.x + to.width / 2 - from.x - from.width / 2;
@@ -120,11 +124,12 @@ function traceSelection(group, from, to) {
   next.animate([{opacity: 0}, {opacity: 0, offset: .2}, {opacity: 1}], options);
   group.setAttribute('data-wave-tracing', '');
   running.set(group, {layer, line});
-  line.animate([
+  const sweep = line.animate([
     dash(0, startLength),
     {...dash(startLength * .65, arrival), offset: .38},
     dash(arrival, total)
-  ], options).onfinish = () => {
+  ], options);
+  sweep.oncancel = sweep.onfinish = () => {
     if (running.get(group)?.layer === layer) stopTrace(group);
   };
 }
@@ -152,7 +157,7 @@ function measureSelection(group) {
   group.setAttribute('data-wave-selection', '');
   const target = {width, height, x, y, button};
   previous.set(group, target);
-  if (last && last.button !== button && (x !== last.x || y !== last.y) && !reducedMotion.matches) {
+  if (last && last.button !== button && (x !== last.x || y !== last.y) && !reducedMotion.matches && typeof SVGElement.prototype.animate === 'function') {
     traceSelection(group, last, target);
   } else {
     stopTrace(group);

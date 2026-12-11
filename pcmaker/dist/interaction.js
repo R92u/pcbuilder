@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {cableSources} from './wiring.js';
-import {cableCurve,beginCableDrag,cableDragPoint,cablePreviewPoints} from './cable-geometry.js';
+import {previewTube,beginCableDrag,cableDragPoint,cablePreviewPoints} from './cable-geometry.js';
 
 // Pointer Events work with a mouse, pen or touch. Orbiting is suspended only
 // while a plug is held. A drag starts at the cable's physical source socket.
@@ -36,7 +36,7 @@ export const interactionMethods={
   window.addEventListener('keydown',this.cancelOnEscape);
  },
  clearLooseCable(){
-  this.endCableDrag(null,true);
+  this.looseDirty=false;this.endCableDrag(null,true);
   if(this.looseCable){this.looseCable.removeFromParent();this.looseCable.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});this.looseCable=null;}
   this.plugHandle?.remove();this.plugHandle=null;this.sourceMarker?.remove();this.sourceMarker=null;this.looseSpec=null;
  },
@@ -98,7 +98,7 @@ export const interactionMethods={
   drag.snapped=drag.source.ids.includes(target);
   if(drag.snapped){this.looseSpec=drag.source.cables.find(c=>c.id===target);drag.cableId=target;this.looseEnd.set(...this.looseSpec.points.at(-1));}
   else{const pointer=new THREE.Vector2((ev.clientX-rect.left)/rect.width*2-1,-(ev.clientY-rect.top)/rect.height*2+1),next=cableDragPoint(this.camera,pointer,drag);if(next)this.looseEnd.copy(this.root.worldToLocal(next));}
-  this.syncDraggedWires();this.drawLooseCable();
+  this.syncDraggedWires();this.looseDirty=true;
   for(const marker of this.markers)marker.button.classList.toggle('drop-ready',marker.button.dataset.port===target&&drag.snapped);
  },
  drawLooseCable(){
@@ -106,15 +106,18 @@ export const interactionMethods={
   const visible=!!this.dragging&&this.looseEnd.distanceTo(this.sourcePosition)>.015;
   this.looseCable.visible=visible;
   if(!visible){this.updatePlugHandle();return;}
-  const curve=cableCurve(cablePreviewPoints(this.looseSpec,this.looseEnd,this.dragging.snapped),.09);
-  this.looseTube.geometry.dispose();this.looseTube.geometry=new THREE.TubeGeometry(curve,96,Math.max(.018,this.looseSpec.radius*Math.sqrt(this.looseSpec.strands)),6,false);
-  this.plug.position.copy(this.looseEnd);this.plug.lookAt(this.root.localToWorld(curve.getPoint(.94)));this.updatePlugHandle();
+  const points=cablePreviewPoints(this.looseSpec,this.looseEnd,this.dragging.snapped);
+  const radius=Math.max(.018,this.looseSpec.radius*Math.sqrt(this.looseSpec.strands));
+  const guide=new THREE.Vector3(),old=this.looseTube.geometry;
+  this.looseTube.geometry=previewTube(points,radius,guide,old);
+  if(old!==this.looseTube.geometry)old.dispose();
+  this.plug.position.copy(this.looseEnd);this.plug.lookAt(this.root.localToWorld(guide));this.updatePlugHandle();
  },
  updatePlugHandle(){
-  if(this.sourceMarker){const source=this.root.localToWorld(this.sourcePosition.clone()).project(this.camera);this.sourceMarker.style.left=(source.x*.5+.5)*this.container.clientWidth+'px';this.sourceMarker.style.top=(-source.y*.5+.5)*this.container.clientHeight+'px';this.sourceMarker.hidden=!!this.plugHandle&&!this.dragging||source.z>1||source.z< -1||Math.abs(source.x)>1||Math.abs(source.y)>1;}
+  if(this.sourceMarker){const source=this.root.localToWorld(this.sourcePosition.clone()).project(this.camera);this.sourceMarker.style.left=(source.x*.5+.5)*(this.viewportWidth??this.container.clientWidth)+'px';this.sourceMarker.style.top=(-source.y*.5+.5)*(this.viewportHeight??this.container.clientHeight)+'px';this.sourceMarker.hidden=!!this.plugHandle&&!this.dragging||source.z>1||source.z< -1||Math.abs(source.x)>1||Math.abs(source.y)>1;}
   if(!this.plugHandle||!this.looseEnd)return;
   const p=this.root.localToWorld(this.looseEnd.clone()).project(this.camera);
-  this.plugHandle.style.left=(p.x*.5+.5)*this.container.clientWidth+'px';this.plugHandle.style.top=(-p.y*.5+.5)*this.container.clientHeight+'px';
+  this.plugHandle.style.left=(p.x*.5+.5)*(this.viewportWidth??this.container.clientWidth)+'px';this.plugHandle.style.top=(-p.y*.5+.5)*(this.viewportHeight??this.container.clientHeight)+'px';
   this.plugHandle.hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
  },
  dropPortAt(x,y){

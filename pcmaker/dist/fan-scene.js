@@ -3,10 +3,10 @@ import {resolve} from './catalog.js';
 import {caseLighting} from './lighting.js';
 import {caseLayout} from './layout.js';
 import {fanMounts,sanitizeFanLayout,fanBasis,fanHub,placementError,fanBranchRoute,fanGeometryKey,fanMountRails} from './fan-layout.js';
-import {cableCurve} from './cable-geometry.js';
+import {routeTube} from './cable-geometry.js';
 import {batchSolids} from './model.js';
 
-function dispose(group){group?.removeFromParent();group?.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}
+function dispose(group){group?.removeFromParent();group?.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.material?.dispose();});}
 export const fanSceneMethods={
  setFanLayout(layout){
   this.endFanDrag(null,true);
@@ -68,7 +68,7 @@ export const fanSceneMethods={
  },
  updateFanMarkers(){
   if(!this.fanEditing)return;
-  const w=this.container.clientWidth,h=this.container.clientHeight;
+  const w=this.viewportWidth??this.container.clientWidth,h=this.viewportHeight??this.container.clientHeight;
   for(const {button,slot} of this.fanMarkers||[]){const p=this.root.localToWorld(new THREE.Vector3(...slot.position)).project(this.camera);button.style.left=(p.x*.5+.5)*w+'px';button.style.top=(-p.y*.5+.5)*h+'px';button.hidden=p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;}
  },
  bindFanDrag(button,spec){
@@ -108,7 +108,7 @@ export const fanSceneMethods={
   for(const fan of this.fanLayout||[]){
    const id=fan.direction==='in'?'frontFan':'rearFan';if(!active.includes(id)&&selected!==id)continue;
    const route=fanBranchRoute(this.currentBuild,fan);
-   const curve=cableCurve(route,.04),mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.008,5,false),new THREE.MeshStandardMaterial({color:0x262b31,roughness:.85}));this.wires.add(mesh);
+   const mesh=new THREE.Mesh(routeTube(route,.008,5,.04),new THREE.MeshStandardMaterial({color:0x262b31,roughness:.85}));this.wires.add(mesh);
   }
  },
  makeFanFlows(){

@@ -1,3 +1,4 @@
+import {reducedMotion} from './motion-preference.js';
 import {createComponentOutline} from './component-outline.js';
 import * as THREE from 'three';
 import {CPU_CENTER,GPU_TOP,caseLayout} from './layout.js';
@@ -13,7 +14,7 @@ const layouts={
  case:[[0,2.38,0],[1,1,1]]
 };
 export function createAssemblyGuides(root,container){
- const meshes={},point=new THREE.Vector3(),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const meshes={},point=new THREE.Vector3();
  for(const [key,[position,size]] of Object.entries(layouts)){
   const material=new THREE.LineBasicMaterial({color:0xe2e4e6,transparent:true,depthWrite:false,toneMapped:false});
   const lines=[];
@@ -46,7 +47,7 @@ export function createAssemblyGuides(root,container){
   outline?.select(object||null);
  }
  return {
-  get pulsing(){return !motion.matches&&[...always].some(key=>!build[key]&&key!==selected);},
+  get pulsing(){return !reducedMotion.matches&&[...always].some(key=>!build[key]&&key!==selected);},
   setBuild(value,parts,groups){
    build=value;componentGroups=groups;updateOutline();
    const frame=caseLayout(parts.case,parts.gpu,parts.cooler);
@@ -54,16 +55,17 @@ export function createAssemblyGuides(root,container){
    meshes.case.scale.set(frame.side-frame.back,4.65,frame.depth);
   },
   select(key,text){selected=key;updateOutline();label.textContent=text||'';label.hidden=!key;},
-  frame(time,camera){
+  frame(time,camera,width,height){
    for(const [key,mesh] of Object.entries(meshes)){
     const active=key===selected;mesh.visible=!build[key]&&(active||always.has(key));
-    if(mesh.visible){mesh.material.opacity=active?.98:.35+(motion.matches?0:.09*Math.sin(time*.002));mesh.material.depthTest=!active;mesh.renderOrder=active?4:0;}
+    if(mesh.visible){mesh.material.opacity=active?.98:.35+(reducedMotion.matches?0:.09*Math.sin(time*.002));mesh.material.depthTest=!active;mesh.renderOrder=active?4:0;}
    }
    if(!selected||!layouts[selected])return;
    point.copy(meshes[selected].position);root.localToWorld(point);point.project(camera);
-   const x=(point.x*.5+.5)*container.clientWidth,y=(.5-point.y*.5)*container.clientHeight;
+   width??=container.clientWidth;height??=container.clientHeight;
+   const x=(point.x*.5+.5)*width,y=(.5-point.y*.5)*height;
    label.hidden=Math.abs(point.x)>.98||Math.abs(point.y)>.98||Math.abs(point.z)>1;
-   label.classList.toggle('flip',x>container.clientWidth*.56);
+   label.classList.toggle('flip',x>width*.56);
    label.style.left=x+'px';label.style.top=y+'px';
   },
   drawOutline(renderer,scene,camera){outline?.render(renderer,scene,camera);},

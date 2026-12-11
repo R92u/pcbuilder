@@ -1,5 +1,6 @@
 import {createChairModel,chairPlacement} from './chair-model.js?v=quality-20261122';
-import {DESK_Y as deskY,deskMatLayout,surfaceHeight,connectionModes} from './peripheral-connections.js';
+import {DESK_Y as deskY,deskMatLayout,deskPlacement,connectionModes} from './peripheral-connections.js';
+import {hardwareFinish} from './surfaces.js';
 import {createDeskMat} from './desk-mat-model.js';
 import {PeripheralCables} from './peripheral-cables.js';
 import * as THREE from 'three';
@@ -19,7 +20,7 @@ function label(g,text,w,h,x,y,z,rotation=[0,0,0],color='#b6bdc1'){
  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.7,polygonOffset:true,polygonOffsetFactor:-1}));m.position.set(x,y,z);m.rotation.set(...rotation);g.add(m);
 }
-function monitor(p){
+export function monitor(p){
  const g=new THREE.Group(),[w,d,h]=p.dimensions.map(v=>v/100),style=peripheralAppearance(p),screenH=Math.min((p.bodyHeight||1000)/100-.10,(w-.10)/p.ratio),bodyH=p.bodyHeight?p.bodyHeight/100:screenH+.10,bodyY=h-bodyH/2,body=plastic(style.body),bezel=plastic(style.bezel||style.body),metal=plastic(style.body),panelZ=-d*.08;
  const baseW=Math.min(w*.48,p.stand==='l'?2.45:3.15),baseD=d*.94;
  if(p.stand==='angular'){
@@ -40,21 +41,20 @@ function monitor(p){
  if(p.curved){const pos=surface.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,x*x/30);}surface.computeVertexNormals();}
  if(!p.curved)box(screen,w,bodyH,.025,0,0,.08,bezel);
  const display=new THREE.Mesh(surface,new THREE.MeshBasicMaterial({map:texture}));display.userData.monitorDisplay=true;display.position.z=.105;screen.add(display);
- // Match the bent panel with a segmented rear shell and flush edge strips.
- const segments=p.curved?32:1;
- const shell=new THREE.InstancedMesh(new THREE.BoxGeometry(w/segments+.006,bodyH,.16),body,segments);
- const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(w/segments+.008,.05,.19),bezel,2*segments);
- const segment=new THREE.Object3D();
- for(let i=0;i<segments;i++){
-  const x=-w/2+w/segments*(i+.5),z=p.curved?x*x/30:0;
-  segment.rotation.y=p.curved?-Math.atan(x/15):0;
-  segment.position.set(x,0,z-.01);segment.updateMatrix();shell.setMatrixAt(i,segment.matrix);
-  for(const side of [-1,1]){
-   segment.position.set(x,side*bodyH/2,z);segment.updateMatrix();
-   rails.setMatrixAt(2*i+(side>0?1:0),segment.matrix);
+ // Deform the actual shell, rails and display along the same curve.
+ // Tangent-aligned boxes leave open seams on an ultrawide monitor.
+ const strip=(height,depth,y,z,material)=>{
+  const geometry=new THREE.BoxGeometry(w,height,depth,p.curved?40:1);
+  if(p.curved){
+   const pos=geometry.attributes.position;
+   for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+pos.getX(i)**2/30);
+   geometry.computeVertexNormals();
   }
- }
- for(const batch of [shell,rails]){batch.castShadow=batch.receiveShadow=true;screen.add(batch);}
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(0,y,z);mesh.castShadow=mesh.receiveShadow=true;screen.add(mesh);
+ };
+ strip(bodyH,.16,0,-.01,body);
+ for(const sign of [-1,1])strip(.05,.19,sign*bodyH/2,0,bezel);
  for(const sign of [-1,1])box(screen,.045,bodyH,.19,sign*w/2,0,p.curved?w*w/120:0,bezel);
  label(screen,p.brand||'xiaomi',.48,.065,0,-bodyH/2+.04,.11,[0,0,0],p.colors.includes('white')&&p.id!=='mpg321w'?'#68767b':'#b6bdc1');
  g.userData.cableStarts={};let index=0;
@@ -93,12 +93,17 @@ export class WorkplaceScene extends PCScene{
  constructor(container,build,options={}){
   super(container);this.controls.maxDistance=110;this.controls.minDistance=2;this.controls.enablePan=true;this.camera.far=220;this.camera.updateProjectionMatrix();if(build){this.setBuild(build);this.setFanLayout(options.fans);}this.collectLights();this.setLighting(options.lighting);
   this.root.rotation.y=-Math.PI/2;this.root.position.set(6,deskY-.045,-.6);this.contact.position.y=.047;
-  for(const light of this.scene.children.filter(o=>o.isLight&&!o.isHemisphereLight)){light.position.add(this.root.position);if(light.target){light.target.position.copy(this.root.position);this.scene.add(light.target);}}
-  this.scene.children.filter(o=>o.isGridHelper).forEach(o=>o.removeFromParent());
-  this.desk=new THREE.Group();this.scene.add(this.desk);box(this.desk,18,.24,8,0,deskY-.12,0,plastic('#414a4d'));
+  for(const light of this.scene.children.filter(o=>o.isLight&&!o.isHemisphereLight)){light.position.applyQuaternion(this.root.quaternion).add(this.root.position);if(light.target){light.target.position.copy(this.root.position);this.scene.add(light.target);}}
+  this.grid.visible=false;
+  // Include the whole desk in the directional light frustum.
+  const key=this.shadowLight;
+  key.target.position.set(0,deskY,0);key.position.copy(key.target.position).add(new THREE.Vector3(-9,16,10));
+  Object.assign(key.shadow.camera,{left:-11,right:11,top:9,bottom:-9});key.shadow.camera.updateProjectionMatrix();
+  this.desk=new THREE.Group();this.scene.add(this.desk);box(this.desk,18,.24,8,0,deskY-.12,0,hardwareFinish(new THREE.MeshStandardMaterial({color:0x43464c,roughness:.88,metalness:.08})));
   for(const x of [-8,8])for(const z of [-3,3])box(this.desk,.25,deskY-.24,.25,x,(deskY-.24)/2,z,plastic('#1d252a'));
   this.setKeyboardLighting();try{this.setKeyboardLighting(JSON.parse(localStorage.getItem('pcmaker-keyboard-lighting')));}catch{}
   this.keyboardLightingListener=e=>this.setKeyboardLighting(e.detail);document.addEventListener('pcmaker:keyboard-lighting',this.keyboardLightingListener);
+  this.textureLoaded=()=>{this.frameDirty=true;};
   this.peripheralRoot=new THREE.Group();this.scene.add(this.peripheralRoot);this.externalCables=new PeripheralCables(this);this.workplaceReady=true;this.focus('all');
   this.renderer.domElement.addEventListener('pointerdown',e=>{this.workplaceDown={x:e.clientX,y:e.clientY,button:e.button};});
   this.renderer.domElement.addEventListener('pointerup',e=>{const s=this.workplaceDown;this.workplaceDown=null;if(!s||s.button!==0||this.fanEditing||this.dragging||Math.hypot(e.clientX-s.x,e.clientY-s.y)>5)return;const r=container.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),this.camera);for(const hit of ray.intersectObject(this.peripheralRoot,true)){let node=hit.object;while(node&&!node.userData.productId)node=node.parent;if(node){this.onProduct?.(node.userData.productId);break;}}});
@@ -116,7 +121,7 @@ export class WorkplaceScene extends PCScene{
   if(matChanged){
    const product=peripheralById[selected.mat];
    this.matLayout=deskMatLayout(product);
-   const texture=product?new THREE.TextureLoader().load('./assets/peripherals/'+product.id+'.webp'):null;
+   const texture=product?new THREE.TextureLoader().load('./assets/peripherals/'+product.id+'.webp',this.textureLoaded):null;
    if(texture){texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());}
    const mat=createDeskMat(product,this.matLayout,texture);
    mat.position.set(this.matLayout.x,deskY,this.matLayout.z);this.peripheralRoot.add(mat);
@@ -125,15 +130,23 @@ export class WorkplaceScene extends PCScene{
   for(const [key,id] of Object.entries(selected)){
    if(key==='mat')continue;
    if(previous?.[key]===id){
-    if(matChanged&&(key==='mouse'||key==='keyboard')){
+    if(matChanged&&key!=='chair'){
      const group=this.peripheralRoot.children.find(item=>item.userData.productId===id);
-     group.position.y=surfaceHeight(group.position.x,group.position.z,this.matLayout)-group.userData.bottom;
+     group.position.set(...deskPlacement(peripheralById[id],this.matLayout));
+     group.position.y-=group.userData.bottom;
     }
     continue;
    }
-   const p=peripheralById[id],group=key==='monitor'?monitor(p):key==='keyboard'?keyboard(p):key==='chair'?createChairModel(p):mouse(p);if(key==='mouse'&&!group.userData.cableStart&&connectionModes(p).includes('usb')){const pos=[0,.10,-p.dimensions[1]/200];box(group,.09,.04,.025,...pos,plastic('#080d10'));group.userData.cableStart=pos;}group.userData.productId=id;const support=key==='monitor'?deskY:surfaceHeight(key==='mouse'?1.8:-1.9,2,this.matLayout);
+   const p=peripheralById[id],group=key==='monitor'?monitor(p):key==='keyboard'?keyboard(p,{onLoad:this.textureLoaded}):key==='chair'?createChairModel(p):mouse(p,{onLoad:this.textureLoaded});if(key==='mouse'&&!group.userData.cableStart&&connectionModes(p).includes('usb')){const pos=[0,.10,-p.dimensions[1]/200];box(group,.09,.04,.025,...pos,plastic('#080d10'));group.userData.cableStart=pos;}group.userData.productId=id;
    group.userData.deskCategory=key;group.userData.bottom=new THREE.Box3().setFromObject(group).min.y;
-   group.position.set(key==='mouse'?1.8:-1.9,support-group.userData.bottom,key==='monitor'?-1.45:2.0);if(key==='chair'){const placement=chairPlacement();group.position.set(...placement.position);group.position.y+=group.userData.floorOffset;group.rotation.y=placement.rotation;}this.peripheralRoot.add(group);if(key==='keyboard'){this.keyboardModel=group;group.userData.updateLighting(this.keyboardLighting||sanitizeKeyboardLighting(),this.last||0);document.dispatchEvent(new CustomEvent('pcmaker:keyboard-selected',{detail:id}));}}
+   if(key==='chair'){
+    const placement=chairPlacement();
+    group.position.set(...placement.position);group.position.y+=group.userData.floorOffset;group.rotation.y=placement.rotation;
+   }else{
+    group.position.set(...deskPlacement(p,this.matLayout));
+    group.position.y-=group.userData.bottom;
+   }
+   this.peripheralRoot.add(group);if(key==='keyboard'){this.keyboardModel=group;group.userData.updateLighting(this.keyboardLighting||sanitizeKeyboardLighting(),this.last||0);document.dispatchEvent(new CustomEvent('pcmaker:keyboard-selected',{detail:id}));}}
   this.connectPeripherals();
  }
  connectPeripherals(){this.externalCables?.refresh();}

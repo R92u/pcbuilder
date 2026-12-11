@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import {resolve} from './catalog.js';
 import {peripheralById} from './peripherals.js';
-import {cableCurve,beginCableDrag,cableDragPoint} from './cable-geometry.js';
-import {connectionModes,connectionLabels,connectionError,sanitizeConnections,defaultWaypoints,supportedPoints,surfaceHeight,routeError,ROUTE_Y,WIRE_RADIUS} from './peripheral-connections.js';
+import {routeTube,cableCurve,beginCableDrag,cableDragPoint} from './cable-geometry.js';
+import {connectionModes,connectionLabels,connectionError,sanitizeConnections,deviceWaypoints,liftCrossings,supportedPoints,surfaceHeight,routeError,ROUTE_Y,WIRE_RADIUS} from './peripheral-connections.js';
 
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plugReach={monitor:.56,keyboard:.46,mouse:.34};
 const names={monitor:'Монитор',keyboard:'Клавиатура',mouse:'Мышь'},storage='pcmaker-peripheral-cables-v1';
 function clear(g){for(const c of [...g.children]){c.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});c.removeFromParent();}}
 function line(group,points,color=0x151b20,radius=.025){
- if(points.length<2)return;
- const geometry=new THREE.TubeGeometry(cableCurve(points,.12),Math.max(48,points.length*10),radius,6,false);
+ if(points.length<2||points.every(p=>p.every((v,i)=>Math.abs(v-points[0][i])<1e-6)))return;
+ const geometry=routeTube(points,radius,6,.12);
  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.65}));mesh.castShadow=true;group.add(mesh);return mesh;
 }
 export class PeripheralCables{
@@ -35,8 +36,8 @@ export class PeripheralCables{
   for(const [key,p] of Object.entries(this.products)){const modes=connectionModes(p);if(!modes.includes(this.modes[key]))this.modes[key]=modes[0];}
   this.draw();this.save();this.renderPanel();this.rebuildMarkers();
  }
- source(key){const group=this.groups[key],p=this.products[key];if(!group||!p)return null;
-  const local=group.userData.cableStarts?.[this.modes[key]]||group.userData.cableStart||[0,.10,-p.dimensions[1]/200];return group.localToWorld(new THREE.Vector3(...local));
+ source(key,mode=this.modes[key]){const group=this.groups[key],p=this.products[key];if(!group||!p)return null;
+  const local=group.userData.cableStarts?.[mode]||group.userData.cableStart||[0,.10,-p.dimensions[1]/200];return group.localToWorld(new THREE.Vector3(...local));
  }
  target(port){return port.node.getWorldPosition(new THREE.Vector3());}
  entry(key,a){
@@ -45,26 +46,33 @@ export class PeripheralCables{
  }
  obstacles(){const boxes=[this.footprint()];for(const [key,p] of Object.entries(this.products)){const g=this.groups[key],w=key==='monitor'?Math.min(p.dimensions[0]/100*.48,p.stand==='l'?2.45:3.15):p.dimensions[0]/100,d=p.dimensions[1]/100*(key==='monitor'?.94:1);boxes.push({minX:g.position.x-w/2-.04,maxX:g.position.x+w/2+.04,minZ:g.position.z-d/2-.04,maxZ:g.position.z+d/2+.04});}return boxes;}
  footprint(){const b=new THREE.Box3().setFromObject(this.scene.caseGroup);return {minX:b.min.x-.06,maxX:b.max.x+.06,minZ:b.min.z-.06,maxZ:b.max.z+.06};}
- route(key,c){
-  const a=this.source(key).toArray(),target=this.ports.find(p=>p.id===c.port);if(!target)return [];
-  const b=this.target(target).toArray(),outside=b[0]+.38;
+ route(key,c,installed=[]){
+  const a=this.source(key,c.mode).toArray(),target=this.ports.find(p=>p.id===c.port);if(!target)return [];
+  const b=this.target(target).toArray(),outside=b[0]+plugReach[key];
   let points=c.points;
   // Fixed source exit and final plug approach cannot be moved away from sockets.
   const entry=this.entry(key,a),exit=[outside,ROUTE_Y,b[2]];
   const obstacles=this.obstacles();
-  if(!points?.length||routeError([entry,...points,exit],obstacles))points=defaultWaypoints(entry,exit,obstacles);
+  if(!points?.length||routeError([entry,...points,exit],obstacles))points=deviceWaypoints(key,entry,exit,obstacles);
   if(!points)return [];
   c.points=points;
   const lead=[a[0],a[1],key==='monitor'?entry[2]:a[2]-.15];
-  return [a,lead,...supportedPoints([entry,...points,exit],this.scene.matLayout),[outside,b[1],b[2]],b];
+  const bed=liftCrossings(supportedPoints([entry,...points,exit],this.scene.matLayout),installed);
+  installed.push(bed);
+  return [a,lead,...bed,[outside,b[1],b[2]],b];
  }
  draw(){
   this.scene.invalidateShadows();
   clear(this.wires);this.wires.visible=!this.hidden;
+  const installed=[];this.paths={};
   for(const [key,c] of Object.entries(this.connections)){
    if(c.mode==='bluetooth')continue;
    const target=this.ports.find(p=>p.id===c.port);if(!target)continue;
-   if(c.mode!=='receiver')line(this.wires,this.route(key,c),this.edit&&key===this.selected?0xb9c5cb:0x182025);
+   if(c.mode!=='receiver'){
+    const path=this.route(key,c,installed);
+    this.paths[key]=path;
+    line(this.wires,path,this.edit&&key===this.selected?0xb9c5cb:0x182025);
+   }
    const pos=this.target(target),plug=new THREE.Mesh(new THREE.BoxGeometry(c.mode==='receiver'?.18:.13,.075,.13),new THREE.MeshStandardMaterial({color:0x232d33,roughness:.6}));plug.position.copy(pos).add(new THREE.Vector3(.065,0,0));this.wires.add(plug);
   }
   this.groups?.monitor?.traverse(o=>{if(o.userData.monitorDisplay)o.material.color.set(this.connections.monitor?0xffffff:0x172127);});
@@ -81,7 +89,7 @@ export class PeripheralCables{
   }
   this.connections[key]=c;
   this.message=names[key]+': подключение установлено · '+connectionLabels[mode];this.draw();this.save();this.renderPanel();this.rebuildMarkers();
-  if(wired)this.scene.playCableFlight?.(cableCurve(path,.12).getSpacedPoints(72));
+  if(wired)this.scene.playCableFlight?.(cableCurve(this.paths[key],.12).getSpacedPoints(72));
   return true;
  }
  say(text){this.message=text;const status=this.panel.querySelector('[role=status]');if(status)status.textContent=text;}
@@ -100,7 +108,7 @@ export class PeripheralCables{
    case 'view':this.scene.focus('connections');return;
    case 'edit':this.edit=!this.edit;this.hidden=false;if(this.edit)this.scene.focus('desk-cables');break;
    case 'reset':if(c)c.points=[];break;
-   case 'add':if(c&&c.points.length<8){const a=c.points.at(-1),b=this.target(this.ports.find(t=>t.id===c.port));if(a)c.points.push([(a[0]+b.x+.38)/2,ROUTE_Y,(a[2]+b.z)/2]);}else this.message='Можно добавить до восьми точек.';break;
+   case 'add':if(c&&c.points.length<8){const a=c.points.at(-1),b=this.target(this.ports.find(t=>t.id===c.port));if(a)c.points.push([(a[0]+b.x+plugReach[this.selected])/2,ROUTE_Y,(a[2]+b.z)/2]);}else this.message='Можно добавить до восьми точек.';break;
   }
   this.draw();this.save();this.renderPanel();this.rebuildMarkers();
  }
@@ -123,10 +131,10 @@ export class PeripheralCables{
    this.bindDrag(b,()=>({kind:'point',key:this.selected,index}));b.onkeydown=ev=>{if(ev.key==='Delete'){if(c.points.length>1)c.points.splice(index,1);}else{const delta={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(!delta)return;this.movePoint(index,c.points[index][0]+delta[0],c.points[index][2]+delta[1]);}ev.preventDefault();this.draw();this.save();this.rebuildMarkers();this.markers.filter(m=>m.kind==='external-point')[Math.min(index,c.points.length-1)]?.button.focus();};
   }));this.update();
  }
- bindDrag(b,spec){b.onpointerdown=ev=>{if(ev.button||this.scene.dragging||this.scene.fanEditing)return;const s=spec();if(s.kind==='plug'&&['bluetooth',undefined].includes(this.modes[s.key])){this.selected=s.key;this.open(true);return;}ev.preventDefault();ev.stopPropagation();this.selected=s.key;this.edit=s.kind==='point';this.opened=true;this.panel.hidden=false;this.launch.setAttribute('aria-expanded','true');this.renderPanel();const origin=s.kind==='point'?new THREE.Vector3(...this.connections[s.key].points[s.index]):this.source(s.key);this.drag={...s,id:ev.pointerId,button:b,start:[ev.clientX,ev.clientY],origin,old:this.connections[s.key]?.points.map(p=>[...p]),...beginCableDrag(this.scene.camera,origin,this.pointer(ev))};this.scene.controls.autoRotate=false;this.scene.controls.enabled=false;b.setPointerCapture(ev.pointerId);this.update();};b.onpointermove=ev=>this.moveDrag(ev);b.onpointerup=ev=>this.endDrag(ev);b.onpointercancel=()=>this.endDrag(null,true);b.onlostpointercapture=()=>{if(this.drag)this.endDrag(null,true);};}
+ bindDrag(b,spec){b.onpointerdown=ev=>{if(ev.button||this.scene.dragging||this.scene.fanEditing)return;const s=spec();if(s.kind==='plug'&&['bluetooth',undefined].includes(this.modes[s.key])){this.selected=s.key;this.open(true);return;}ev.preventDefault();ev.stopPropagation();this.selected=s.key;this.edit=s.kind==='point';this.opened=true;this.panel.hidden=false;this.launch.setAttribute('aria-expanded','true');this.renderPanel();const origin=s.kind==='point'?new THREE.Vector3(...this.connections[s.key].points[s.index]):this.source(s.key);this.scene.frameDirty=true;this.drag={...s,id:ev.pointerId,button:b,start:[ev.clientX,ev.clientY],origin,old:this.connections[s.key]?.points.map(p=>[...p]),...beginCableDrag(this.scene.camera,origin,this.pointer(ev))};this.scene.controls.autoRotate=false;this.scene.controls.enabled=false;b.setPointerCapture(ev.pointerId);this.update();};b.onpointermove=ev=>this.moveDrag(ev);b.onpointerup=ev=>this.endDrag(ev);b.onpointercancel=()=>this.endDrag(null,true);b.onlostpointercapture=()=>{if(this.drag)this.endDrag(null,true);};}
  pointer(ev){const r=this.scene.container.getBoundingClientRect();return new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);}
  nearest(ev){let best=null,dist=22;for(const m of this.markers.filter(m=>m.port&&!m.button.hidden)){if(m.button.disabled)continue;const r=m.button.getBoundingClientRect(),d=Math.hypot(ev.clientX-r.x-r.width/2,ev.clientY-r.y-r.height/2);if(d<dist){dist=d;best=m.port;}}return best;}
- movePoint(index,x,z){const c=this.connections[this.selected],points=c.points.map(p=>[...p]);points[index]=[x,ROUTE_Y,z];const a=this.source(this.selected),b=this.target(this.ports.find(p=>p.id===c.port));const err=routeError([this.entry(this.selected,a.toArray()),...points,[b.x+.38,ROUTE_Y,b.z]],this.obstacles());if(err){this.say(err);return false;}c.points=points;return true;}
+ movePoint(index,x,z){const c=this.connections[this.selected],points=c.points.map(p=>[...p]);points[index]=[x,ROUTE_Y,z];const a=this.source(this.selected,c.mode),b=this.target(this.ports.find(p=>p.id===c.port));const err=routeError([this.entry(this.selected,a.toArray()),...points,[b.x+plugReach[this.selected],ROUTE_Y,b.z]],this.obstacles());if(err){this.say(err);return false;}c.points=points;return true;}
  moveDrag(ev){const d=this.drag;if(!d||d.id!==ev.pointerId)return;ev.preventDefault();d.moved=Math.hypot(ev.clientX-d.start[0],ev.clientY-d.start[1])>4||d.moved;
   if(d.kind==='point'){const ray=new THREE.Raycaster();ray.setFromCamera(this.pointer(ev),this.scene.camera);const hit=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-ROUTE_Y),new THREE.Vector3());if(hit&&this.movePoint(d.index,hit.x,hit.z)){this.draw();this.update();}return;}
   const port=this.nearest(ev),mode=this.modes[d.key];
@@ -145,14 +153,19 @@ export class PeripheralCables{
   }
   d.target=valid?port.id:null;
  }
- endDrag(ev,cancel=false){const d=this.drag;if(!d)return;this.drag=null;this.scene.controls.enabled=true;clear(this.preview);if(d.button.hasPointerCapture(d.id))d.button.releasePointerCapture(d.id);
+ endDrag(ev,cancel=false){const d=this.drag;if(!d)return;this.drag=null;this.scene.frameDirty=true;this.scene.controls.enabled=true;clear(this.preview);if(d.button.hasPointerCapture(d.id))d.button.releasePointerCapture(d.id);
   if(d.kind==='point'){if(cancel)this.connections[d.key].points=d.old;else this.message='Путь кабеля сохранён.';this.draw();this.save();}
   else if(!cancel&&d.moved){const target=ev?this.nearest(ev):null;if(target)this.connect(d.key,target.id);else this.say('Подключение отменено: отпусти штекер над подходящим разъёмом.');}
   this.renderPanel();this.rebuildMarkers();
  }
- update(){if(!this.markers)return;const signature=Object.values(this.connections).filter(c=>c.port).map(c=>{const p=this.ports.find(t=>t.id===c.port);return p?this.target(p).toArray().map(v=>v.toFixed(4)).join(','):'';}).join(';');if(signature!==this.endpointSignature){this.endpointSignature=signature;this.draw();}const r=this.scene.container.getBoundingClientRect();for(const m of this.markers){const pos=m.position();if(!pos){m.button.hidden=true;continue;}const v=pos.clone().project(this.scene.camera);let visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.98&&Math.abs(v.y)<.98&&!this.scene.fanEditing&&!this.scene.dragging;
-   if(m.port){const err=connectionError(this.products[this.selected],this.modes[this.selected],m.port,this.connections,this.selected,this.pc);visible=visible&&(this.opened||!!this.drag)&&!this.edit;m.button.classList.toggle('compatible',!err);m.button.disabled=!!err;m.button.title=m.port.name+(err?' — '+err:'');}
-   if(m.kind==='external-source')visible=visible&&!this.edit;
+ update(){if(!this.markers)return;const signature=Object.values(this.connections).filter(c=>c.port).map(c=>{const p=this.ports.find(t=>t.id===c.port);return p?this.target(p).toArray().map(v=>v.toFixed(4)).join(','):'';}).join(';');if(signature!==this.endpointSignature){this.endpointSignature=signature;this.draw();}const r=this.scene.viewportWidth?{width:this.scene.viewportWidth,height:this.scene.viewportHeight}:this.scene.container.getBoundingClientRect();
+  const hide=this.scene.fanEditing||this.scene.dragging;
+  for(const m of this.markers){
+   if(hide||(m.port&&(this.edit||(!this.opened&&!this.drag)))||(m.kind==='external-source'&&this.edit)){
+    if(!m.button.hidden)m.button.hidden=true;continue;
+   }
+   const pos=m.position();if(!pos){m.button.hidden=true;continue;}const v=pos.clone().project(this.scene.camera);const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.98&&Math.abs(v.y)<.98;
+   if(m.port){const err=connectionError(this.products[this.selected],this.modes[this.selected],m.port,this.connections,this.selected,this.pc);m.button.classList.toggle('compatible',!err);m.button.disabled=!!err;m.button.title=m.port.name+(err?' — '+err:'');}
    m.button.hidden=!visible;m.button.style.left=(v.x*.5+.5)*r.width+'px';m.button.style.top=(-v.y*.5+.5)*r.height+'px';
   }}
  dispose(){this.endDrag(null,true);clear(this.wires);clear(this.preview);this.wires.removeFromParent();this.preview.removeFromParent();this.layer.remove();window.removeEventListener('keydown',this.escape);window.removeEventListener('blur',this.blur);}

@@ -53,4 +53,15 @@
  .market-account-actions{gap:6px}
  .market-location{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+html[data-motion=off],html[data-motion=off] *{scroll-behavior:auto!important}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{
+ animation:none!important;
+ transition:none!important;
+}
+html[data-motion=off] :is(.build-panel-toggle:active,.workshop-toolbar .round-button:hover,.workshop-toolbar .round-button:active),
+html[data-motion=off] #catalog-dialog .shop-card.hover-preview,
+html[data-motion=off] .store-picker>.store-picker-toggle:active{transform:none}
+html[data-motion=off] .store-picker[open]>.store-picker-toggle::before,
+html[data-motion=off] .wave-trace{display:none}
+html[data-motion=off] #toast.notice-out{opacity:0}

@@ -36,10 +36,12 @@ export function caseGlass(smoked=false){
  // A faint softbox reflection remains visible even against a transparent floor.
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
  const ctx=canvas.getContext('2d'),gradient=ctx.createLinearGradient(0,0,64,45);
- const tint=smoked?'rgba(21,30,34,.32)':'rgba(37,52,55,.16)';
+ const tint=smoked?'rgba(20,25,32,.24)':'rgba(37,52,55,.16)';
  gradient.addColorStop(0,tint);gradient.addColorStop(.31,tint);
- gradient.addColorStop(.43,smoked?'rgba(120,141,148,.27)':'rgba(170,195,200,.14)');
- gradient.addColorStop(.63,tint);gradient.addColorStop(1,tint);
+ gradient.addColorStop(.43,smoked?'rgba(143,161,182,.24)':'rgba(170,195,200,.14)');
+ gradient.addColorStop(.63,tint);
+ gradient.addColorStop(.83,tint);gradient.addColorStop(.87,'rgba(183,204,230,.12)');gradient.addColorStop(.90,tint);
+ gradient.addColorStop(1,tint);
  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
  return new THREE.MeshPhysicalMaterial({map,roughness:.14,metalness:.04,clearcoat:1,clearcoatRoughness:.1,

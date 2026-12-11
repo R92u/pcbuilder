@@ -1,0 +1,15 @@
+#settings-menu {max-height:calc(100dvh - 116px);overflow-y:auto}
+#settings-menu #graphics-mode {width:100%;font:inherit;color:inherit;padding:9px 12px;border:1px solid #ffffff47;border-radius:10px;background:#14181b70}
+#settings-menu #graphics-mode option {background:#202427;color:#fff}
+#settings-menu #graphics-current {display:block;font-size:12px;line-height:1.5;margin:4px 0 8px;opacity:.9}
+html[data-background-tone=light] #settings-menu #graphics-mode {background:#ffffff80;border-color:#26374655}
+html[data-graphics=eco] {--panel-filter:blur(6px)}
+html[data-graphics=balanced] {--panel-filter:blur(14px)}
+html[data-design=glass]:is([data-graphics=eco],[data-graphics=balanced]) :is(.workshop-header,#build-panel,.workshop-menu,#settings-menu,.thermal-panel,.component-inspector,#peripheral-cable-panel,dialog[open]) {
+ -webkit-backdrop-filter:var(--panel-filter) !important;
+ backdrop-filter:var(--panel-filter) !important;
+}
+html[data-design=glass][data-graphics=eco] :is(.workshop-header nav.workshop-toolbar,#build-panel .part-icon),html[data-design=glass][data-graphics=eco] dialog::backdrop {
+ -webkit-backdrop-filter:none !important;
+ backdrop-filter:none !important;
+}

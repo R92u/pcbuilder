@@ -236,10 +236,6 @@ html[data-design=audit] .price-history-axis{font-size:13px}
  .price-history-empty{min-height:215px;padding:23px 12px;font-size:12px}
  .price-history-empty h3{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){
- .price-history-dialog[open]{animation:none}
- .price-history-dialog :is(button,a,select,.price-history-point){transition:none;animation:none}
-}
 @media(forced-colors:active){
  .price-history-dialog{--ph-text:CanvasText;--ph-muted:CanvasText;--ph-accent:LinkText;--ph-border:ButtonBorder;--ph-surface:Canvas;--ph-chart:Canvas;--ph-control:Canvas;--ph-selected:Canvas;--ph-option:Canvas}
  .price-history-line,.price-history-point circle{forced-color-adjust:none}

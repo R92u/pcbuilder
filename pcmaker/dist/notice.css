@@ -66,10 +66,6 @@ html[data-background-tone=light] #toast {
   100% { clip-path: inset(0 round 16px); opacity: 1; }
 }
 @keyframes notice-text { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  #toast * { animation: none; }
-  #toast.notice-out { animation: none; opacity: 0; }
-}
 @media (forced-colors: active) {
   #toast { --notice-ink: CanvasText; --notice-tint: Canvas; --notice-rim: CanvasText; }
 }

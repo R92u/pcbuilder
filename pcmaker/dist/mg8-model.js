@@ -1,3 +1,4 @@
+import {splineTube} from './cable-geometry.js';
 import * as THREE from './vendor/three.module.js';
 import topology from './mg8-topology.js';
 
@@ -57,7 +58,7 @@ export function addMG8Interior(group,f,surface) {
  }
  // Recessed panel splits follow the curved lid and stop at the scroll-wheel opening.
  const seam=material('#090909');
- function line(points){const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,.0015,4,false);part('click-panel-seam',geo,seam,0,0,0);}
+ function line(points){const geo=splineTube(points,24,.0015,4);part('click-panel-seam',geo,seam,0,0,0);}
  for(const [v0,v1] of [[-.992,-.775],[-.385,-.06]])line(Array.from({length:12},(_,i)=>surface(f,v0+(v1-v0)*i/11,Math.PI/2)));
  line(Array.from({length:25},(_,i)=>surface(f,-.06,Math.PI*(.10+.80*i/24))));
 }

@@ -1,3 +1,4 @@
+import {splineTube} from './cable-geometry.js';
 import * as THREE from 'three';
 import {CPU_CENTER,coolerLayout} from './layout.js';
 import {resolve} from './catalog.js';
@@ -8,12 +9,12 @@ export function makeTowerCooler(p){
  this.box(g,.13,.42,.45,-.63,CPU_CENTER.y,CPU_CENTER.z,0xa7b0af,.26);
  // Fins are perpendicular to the heatpipes, along the CPU-to-glass axis X.
  for(const z of towers){
-  for(let i=0;i<39;i++)this.box(g,.010,Math.min(1.35,size*.94),layout.finDepth,finStart+i*(finEnd-finStart)/38,CPU_CENTER.y,z,metal,.36);
-  this.box(g,.035,Math.min(1.38,size),.43,layout.top-.023,CPU_CENTER.y,z,black?0x20272c:0x697579);
+  for(let i=0;i<39;i++)this.fixedBox(g,.010,Math.min(1.35,size*.94),layout.finDepth,finStart+i*(finEnd-finStart)/38,CPU_CENTER.y,z,metal,.36);
+  this.fixedBox(g,.035,Math.min(1.38,size),.43,layout.top-.023,CPU_CENTER.y,z,black?0x20272c:0x697579);
   for(let i=0;i<(p.heatpipes||4);i++){
    const y=CPU_CENTER.y+(i-(p.heatpipes||4)/2+.5)*.14;
-   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.59,CPU_CENTER.y,CPU_CENTER.z),new THREE.Vector3(-.43,y,z),new THREE.Vector3(finStart,y,z),new THREE.Vector3(layout.top+.007,y,z)]);
-   const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.020,8,false),new THREE.MeshStandardMaterial({color:black?0x51595a:0xa6a79e,metalness:.8,roughness:.3}));g.add(tube);
+   const points=[new THREE.Vector3(-.59,CPU_CENTER.y,CPU_CENTER.z),new THREE.Vector3(-.43,y,z),new THREE.Vector3(finStart,y,z),new THREE.Vector3(layout.top+.007,y,z)];
+   const tube=new THREE.Mesh(splineTube(points,18,.020,8),new THREE.MeshStandardMaterial({color:black?0x51595a:0xa6a79e,metalness:.8,roughness:.3}));g.add(tube);
   }
   this.text(g,p.short,.35,.075,layout.top+.003,CPU_CENTER.y,z,[0,Math.PI/2,Math.PI/2],'#989f9e');
   for(const y of [CPU_CENTER.y-size*.40,CPU_CENTER.y+size*.40])this.screw(g,layout.top,y,z,'x',.022);

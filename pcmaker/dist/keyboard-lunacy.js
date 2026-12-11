@@ -16,7 +16,7 @@ function capGeometry(){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
 }
 
-export function createLunacyKeyboard(p,{withTexture},{slab,mat,keyboardLayout,keyboardLightColor,sanitizeKeyboardLighting}){
+export function createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLayout,keyboardLightColor,sanitizeKeyboardLighting}){
  const g=new THREE.Group(),[w,d,h]=p.dimensions.map(n=>n/100),iskra=p.printStyle==='iskra',layout=keyboardLayout(p),deck=h*.46,capH=h*.36;
  g.name='keyboard-'+p.id;g.userData.keyboardId=p.id;
  const body=iskra?'#b62230':'#d8dcdd',dark=iskra?'#111217':'#34363a';
@@ -44,13 +44,13 @@ export function createLunacyKeyboard(p,{withTexture},{slab,mat,keyboardLayout,ke
   o.position.y=deck+.018;o.rotation.set(0,0,0);o.scale.set(k.w*.96,.009,k.d*.96);o.updateMatrix();wells.setMatrixAt(i,o.matrix);
  });
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(printPos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(printUV,2));geo.computeVertexNormals();
- const art=withTexture?new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-print.webp',import.meta.url).href):null;
+ const art=withTexture?new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-print.webp',import.meta.url).href,onLoad):null;
  if(art){art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=8;}
  const ink=new THREE.MeshStandardMaterial({map:art,color:0xffffff,roughness:.7,metalness:0,polygonOffset:true,polygonOffsetFactor:-1});
  const print=new THREE.Mesh(geo,ink);print.name='key-printed-artwork';print.visible=withTexture;g.add(print);
  // The deck uses its own atlas with photographed keys removed, so no ghost
  // keys appear beneath raised geometry when the camera moves sideways.
- if(art){const deckArt=new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-deck.webp',import.meta.url).href);deckArt.colorSpace=THREE.SRGBColorSpace;deckArt.anisotropy=8;
+ if(art){const deckArt=new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-deck.webp',import.meta.url).href,onLoad);deckArt.colorSpace=THREE.SRGBColorSpace;deckArt.anisotropy=8;
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(w-.076,d-.066),new THREE.MeshStandardMaterial({map:deckArt,roughness:.72}));panel.rotation.x=-Math.PI/2;panel.position.y=deck+.005;
   const uv=panel.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.038/w+uv.getX(i)*(1-.076/w),.033/d+uv.getY(i)*(1-.066/d));panel.name='printed-deck';g.add(panel);}
  // Round modular volume control occupies the last slot; its module replaces two keys.

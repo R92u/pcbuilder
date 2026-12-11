@@ -34,7 +34,9 @@ export const lightingSceneMethods={
  },
  collectLights(){
   const materials=new Set();this.bladeMeshes=new Map();
+  this.details=[];this.detailed=null;
   this.root.traverse(o=>{
+   if(o.userData.detail&&!o.material?.userData?.lighting)this.details.push(o);
    if(!o.material?.userData?.lighting)return;
    materials.add(o.material);
    if(o.isInstancedMesh&&o.material.userData.lighting.factoryRainbow)this.bladeMeshes.set(o.material,o);

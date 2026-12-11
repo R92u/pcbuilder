@@ -33,17 +33,50 @@ export function portsFor(build={}){
  if(p.motherboard?.cpuPowerPinCounts?.[0]===4)map.eps.name='CPU_PWR · 4 pin';
  return map;
 }
+// Sweep the centreline against a box inflated by the wire radius. This also
+// detects a long straight run whose two endpoints both clear the obstacle.
+export function crossesSolid(start,end,center,half,radius){
+ let near=0,far=1;
+ for(let i=0;i<3;i++){
+  const origin=start[i]-center[i],d=end[i]-start[i],extent=half[i]+radius;
+  if(Math.abs(d)<1e-8){if(Math.abs(origin)>extent)return false;continue;}
+  const a=(-extent-origin)/d,b=(extent-origin)/d;
+  near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  if(near>far)return false;
+ }
+ return true;
+}
+
+function routeFrontLead(start,exit,a,radius){
+ const bend=[start[0],exit[1],exit[2]];
+ if(a){
+  const half=a.wall==='top'?[.6,.145,a.length/2]:[.6,a.length/2,.145];
+  const fan=a.wall==='top'?[.6,.115,.6]:[.6,.6,.115];
+  const obstructed=(p,q)=>crossesSolid(p,q,a.position,half,radius)||
+   a.fans.some(f=>crossesSolid(p,q,f,fan,radius));
+  if(obstructed(start,bend)||obstructed(bend,exit)){
+   const above=a.position[1]+half[1]+.066;
+   const lane=a.position[0]-half[0]-.14;
+   return [start,[start[0],above,exit[2]],[lane,above,exit[2]],[lane,exit[1],exit[2]],exit];
+  }
+ }
+ return [start,bend,exit];
+}
+
 // Every route begins at a rendered socket / strain relief and enters the tray
 // only through its apertures. Behind the tray all bends stay in one safe plane.
 export function cablesFor(build,fanLayout){
  const p=resolve(build),list=[],targets=portsFor(build),frame=caseLayout(p.case||{},p.gpu,p.cooler),cx=CABLE_CHANNEL_X;
+ const radiator=aioPlacement(p,frame);
  const add=(id,name,from,required,points,strands=4,radius=.012,extra={})=>{
   const item={id,name,from,to:targets[id].name,required,points:[...points,targets[id].position],strands,radius,...extra};
   list.push(item);return item;
  };
  const supply=(id,y,z)=>{
-  const source=psuCableSource(p.psu,id),exitZ=psuFront(p.psu)+.23;
-  return [source,[source[0],source[1],exitZ],[cx,source[1],exitZ],[cx,y,exitZ],[cx,y,z],[-.45,y,z]];
+  const source=psuCableSource(p.psu,id);
+  const exitZ=psuFront(p.psu)+({eps:.23,eps2:.48,atx:.81})[id];
+  const laneX=cx+({eps:-.026,eps2:.026,atx:0})[id];
+  return [source,[source[0],source[1],exitZ],[laneX,source[1],exitZ],[laneX,y,exitZ],[laneX,y,z],[-.45,y,z]];
  };
  if(p.psu&&p.motherboard){
   add('atx','Питание платы · ATX 24 pin','Блок питания',true,supply('atx',3.42,.89).concat([[-.45,3.42,.66]]),12);
@@ -61,10 +94,12 @@ export function cablesFor(build,fanLayout){
    [psuCableSource(p.psu,id),[.62,.86,lane],[.62,1.30,lane],[x,1.53,lane],[x,GPU_TOP+.23,lane],[x,GPU_TOP+.23,target[2]],[target[0],GPU_TOP+.23,target[2]]],id==='gpu16'?12:8,.012,{spreadAxis:'x',sideRun:[3,4,5]});
  }
  if(p.motherboard&&p.cooler?.type==='aio'){
-  const a=aioPlacement(p,frame);if(a){
+  const a=radiator;if(a){
    const rail=a.position[0]+.65;
-   add('cpuFan','Вентиляторы радиатора · PWM','Разветвитель СЖО',true,[a.fanSource,[rail,a.fanSource[1],a.fanSource[2]],[rail,3.97,a.fanSource[2]],[rail,3.97,.60],[-.38,3.97,.60],[-.38,4.12,targets.cpuFan.position[2]]],4,.007);
-   add('pump','Питание помпы СЖО','Помпа на процессоре',true,[a.pumpSource,[-.17,2.98,-.39],[.04,2.98,-.39],[.04,4.05,-.39],[-.44,4.12,-.25]],3,.008);
+   // Cross below the moving fan frames. Only rise once on the board side.
+   const cross=a.wall==='top'?Math.min(3.97,a.fans[0][1]-.21):3.97;
+   add('cpuFan','Вентиляторы радиатора · PWM','Разветвитель СЖО',true,[a.fanSource,[rail,a.fanSource[1],a.fanSource[2]],[rail,cross,a.fanSource[2]],[rail,cross,.60],[-.38,cross,.60],[-.38,4.12,targets.cpuFan.position[2]]],4,.007);
+   add('pump','Питание помпы СЖО','Помпа на процессоре',true,[a.pumpSource,[-.17,2.98,-.39],[.04,2.98,-.39],[.04,cross,-.39],[-.44,cross,-.25],[-.44,4.12,-.25]],3,.008);
   }
  }else if(p.motherboard&&p.cooler){
   const l=coolerLayout(p.cooler,p.ram,p.cpu?.socket),index=Math.min((p.cooler.fans||1)-1,l.fanZ.length-1),size=l.sizes[index]||l.size;
@@ -80,7 +115,14 @@ export function cablesFor(build,fanLayout){
    const start=frontIOPosition(p.case,frame,id);
    const [offsetY,offsetZ]={usb3:[.035,-.044],usbC:[.034,.038],audio:[-.034,-.054],usb2:[-.021,.004],panel:[-.020,.060]}[id];
    const topY=4.44+offsetY,topZ=frame.ioZ+offsetZ;
-   return [start,[start[0],topY,topZ],[cx,topY,topZ],[cx,y,topZ],[cx,y,z],[-.45,y,z]];
+   const lead=routeFrontLead(start,[cx,topY,topZ],radiator,id==='usb3'?.030:.026);
+   if(y<1.30){
+    // Turn under the tray before passing the vertical PSU looms. Separate
+    // tracks let the bottom headers fan out without sharing a centreline.
+    const lane={audio:-1.028,usb2:-.975,panel:-.93}[id];
+    return [...lead,[cx,y,topZ],[lane,y,topZ],[lane,y,z],[-.45,y,z]];
+   }
+   return [...lead,[cx,y,topZ],[cx,y,z],[-.45,y,z]];
   };
   for(const [id,name,radius] of [['usb3','Передний USB 3.0',.030],['usbC','Передний USB-C',.025]]){
    if(id==='usbC'&&!(p.case?.usbC&&p.motherboard.usbCHeader))continue;

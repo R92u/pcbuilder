@@ -53,6 +53,16 @@ export function deskMatLayout(product){
  const [w,d,height]=product.dimensions.map(mm=>mm/100);
  return {x:w>=6?-1.6:1.8,z:w>=6?1.65:2,w,d,height};
 }
+export function deskPlacement(product,mat=DESK_MAT){
+ const [width,depth]=product.dimensions.map(value=>value/100);
+ let x=-1.9,z=2;
+ if(product.category==='monitor'){
+  // Keep even the deep ultrawide stand behind the thickest desk pad.
+  z=Math.min(-1.45,mat.z-mat.d/2-depth*.47-.075);
+ }else if(product.category==='mouse')x=1.8;
+ else if(mat.w<6)x=Math.min(x,mat.x-mat.w/2-width/2-.08);
+ return [x,surfaceHeight(x,z,mat),z];
+}
 export function surfaceHeight(x,z,mat=DESK_MAT){
  const mx=mat.w/2-Math.abs(x-mat.x),mz=mat.d/2-Math.abs(z-mat.z);
  return DESK_Y+mat.height*Math.max(0,Math.min(1,1+Math.min(mx,mz)/.08));
@@ -82,6 +92,55 @@ export function supportedPoints(points,mat=DESK_MAT){
  return out;
 }
 export function safeWaypoints(value){return Array.isArray(value)?value.slice(0,8).filter(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)).map(([x,,z])=>[Math.max(-8.7,Math.min(8.7,x)),ROUTE_Y,Math.max(-3.7,Math.min(3.7,z))]):[];}
+// Keep the display cable behind the chassis and give each USB lead its
+// own approach. Prefer the other side if the requested path is obstructed.
+export function deviceWaypoints(key,entry,exit,boxes){
+ const [pc,...rest]=boxes;
+ const margin=key==='mouse'?.17:.03;
+ const lane=key==='monitor'?{...pc,maxZ:4}:{...pc,minZ:-4,maxZ:pc.maxZ+margin};
+ return defaultWaypoints(entry,exit,[lane,...rest])||defaultWaypoints(entry,exit,boxes);
+}
+
+// Give a later cable a soft bridge over earlier runs, including parallel
+// sections. Extra samples are transient and never replace the editable points.
+export function liftCrossings(points,installed){
+ if(!installed.length)return points;
+ const edges=installed.flatMap(path=>path.slice(1).map((b,i)=>[path[i],b]));
+ function raised(p){
+  let y=p[1];
+  for(const [a,b] of edges){
+   const dx=b[0]-a[0],dz=b[2]-a[2],length=dx*dx+dz*dz;
+   const t=length?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[2]-a[2])*dz)/length)):0;
+   const distance=Math.hypot(p[0]-a[0]-dx*t,p[2]-a[2]-dz*t);
+   if(distance>.13)continue;
+   const h=a[1]+(b[1]-a[1])*t+WIRE_RADIUS*2.6;
+   const ramp=Math.min(1,(.13-distance)/.075);
+   y=Math.max(y,p[1]+(h-p[1])*ramp*ramp*(3-2*ramp));
+  }
+  return y>p[1]?[p[0],y,p[2]]:p;
+ }
+ const result=[raised(points[0])];
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.045);
+  // Preserve all user bends but collapse collinear samples between them.
+  const samples=[result.at(-1)];
+  for(let n=1;n<steps;n++)samples.push(raised(a.map((v,k)=>v+(b[k]-v)*n/steps)));
+  samples.push(raised(b));
+  function simplify(left,right){
+   let worst=.001,split=-1;
+   for(let j=left+1;j<right;j++){
+    const y=samples[left][1]+(samples[right][1]-samples[left][1])*(j-left)/(right-left);
+    const error=Math.abs(samples[j][1]-y);
+    if(error>worst){worst=error;split=j;}
+   }
+   if(split<0){result.push(samples[right]);return;}
+   simplify(left,split);simplify(split,right);
+  }
+  simplify(0,samples.length-1);
+ }
+ return result;
+}
+
 // Shortest visible route around expanded footprints. The extra corner margin
 // leaves room for the cable radius and the rounded bends in the rendered tube.
 export function defaultWaypoints(entry,exit,boxes){
@@ -118,9 +177,20 @@ export function segmentHitsBox(a,b,box){
   const t1=(min-a[axis])/delta,t2=(max-a[axis])/delta;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return false;
  }return true;
 }
+// The rounded tube can cut inside a corner even if both line segments
+// just miss the obstacle. Test its control hull near each manual bend.
+function bendHitsBox(a,b,c,box){
+ const cut=Math.min(.12,Math.hypot(a[0]-b[0],a[2]-b[2])*.4,Math.hypot(c[0]-b[0],c[2]-b[2])*.4);
+ if(!cut)return false;
+ const toward=v=>{
+  const t=cut/Math.hypot(v[0]-b[0],v[2]-b[2]);
+  return [b[0]+(v[0]-b[0])*t,ROUTE_Y,b[2]+(v[2]-b[2])*t];
+ };
+ return segmentHitsBox(toward(a),toward(c),box);
+}
 export function routeError(points,box){
  if(points.some(p=>!p.every(Number.isFinite)||Math.abs(p[0])>8.85||Math.abs(p[2])>3.85))return 'Проведи кабель в пределах столешницы.';
- if(box&&[box].flat().some(b=>points.slice(1).some((p,i)=>segmentHitsBox(points[i],p,b))))return 'Путь пересекает устройство. Обведи кабель вокруг него.';
+ if(box&&[box].flat().some(b=>points.some((p,i)=>segmentHitsBox(points[i-1]||p,p,b)||(i>0&&i<points.length-1&&bendHitsBox(points[i-1],p,points[i+1],b)))))return 'Путь пересекает устройство. Обведи кабель вокруг него.';
  return '';
 }
 export function sanitizeConnections(value,products,ports,pc){

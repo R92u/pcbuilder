@@ -21,4 +21,3 @@ html[data-panel-collapsed=true] .build-panel-toggle svg{transform:rotate(180deg)
  html[data-panel-collapsed=true] .workbench .build-panel-toggle{right:0}
 }
 @media(max-width:540px){html[data-panel-collapsed=true] .workbench .studio-column{height:calc(100dvh - 78px)}}
-@media(prefers-reduced-motion:reduce){.workbench .workspace,.workbench .build-panel,.workbench .build-panel-toggle,.build-panel-toggle svg{transition:none}.build-panel-toggle:active{transform:none}}

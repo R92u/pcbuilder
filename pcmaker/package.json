@@ -7,6 +7,7 @@
     "start": "node scripts/serve.mjs",
     "test": "node --test test/*.test.js",
     "build": "node scripts/check.mjs",
+    "build:wasm": "node scripts/build-wasm.mjs",
     "build:firebase": "node scripts/build-firebase.mjs",
     "test:rules": "firebase emulators:exec --only auth,firestore --project demo-pcmaker \"node --test firebase/*.test.js\""
   },

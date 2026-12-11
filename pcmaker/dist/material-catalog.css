@@ -277,34 +277,32 @@ html[data-surface=glass] #catalog-dialog {
   transform: rotate(-12deg);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #catalog-dialog[open] .shop-shape-flight {
-    animation: shop-shape-drift 36s ease-in-out infinite alternate;
-  }
-  #catalog-dialog[open] .shop-wave-shape {
-    animation: shop-shape-turn 48s linear infinite;
-  }
-  html[data-surface=glass] .store-picker > .store-picker-toggle {
-    position: relative;
-    overflow: hidden;
-    transition: transform 180ms ease, border-color 180ms, background-color 180ms;
-  }
-  html[data-surface=glass] .store-picker > .store-picker-toggle:active {
-    transform: scale(.97);
-  }
-  html[data-surface=glass] .store-picker[open] > .store-picker-toggle::before {
-    content: "";
-    display: block;
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--md-sys-color-primary);
-    pointer-events: none;
-    animation: store-open-pulse 350ms ease-out both;
-  }
-  .store-picker[open] > .store-picker-options {
-    animation: store-options-in 190ms ease-out;
-  }
+#catalog-dialog[open] .shop-shape-flight {
+  animation: shop-shape-drift 36s ease-in-out infinite alternate;
+}
+#catalog-dialog[open] .shop-wave-shape {
+  animation: shop-shape-turn 48s linear infinite;
+}
+html[data-surface=glass] .store-picker > .store-picker-toggle {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease, border-color 180ms, background-color 180ms;
+}
+html[data-surface=glass] .store-picker > .store-picker-toggle:active {
+  transform: scale(.97);
+}
+html[data-surface=glass] .store-picker[open] > .store-picker-toggle::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-sys-color-primary);
+  pointer-events: none;
+  animation: store-open-pulse 350ms ease-out both;
+}
+.store-picker[open] > .store-picker-options {
+  animation: store-options-in 190ms ease-out;
 }
 @keyframes shop-shape-drift {
   0% { transform: translate(16%, -13%); }
@@ -353,16 +351,5 @@ html[data-surface=glass] #catalog-dialog {
     transform: scale(1.025) translateY(-2px);
     border-color: var(--md-sys-color-primary);
     box-shadow: 0 10px 24px rgb(0 0 0 / 32%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-surface=glass] #catalog-dialog::before,
-  html[data-surface=glass] #catalog-dialog .shop-card {
-    transition: none;
-  }
-
-  html[data-surface=glass] #catalog-dialog .shop-card.hover-preview {
-    transform: none;
   }
 }

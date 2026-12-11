@@ -35,3 +35,27 @@ test('Manual component loads independently raise draw and temperature from idle'
   assert.equal(thermalTargets({...demoBuild,[key]:null},{...base,componentLoads:idle})[key+'Power'],0);
  }
 });
+
+test('The roof loop exhausts heat outside, a front radiator heats intake air',()=>{
+ const calculate=chassis=>thermalTargets({...demoBuild,case:chassis,cooler:'aio-le360-v2'},{load:'stress',cpuFan:80,ambient:22});
+ const top=calculate('h7-flow'),front=calculate('cc560');
+ assert.ok(top.exhaustHeat>0&&top.exhaustHeat<top.cpuPower);
+ assert.equal(front.exhaustHeat,0);
+ for(const t of [top,front]){
+  const generated=t.cpuPower+t.gpuPower+t.ramPower+t.storagePower+25;
+  const rejected=t.exhaustHeat+(t.case-t.ambient)*(8+9*Math.sqrt(t.cooling.effective));
+  assert.ok(Math.abs(generated-rejected)<.01);
+  assert.ok(t.psuLoss>0&&Number.isFinite(t.rpm.rear));
+ }
+});
+test('Thermal response has the same time scale at different frame rates',()=>{
+ const t=thermalTargets(demoBuild,{load:'stress'}),initial={case:22,cpu:22,cooler:22,gpu:22};
+ function run(fps){
+  let x=initial;
+  for(let n=0;n<fps*10;n++)x=advanceThermals(x,t,1/fps);
+  return x;
+ }
+ const slow=run(4),fast=run(60);
+ for(const k of Object.keys(initial))assert.ok(Math.abs(slow[k]-fast[k])<.001,k);
+ assert.ok(fast.cpu>fast.cooler&&fast.cooler>fast.case);
+});

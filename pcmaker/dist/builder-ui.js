@@ -1,3 +1,5 @@
+import {reducedMotion} from './motion-preference.js';
+import {graphicsKey,graphicsMode,readGraphicsMode} from './graphics.js';
 import {createNotice} from './notice.js?v=2';
 const auditDesign=document.body.dataset.auditDesign==='true';
 import './navigation.js';
@@ -50,13 +52,32 @@ let region=regionFor(regionId);$('region-select').value=regionId;
 let build=sanitizeBuild(saved), scene, priceData=snapshots[regionId], sourceData={catalog:[]};
 const shadowsToggle=$('shadows-toggle');
 const shadowsKey='pcmaker-shadows';
-try{shadowsToggle.checked=localStorage.getItem(shadowsKey)!=='off';}catch{}
+const quality=$('graphics-mode');
+quality.value=readGraphicsMode();
+let preferredShadows=null;
+try{preferredShadows=localStorage.getItem(shadowsKey);}catch{}
+function showQuality(){
+ const profile=scene?.profile;
+ if(!profile)return;
+ document.documentElement.dataset.graphics=profile.id;
+ $('graphics-current').textContent=(quality.value==='auto'?profile.name+' · ':'')+'до '+profile.fps+' FPS';
+ shadowsToggle.checked=preferredShadows===null?!profile.low:preferredShadows==='on';
+ if(scene.renderer.shadowMap.enabled!==shadowsToggle.checked)scene.setShadows(shadowsToggle.checked);
+}
+quality.onchange=()=>{
+ scene?.setGraphicsMode(quality.value);showQuality();
+ try{localStorage.setItem(graphicsKey,quality.value);}catch{}
+};
 shadowsToggle.onchange=()=>{
+ preferredShadows=shadowsToggle.checked?'on':'off';
  scene?.setShadows(shadowsToggle.checked);
- try{localStorage.setItem(shadowsKey,shadowsToggle.checked?'on':'off');}catch{}
+ try{localStorage.setItem(shadowsKey,preferredShadows);}catch{}
 };
 window.addEventListener('storage',event=>{
- if(event.key===shadowsKey||event.key===null){shadowsToggle.checked=event.newValue!=='off';scene?.setShadows(shadowsToggle.checked);}
+ if(event.key===shadowsKey||event.key===null){preferredShadows=event.newValue;showQuality();}
+ if(event.key===graphicsKey||event.key===null){
+  quality.value=graphicsMode(event.newValue);scene?.setGraphicsMode(quality.value);showQuality();
+ }
 });
 const flightToggle=$('cable-flight-toggle');
 const flightKey='pcmaker-cable-flight';
@@ -180,8 +201,8 @@ const fanUI=createFanEditor({getBuild:()=>build,getLayout:()=>fanLayout,getScene
  lastTarget=null;if(running&&missingWires().length){running=false;scene?.setOptions({running:false});}
  renderWiring();updateSimulationState();fanUI.render();
 }});
-const autoBuilder=createAutoBuilder({initialPlan:autoPlan,getPrices:()=>priceData,beforeOpen:()=>{closeWorkshopMenu(false);closeInspector(false);},onApply:result=>{
- build=sanitizeBuild(result.build);autoPlan={region:regionId,build:{...build},budget:result.budget,purpose:result.purpose,allowEstimates:result.allowEstimates};try{localStorage.setItem('pcmaker-autobuild',JSON.stringify(autoPlan));}catch{}
+const autoBuilder=createAutoBuilder({initialPlan:autoPlan,getBuild:()=>build,getPrices:()=>priceData,beforeOpen:()=>{closeWorkshopMenu(false);closeInspector(false);},onApply:result=>{
+ build=sanitizeBuild(result.build);autoPlan={region:regionId,build:{...build},budget:result.budget,purpose:result.purpose,gaming:result.gaming,allowEstimates:result.allowEstimates};try{localStorage.setItem('pcmaker-autobuild',JSON.stringify(autoPlan));}catch{}
  savedFans[build.case]=defaultFanLayout(build);connections=[];selectedCable=null;resetSimulation();renderBuild();setTab('parts');scene?.reset();toast(wireMode==='manual'?'Сборка применена. Тяни кабели от точек разъёмов прямо в 3D.':'Сборка применена. Можно запускать симуляцию.');
 }});
 $('autobuild-button').onclick=()=>autoBuilder.open();
@@ -209,7 +230,7 @@ function updateSliders(){
   input.style.setProperty('--fill',(input.value-input.min)/(input.max-input.min)*100+'%');
   $(key+'-output').textContent=settings[key]+(key==='ambient'?' °C':'%');
  }
- const target=thermalTargets(build,settings);
+ const target=lastTarget=thermalTargets(build,settings);
  updateComponentLoads(target);
  $('front-rpm').textContent=money(target.rpm.front)+' об/мин';
  $('rear-rpm').textContent=money(target.rpm.rear)+' об/мин';
@@ -294,7 +315,7 @@ function openInspector(key){
  const related=cablesFor(build,fanLayout).filter(c=>key==='psu'?c.from==='Блок питания':key==='cpu'?c.id.startsWith('eps'):key==='gpu'?c.id.startsWith('gpu'):key==='cooler'?['cpuFan','pump'].includes(c.id):key==='case'?['panel','audio','usb2','usb3','usbC','frontFan','rearFan'].includes(c.id):key==='motherboard'?!c.id.startsWith('gpu'):false);
  $('inspector-category').textContent=category;$('inspector-name').textContent=part.name;
  $('inspector-content').innerHTML=`${verificationMarkup(part)}<div class="inspector-temperature"><span>${heatLabels[key]}<small>Учебный расчёт</small></span><strong id="inspector-temp">—</strong></div><p id="inspector-heat-status" class="inspector-muted"></p><dl>${specs.map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl><h3>Подключения</h3>${related.length?`<ul class="inspector-connections">${related.map(c=>`<li><span>${e(c.to)}</span><b>${wireMode==='auto'||connections.includes(c.id)?'Подключён':'Не подключён'}</b></li>`).join('')}</ul>`:`<p class="inspector-muted">${key==='ram'?'Вставляется в слоты DIMM':key==='storage'?'Вставляется в слот M.2':'Крепится к корпусу'}. Отдельный кабель не требуется.</p>`}${part.powerAssumed?'<p class="inspector-muted">Мощность — допущение учебной модели, а не подтверждённый предел производителя.</p>':''}${part.tmaxAssumed?'<p class="inspector-muted">Температурный предел условный: не предел датчика hotspot или BIOS этой видеокарты.</p>':''}${[part.notes||[]].flat().map(note=>`<p class="inspector-muted">${e(note)}</p>`).join('')}${source?.sources?.[0]?`<a class="shop-link" href="${e(safeUrl(source.sources[0]))}" target="_blank" rel="noopener noreferrer">Источник характеристик ↗</a>`:''}`;
- $('component-inspector').hidden=false;if($('studio').getBoundingClientRect().top<0)$('studio').scrollIntoView({block:'start',behavior:'smooth'});$('inspector-close').focus({preventScroll:true});updateInspectorHeat();
+ $('component-inspector').hidden=false;if($('studio').getBoundingClientRect().top<0)$('studio').scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});$('inspector-close').focus({preventScroll:true});updateInspectorHeat();
 }
 function updateInspectorHeat(){
  if(!inspectedKey||!$('inspector-temp'))return;
@@ -311,20 +332,41 @@ function sources(){openInfo('Источники и ограничения',`<p>�
 document.addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(tab)setTab(tab.dataset.tab);const close=event.target.closest('[data-close]');if(close)$(close.dataset.close).close();const part=event.target.closest('[data-category]');if(part)openCatalog(part.dataset.category);});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',ev=>{if(ev.target===dialog){const rect=dialog.getBoundingClientRect();if(ev.clientX<rect.left||ev.clientX>rect.right||ev.clientY<rect.top||ev.clientY>rect.bottom)dialog.close();}});
 
-$('open-simulation').onclick=()=>{setTab('simulation');if(innerWidth<840)$('build-panel')?.scrollIntoView({behavior:'smooth'});};
+$('open-simulation').onclick=()=>{setTab('simulation');if(innerWidth<840)$('build-panel')?.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});};
 $('method-button').onclick=method;$('sources-button').onclick=sources;
 for(const [id,property,inverted] of [['glass-toggle','hideGlass',false],['rear-panel-toggle','hideRearPanel',false],['cooler-toggle','hideCooler',false],['airflow-toggle','airflow',false]])$(id).onclick=()=>{const active=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',active);$(id).classList.toggle('active',active);scene?.setOptions({[property]:active});if(property==='hideGlass')$(id).innerHTML=icon('layers')+(active?' Вернуть стекло':' Снять стекло');if(property==='hideRearPanel')$(id).innerHTML=icon('layers')+(active?' Вернуть крышку за платой':' Снять крышку за платой');if(property==='airflow'){$('fan-flow-toggle').setAttribute('aria-pressed',String(active));$('fan-flow-toggle').textContent=active?'Скрыть потоки воздуха':'Показать потоки воздуха';$('airflow-legend').hidden=!active;if(active&&!running)toast('Запусти симуляцию, чтобы увидеть движение воздуха');}};
-$('reset-view').onclick=()=>{scene?.reset();for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('active',b.dataset.view==='assembly');};$('zoom-in').onclick=()=>scene?.zoom(.86);$('zoom-out').onclick=()=>scene?.zoom(1.16);$('auto-rotate').onclick=()=>{const on=$('auto-rotate').getAttribute('aria-pressed')!=='true';$('auto-rotate').setAttribute('aria-pressed',on);if(scene)scene.controls.autoRotate=on;};
+$('reset-view').onclick=()=>{scene?.reset();for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('active',b.dataset.view==='assembly');};$('zoom-in').onclick=()=>scene?.zoom(.86);$('zoom-out').onclick=()=>scene?.zoom(1.16);$('auto-rotate').onclick=()=>{const on=$('auto-rotate').getAttribute('aria-pressed')!=='true';$('auto-rotate').setAttribute('aria-pressed',on);if(scene){scene.controls.autoRotate=on;scene.frameDirty=true;}};
 loadGroup.addEventListener('input',event=>{
  const input=event.target;
  if(!input.matches('input[data-component]'))return;
  settings.componentLoads[input.dataset.component]=input.valueAsNumber;
- const target=thermalTargets(build,settings);
+ const target=lastTarget=thermalTargets(build,settings);
  updateComponentLoads(target);
+ if(!running)renderMetrics();
 });
-for(const key of ['ambient','front','rear','cpuFan'])$(key).oninput=()=>{settings[key]=Number($(key).value);updateSliders();};
-$('run-simulation').onclick=()=>{if(!compatibility(build).ready||missingWires().length)return;running=!running;if(running&&!hasRun){thermals=initialThermals(settings.ambient);}hasRun=true;if(running)thermalPanel.show();scene?.setOptions({running});updateSimulationState();};
-let last=performance.now(),paint=0;function tick(now){const dt=Math.min((now-last)/1000,.25);last=now;if(running){elapsed+=dt;lastTarget=thermalTargets(build,settings);thermals=advanceThermals(thermals,lastTarget,dt);}if(now-paint>350){renderMetrics();paint=now;}requestAnimationFrame(tick);}requestAnimationFrame(tick);
+for(const key of ['ambient','front','rear','cpuFan'])$(key).oninput=()=>{settings[key]=Number($(key).value);updateSliders();if(!running)renderMetrics();};
+let tickId=null,last=0,paint=0;
+function tick(now){
+ tickId=null;
+ if(!running)return;
+ const dt=Math.min((now-last)/1000,.25);
+ last=now;elapsed+=dt;
+ lastTarget??=thermalTargets(build,settings);
+ thermals=advanceThermals(thermals,lastTarget,dt);
+ if(now-paint>350){renderMetrics();paint=now;}
+ tickId=requestAnimationFrame(tick);
+}
+$('run-simulation').onclick=()=>{
+ if(!compatibility(build).ready||missingWires().length)return;
+ running=!running;
+ if(running&&!hasRun)thermals=initialThermals(settings.ambient);
+ hasRun=true;
+ if(running){
+  thermalPanel.show();last=performance.now();
+  if(tickId==null)tickId=requestAnimationFrame(tick);
+ }
+ scene?.setOptions({running});updateSimulationState();
+};
 renderBuild();
 $('region-select').onchange=()=>{regionId=regionFor($('region-select').value).id;region=regionFor(regionId);priceData=snapshots[regionId];try{localStorage.setItem('pcmaker-region',regionId);}catch{}renderBuild();shop.refresh();autoBuilder.refresh();document.dispatchEvent(new Event('pcmaker:region-change'));toast('Регион цен: '+region.city+' / '+region.currency);};
 Promise.allSettled([fetch('./prices.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('prices');return r.json();}),fetch('./prices-by.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('prices-by');return r.json();}),fetch('./sources.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()),loadLivePrices()]).then(results=>{for(const [i,id] of ['ru','by'].entries())snapshots[id]=priceSnapshot(results[i].status==='fulfilled'?results[i].value:snapshots[id],id);if(results[2].status==='fulfilled')sourceData=results[2].value;priceData=snapshots[regionId];renderBuild();peripheralUI?.refresh();shop.refresh();autoBuilder.refresh();});
@@ -349,7 +391,7 @@ if(workplace){
   }
  });
 }
-try{const Scene=workplace?(await import('./workplace-assembly.js')).WorkplaceScene:(await import('./scene.js?v=workplace-integration')).PCScene;scene=new Scene($('viewport'));scene.setShadows(shadowsToggle.checked);applyFlightPreference();peripheralUI?.attach();scene.onInspect=openInspector;scene.onCableDrop=completeCableDrag;scene.onCablePick=id=>{selectedCable=id;setTab('wiring',{reveal:false});};scene.fanLayout=fanLayout;scene.setBuild(build);scene.onFanSelect=fanUI.select;scene.onFanDrop=fanUI.move;fanUI.render();scene.setOptions({running,hideGlass:$('glass-toggle').getAttribute('aria-pressed')==='true',hideCooler:$('cooler-toggle').getAttribute('aria-pressed')==='true',airflow:$('airflow-toggle').getAttribute('aria-pressed')==='true'});renderLighting();renderWiring();scene.onContextLost=()=>toast('3D-контекст потерян. Сохрани сборку и обнови страницу.');updateSliders();}catch(error){console.error('3D initialization failed',error);$('viewport').innerHTML=`<div class="fallback">${icon('case')}<strong>3D не удалось запустить</strong><p>Попробуй современный браузер с аппаратным ускорением.<br>Каталог, совместимость и симуляция остаются доступны.</p></div>`;$('scene-hint').hidden=true;}
+try{const Scene=workplace?(await import('./workplace-assembly.js')).WorkplaceScene:(await import('./scene.js?v=workplace-integration')).PCScene;scene=new Scene($('viewport'));scene.onProfileChange=showQuality;showQuality();applyFlightPreference();peripheralUI?.attach();scene.onInspect=openInspector;scene.onCableDrop=completeCableDrag;scene.onCablePick=id=>{selectedCable=id;setTab('wiring',{reveal:false});};scene.fanLayout=fanLayout;scene.setBuild(build);scene.onFanSelect=fanUI.select;scene.onFanDrop=fanUI.move;fanUI.render();scene.setOptions({running,hideGlass:$('glass-toggle').getAttribute('aria-pressed')==='true',hideCooler:$('cooler-toggle').getAttribute('aria-pressed')==='true',airflow:$('airflow-toggle').getAttribute('aria-pressed')==='true'});renderLighting();renderWiring();scene.onContextLost=()=>toast('3D-контекст потерян. Сохрани сборку и обнови страницу.');updateSliders();}catch(error){console.error('3D initialization failed',error);$('viewport').innerHTML=`<div class="fallback">${icon('case')}<strong>3D не удалось запустить</strong><p>Попробуй современный браузер с аппаратным ускорением.<br>Каталог, совместимость и симуляция остаются доступны.</p></div>`;$('scene-hint').hidden=true;}
 
 
 window.addEventListener('pagehide',event=>{if(!event.persisted)scene?.dispose();});

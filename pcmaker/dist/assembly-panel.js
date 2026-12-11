@@ -1,3 +1,4 @@
+import {reducedMotion} from './motion-preference.js';
 import {categories} from './catalog.js';
 import {formatMoney,formatTotals} from './money.js';
 import {priceQuality,formatPriceDate} from './price-quality.js';
@@ -43,7 +44,7 @@ export function createAssemblyPanel({icon,escape,priceFor,highlight,onRemove}){
  function price(totals,currency,estimated,caption){
   const target=JSON.stringify([totals,currency,estimated,caption]);
   if(previous===target)return;
-  const animate=previous&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animate=previous&&!reducedMotion.matches;
   previous=target;cancelAnimationFrame(frame);
   const output=get('price-total'),keys=Object.keys(totals),from={...display};
   get('price-caption').textContent=caption;
@@ -53,7 +54,7 @@ export function createAssemblyPanel({icon,escape,priceFor,highlight,onRemove}){
   }
   if(!animate||!keys.length){draw(1);return;}
   const start=performance.now();
-  const tick=now=>{const t=Math.min(1,(now-start)/280);draw(1-(1-t)**3);if(t<1)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+  const tick=now=>{const t=reducedMotion.matches?1:Math.min(1,(now-start)/280);draw(1-(1-t)**3);if(t<1)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
  }
  function render(parts,check,currency){
   const missing=check.missing.length,count=8-missing;

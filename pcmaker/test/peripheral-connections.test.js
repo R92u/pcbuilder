@@ -64,3 +64,35 @@ test('desktop cable follows the mat across both edges and rests on the desk outs
  assert.ok(Math.abs(edges[0][0]-(DESK_MAT.x-DESK_MAT.w/2))<1e-6);
  assert.ok(Math.abs(edges[1][0]-(DESK_MAT.x+DESK_MAT.w/2))<1e-6);
 });
+
+test('Desk placement clears the monitor base and compact pads for the whole catalogue',async()=>{
+ const {deskPlacement,deskMatLayout}=await import('../dist/peripheral-connections.js');
+ const all=Object.values(peripheralById);
+ for(const pad of [undefined,...all.filter(p=>p.category==='mat')]){
+  const mat=deskMatLayout(pad);
+  for(const p of all.filter(p=>['monitor','keyboard','mouse'].includes(p.category))){
+   const [x,y,z]=deskPlacement(p,mat);
+   if(p.category==='monitor'){
+    assert.ok(z+p.dimensions[1]*.47/100<mat.z-mat.d/2,p.id);
+    assert.ok(z-p.dimensions[1]*.47/100>=-4);
+   }else if(p.category==='keyboard'&&mat.w<6){
+    assert.ok(x+p.dimensions[0]/200<mat.x-mat.w/2,p.id);
+    assert.equal(y,DESK_Y);
+   }else assert.equal(y,DESK_Y+mat.height);
+  }
+ }
+});
+
+test('USB and video use opposite sides, manual crossings lift without altering control points',async()=>{
+ const {deviceWaypoints,liftCrossings}=await import('../dist/peripheral-connections.js');
+ const pc={minX:3.6,maxX:8.25,minZ:-1.9,maxZ:.6};
+ const entry=[-1,ROUTE_Y,0],exit=[8.6,ROUTE_Y,0];
+ assert.ok(deviceWaypoints('monitor',entry,exit,[pc]).some(p=>p[2]<pc.minZ));
+ assert.ok(deviceWaypoints('mouse',entry,exit,[pc]).some(p=>p[2]>pc.maxZ));
+ const horizontal=[[-2,ROUTE_Y,0],[2,ROUTE_Y,0]],vertical=[[0,ROUTE_Y,-2],[0,ROUTE_Y,2]];
+ const raised=liftCrossings(horizontal,[vertical]);
+ assert.equal(horizontal.length,2);
+ assert.ok(raised.some(p=>Math.abs(p[0])<.04&&p[1]>=ROUTE_Y+WIRE_RADIUS*2));
+ assert.deepEqual(raised[0],horizontal[0]);assert.deepEqual(raised.at(-1),horizontal[1]);
+ assert.ok(raised.length<20);
+});

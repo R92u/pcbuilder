@@ -21,4 +21,3 @@ main.workbench{transition:height var(--fullscreen-motion),padding var(--fullscre
  html.scene-fullscreen[data-panel-collapsed=true] .workbench .studio-column{height:100dvh}
 }
 @media(max-width:540px){:root{--fullscreen-header-height:58px}}
-@media(prefers-reduced-motion:reduce){.workshop-header,main.workbench,.workbench .studio,.workbench .scene-top{transition:none}}

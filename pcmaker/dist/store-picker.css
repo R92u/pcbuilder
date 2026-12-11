@@ -19,4 +19,3 @@
 .shop-dialog .shop-card :is(.price-checked,.price-refresh-note,.price-quality){margin-top:0}
 .shop-dialog .shop-peripheral .price-source{margin:0 0 10px}
 .shop-dialog .shop-peripheral .shop-card-actions>.button{flex-basis:100%}
-@media(prefers-reduced-motion:reduce){.store-picker>.store-picker-toggle,.store-picker-toggle::after{transition:none}}

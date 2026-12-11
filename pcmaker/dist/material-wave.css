@@ -45,12 +45,7 @@ html[data-surface=glass] [data-wave-group] > .wave-trace {
   filter: drop-shadow(0 0 3px rgba(255, 255, 255, .45));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-wave-tracing]::before, [data-wave-tracing]::after { visibility: hidden; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wave-trace { display: none; }
-}
+[data-wave-tracing]::before, [data-wave-tracing]::after { visibility: hidden; }
 
 html[data-surface=glass] [data-wave-selection] > button {
   background: transparent !important;

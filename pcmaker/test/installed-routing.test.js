@@ -4,8 +4,8 @@ import {catalog,demoBuild,resolve} from '../dist/catalog.js';
 import {caseLayout,gpuLayout,TRAY_X} from '../dist/layout.js';
 import {fanHub,fanMounts,fanBranchRoute} from '../dist/fan-layout.js';
 import {aioPlacement,coolantHoses,radiatorFanBranches} from '../dist/aio.js';
-import {cablesFor,portsFor} from '../dist/wiring.js';
-import {cableCurve} from '../dist/cable-geometry.js';
+import {cablesFor,portsFor,crossesSolid} from '../dist/wiring.js';
+import {cableCurve,routeTube,strandPoints,harnessGeometry} from '../dist/cable-geometry.js';
 
 function clearsFan(point,center,axis,rotorRadius,leadRadius){
  const delta=point.toArray().map((v,i)=>v-center[i]);
@@ -68,4 +68,73 @@ test('Radiator hoses and splitter branches avoid their fan rotors in each suppor
    }
   }
  }
+});
+
+test('Swept leads clear every compatible radiator, its intake and the tray roof',()=>{
+ assert.ok(crossesSolid([-2,0,0],[2,0,0],[0,0,0],[1,1,1],.01));
+ assert.ok(!crossesSolid([-2,0,1.05],[2,0,1.05],[0,0,0],[1,1,1],.01));
+ for(const chassis of catalog.case)for(const cooler of catalog.cooler.filter(c=>c.type==='aio')){
+  const build={...demoBuild,case:chassis.id,cooler:cooler.id},a=aioPlacement(resolve(build),caseLayout(chassis));
+  if(!a)continue;
+  const top=a.wall==='top';
+  const half=top?[.6,.145,a.length/2]:[.6,a.length/2,.145];
+  const fan=top?[.60,.115,.60]:[.60,.60,.115];
+  for(const cable of cablesFor(build)){
+   const id=chassis.id+'/'+cooler.id+'/'+cable.id;
+   for(const i of new Set([0,cable.strands-1])){
+    const path=cableCurve(strandPoints(cable,i)).getPoints(10).map(p=>p.toArray());
+    for(let n=1;n<path.length;n++){
+     const [prev,next]=[path[n-1],path[n]];
+     assert.ok(!crossesSolid(prev,next,a.position,half,cable.radius),id+' through radiator');
+     assert.ok(next[1]+cable.radius<=4.68,id+' through roof');
+     if(cable.id==='cpuFan'&&Math.hypot(...prev.map((v,k)=>v-a.fanSource[k]))<.12)continue;
+     for(const pos of a.fans)assert.ok(!crossesSolid(prev,next,pos,fan,cable.radius),id+' through fan');
+    }
+   }
+  }
+ }
+});
+
+test('A complete harness uses one draw with fewer subdivisions and all original strands',()=>{
+ for(const cable of cablesFor({...demoBuild,case:'h7-flow',gpu:'rx7900xtx-pulse',cooler:'aio-le360-v2'})){
+  const g=harnessGeometry(cable);
+  const segments=Math.max(72,cable.points.length*14);
+  assert.ok(g.index.count<cable.strands*segments*5*6);
+  assert.equal(g.attributes.position.count/6-g.index.count/30,cable.strands);
+  assert.equal(g.attributes.color.count,g.attributes.position.count);
+  assert.ok(g.attributes.position.count<65536);
+  assert.ok(g.attributes.position.array.every(Number.isFinite));
+  g.dispose();
+ }
+});
+
+test('ATX and EPS strands keep separate vertical paths across all PSU lengths',()=>{
+ for(const psu of catalog.psu){
+  const paths=cablesFor({...demoBuild,psu:psu.id}).filter(c=>['atx','eps','eps2'].includes(c.id));
+  const channels=[];
+  for(const cable of paths)for(let i=0;i<cable.strands;i++){
+   const points=strandPoints(cable,i);
+   assert.equal(points[2][2],points[3][2]);
+   assert.ok(channels.every(z=>Math.abs(z-points[2][2])>=2*cable.radius),psu.id+'/'+cable.id);
+   channels.push(points[2][2]);
+  }
+ }
+});
+
+test('Straight cables use two rings and bent cables preserve the fillet and exact plugs',()=>{
+ const straight=routeTube([[1,0,0],[1,0,10]],.02);
+ assert.equal(straight.attributes.position.count,12);
+ const tube=routeTube([[0,0,0],[2,0,0],[2,2,0]],.02,6,.1);
+ const pos=tube.attributes.position;
+ const center=index=>[0,1,2].map(axis=>{
+  let value=0;
+  for(let i=0;i<6;i++)value+=pos.array[3*(index*7+i)+axis];
+  return value/6;
+ });
+ const last=pos.count/7-1;
+ assert.ok(last>4&&last<14);
+ for(const [index,point] of [[0,[0,0,0]],[1,[1.9,0,0]],[last-1,[2,.1,0]],[last,[2,2,0]]]){
+  assert.ok(center(index).every((v,k)=>Math.abs(v-point[k])<1e-5));
+ }
+ straight.dispose();tube.dispose();
 });

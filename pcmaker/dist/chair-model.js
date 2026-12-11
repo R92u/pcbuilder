@@ -1,3 +1,4 @@
+import {splineTube} from './cable-geometry.js';
 import * as THREE from './vendor/three.module.js';
 
 // One unit = 100 mm. A simplified, volumetric model, not a photo billboard.
@@ -45,7 +46,7 @@ function cushion(parent,name,w,h,d,pos,material){
  }
  return m;
 }
-function tube(parent,name,points,r,material){return mesh(parent,name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),22,r,5,false),material);}
+function tube(parent,name,points,r,material){return mesh(parent,name,splineTube(points,22,r,5),material);}
 function rod(parent,name,a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
  const m=mesh(parent,name,new THREE.CylinderGeometry(r,r,delta.length(),10),material,start.clone().add(end).multiplyScalar(.5).toArray());

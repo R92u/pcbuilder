@@ -1,3 +1,4 @@
+import {reducedMotion} from './motion-preference.js';
 import {backgroundDefaults,sanitizeBackground,backgroundAsset,imageSize} from './background-state.js';
 import {createBackgroundContrast} from './background-contrast.js?v=adaptive-20261123';
 
@@ -51,7 +52,7 @@ async function select(patch){
  try{
   const url=backgroundAsset(next);if(url)await loadImage(url);
   if(token!==operation)return;state=next;status('');render();save();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)backdrop.animate([{opacity:.45},{opacity:1}],{duration:260,easing:'ease-out'});
+  if(!reducedMotion.matches)backdrop.animate([{opacity:.45},{opacity:1}],{duration:260,easing:'ease-out'});
  }catch(error){if(token===operation)status(error.message);}
 }
 panel.addEventListener('click',e=>{

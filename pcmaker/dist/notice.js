@@ -1,3 +1,4 @@
+import {reducedMotion} from './motion-preference.js';
 // Each wave unfolds into one half of the glass rim.
 const waves = [
   [
@@ -13,7 +14,6 @@ const waves = [
 ];
 
 export function createNotice(element, dock) {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   element.innerHTML = `<span class="notice-glass" aria-hidden="true"></span>
     <svg class="notice-waves" aria-hidden="true" viewBox="0 0 200 48" preserveAspectRatio="none">
       ${waves.map(paths => `<path d="${paths[2]}" vector-effect="non-scaling-stroke">

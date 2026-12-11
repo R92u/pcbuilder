@@ -7,7 +7,7 @@ import {registerHooks} from 'node:module';
 const hooks=registerHooks({resolve(specifier,context,next){
  return next(specifier==='three'?new URL('../dist/vendor/three.module.js',import.meta.url).href:specifier,context);
 }});
-const {PCScene}=await import('../dist/scene.js');
+const {PCScene,renderProfile,renderRatio}=await import('../dist/scene.js');
 const {WorkplaceScene}=await import('../dist/workplace-scene-v4.js');
 hooks.deregister();
 
@@ -70,4 +70,51 @@ test('turning shadows back on requests a fresh map and restores contact shadow',
  scene.setShadows(false);assert.equal(scene.shadowLight.castShadow,false);assert.equal(scene.contact.visible,false);assert.equal(scene.renderer.shadowMap.enabled,false);
  scene.renderer.shadowMap.needsUpdate=false;scene.setShadows(true);
  assert.equal(scene.contact.visible,true);assert.equal(scene.renderer.shadowMap.enabled,true);assert.equal(scene.renderer.shadowMap.needsUpdate,true);
+});
+
+test('Only constrained systems lower motion resolution, then restore a sharp still frame',()=>{
+ const small=renderProfile(2,2),normal=renderProfile(16,12);
+ assert.ok(renderProfile(4,8).low&&renderProfile(undefined,2).low);
+ assert.ok(small.shadow<normal.shadow);
+ const ratio=(profile,moving)=>renderRatio(profile,1920,1080,2,moving);
+ assert.equal(ratio(normal,true),ratio(normal,false));
+ assert.ok(ratio(small,true)<ratio(small,false));
+ const h=harness(),sizes=[];
+ const original=globalThis.devicePixelRatio;
+ globalThis.devicePixelRatio=2;
+ try{
+  Object.assign(h.scene,{profile:small,viewportWidth:1920,viewportHeight:1080});
+  h.scene.renderer.setDrawingBufferSize=(w,h,ratio)=>sizes.push(ratio);
+  for(const t of [135,170,210,270,500,600]){
+   h.scene.projectionDirty=t<300;
+   frame(h.scene,t);
+  }
+  assert.deepEqual(sizes,[ratio(small,false),ratio(small,true),ratio(small,false)]);
+ }finally{if(original===undefined)delete globalThis.devicePixelRatio;else globalThis.devicePixelRatio=original;}
+});
+
+test('Static frames fully stop and wake once for invalidations, except while paused',()=>{
+ const previous=globalThis.requestAnimationFrame;
+ try{
+  let scheduled=0;
+  globalThis.requestAnimationFrame=()=>++scheduled;
+  const {scene,events}=harness();
+  scene.ready=true;
+  scene.frameDirty=true;scene.frameDirty=true;
+  assert.equal(scheduled,1);
+  PCScene.prototype.frame.call(scene,200);
+  assert.equal(scene.raf,null);
+  assert.deepEqual(events,['render']);
+  scene.paused=true;scene.projectionDirty=true;
+  assert.equal(scheduled,1);
+  scene.paused=false;scene.projectionDirty=true;
+  assert.equal(scheduled,2);
+  PCScene.prototype.frame.call(scene,5000);
+  PCScene.prototype.frame.call(scene,5040);
+  assert.equal(scene.raf,null);
+  assert.deepEqual(events,['render','render']);
+  scene.running=true;scene.frameDirty=true;
+  PCScene.prototype.frame.call(scene,5100);
+  assert.notEqual(scene.raf,null);
+ }finally{if(previous)globalThis.requestAnimationFrame=previous;else delete globalThis.requestAnimationFrame;}
 });

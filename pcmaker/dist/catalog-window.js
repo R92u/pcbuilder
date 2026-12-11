@@ -7,11 +7,24 @@ export function createCatalogWindow(grid) {
   const tracks=getComputedStyle(grid).gridTemplateColumns;
   return Math.max(1,tracks.split(/\s+/).filter(track=>parseFloat(track)>0).length);
  }
+ const photos=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting,intersectionRatio} of entries){
+   if(!isIntersecting||!intersectionRatio||!grid.contains(target)||!target.dataset.src)continue;
+   photos.unobserve(target);
+   target.src=target.dataset.src;
+   delete target.dataset.src;
+  }
+ },{threshold:.001});
+ function replaceRow(row,markup){
+  for(const img of row.element.querySelectorAll('img[data-src]'))photos.unobserve(img);
+  row.element.innerHTML=markup;
+  for(const img of row.element.querySelectorAll('img[data-src]'))photos.observe(img);
+ }
  function mount(row) {
   if (mounted.has(row.index)) return;
   mounted.add(row.index);
   row.element.style.height = '';
-  row.element.innerHTML = products.slice(row.start, row.start + columns).map(cardMarkup).join('');
+  replaceRow(row,products.slice(row.start, row.start + columns).map(cardMarkup).join(''));
  }
  function updateWindow() {
   const keep = new Set();
@@ -21,12 +34,12 @@ export function createCatalogWindow(grid) {
    const row=rows.get(index);
    if (!keep.has(index) && !row.element.contains(document.activeElement)) {
     row.element.style.height = row.element.getBoundingClientRect().height + 'px';
-    row.element.replaceChildren();mounted.delete(index);
+    replaceRow(row,'');mounted.delete(index);
    }
   }
  }
  function clear() {
-  observer?.disconnect();observer = null;
+  photos.disconnect();observer?.disconnect();observer = null;
   rows.clear();visible.clear();mounted.clear();grid.replaceChildren();
   products = [];cardMarkup = null;columns = 0;
  }
@@ -36,7 +49,7 @@ export function createCatalogWindow(grid) {
    cardMarkup = markup;
    for (const index of mounted) {
     const row=rows.get(index);
-    row.element.innerHTML=next.slice(row.start,row.start+columns).map(markup).join('');
+    replaceRow(row,next.slice(row.start,row.start+columns).map(markup).join(''));
    }
    return;
   }

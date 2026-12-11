@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {resolve} from './catalog.js';
 import {CPU_CENTER,caseLayout} from './layout.js';
 import {aioPlacement,coolantHoses,radiatorFanBranches} from './aio.js';
-import {cableCurve} from './cable-geometry.js';
+import {routeTube} from './cable-geometry.js';
 export function makeAIO(p){
  const g=new THREE.Group(),parts=resolve(this.currentBuild),frame=caseLayout(parts.case,parts.gpu,p),a=aioPlacement(parts,frame),white=p.color==='white',paint=white?0xc4cacc:0x252e33;
  // Pump block is anchored to the CPU heatspreader; only the label is a texture.
@@ -24,14 +24,14 @@ export function makeAIO(p){
  for(const pos of a.fans){
   const fan=this.fan(g,1.2,...pos,a.wall==='top'?[Math.PI/2,0,0]:[0,0,0],'cpu',p.fanRGB?{type:'rgb',zones:'blades'}:false);
   if(white)fan.traverse(mesh=>{if(mesh.material?.color?.getHex()===0x101618)mesh.material.color.set(paint);});
-  for(const x of [-.54,.54])for(const z of [-.54,.54])if(a.wall==='top')this.screw(g,pos[0]+x,4.585,pos[2]+z,'y',.020);
+  for(const x of [-.54,.54])for(const z of [-.54,.54])if(a.wall==='top')this.screw(g,pos[0]+x,a.position[1]+.11,pos[2]+z,'y',.020);
  }
  for(const points of coolantHoses(a,frame)){
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve(points,.22),64,.044,8,false),new THREE.MeshStandardMaterial({color:white?0xbac4c9:0x171d22,roughness:.86})));
+  g.add(new THREE.Mesh(routeTube(points,.044,8,.22),new THREE.MeshStandardMaterial({color:white?0xbac4c9:0x171d22,roughness:.86})));
   for(const pt of [points[0],points.at(-1)])this.box(g,.11,.13,.11,...pt,paint);
  }
  // Permanent radiator fan splitter: each fan has a visible lead to its hub.
- for(const points of radiatorFanBranches(a))g.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve(points,.045),40,.012,5,false),new THREE.MeshStandardMaterial({color:0x1e2429})));
+ for(const points of radiatorFanBranches(a))g.add(new THREE.Mesh(routeTube(points,.012,5,.045),new THREE.MeshStandardMaterial({color:0x1e2429})));
  this.box(g,.10,.10,.12,...a.fanSource,0x1b2227);
  return g;
 }

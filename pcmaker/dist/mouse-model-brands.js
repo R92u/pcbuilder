@@ -52,7 +52,7 @@ function surfaceGeometry(profile){
 }
 
 // Artwork is drawn locally: no asynchronous network dependency in the 3D scene.
-function iskraTexture(){
+function iskraTexture(onLoad){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
  const c=canvas.getContext('2d'),S=1024;
  const body=c.createLinearGradient(0,0,S,S);body.addColorStop(0,'#d62c35');body.addColorStop(.55,'#b7212b');body.addColorStop(1,'#70131f');
@@ -85,15 +85,15 @@ function iskraTexture(){
  // Projection of the official top photograph, cropped to the device silhouette.
  // UV U follows left-to-right; V follows front-to-back, as for the other mice.
  const image=new Image();
- image.onload=()=>{c.drawImage(image,image.naturalWidth*.335,image.naturalHeight*.187,image.naturalWidth*.328,image.naturalHeight*.625,0,0,S,S);map.needsUpdate=true;};
+ image.onload=()=>{c.drawImage(image,image.naturalWidth*.335,image.naturalHeight*.187,image.naturalWidth*.328,image.naturalHeight*.625,0,0,S,S);map.needsUpdate=true;onLoad?.();};
  image.onerror=()=>{}; // Keep the self-contained edition artwork if the photo is unavailable.
  map.addEventListener('dispose',()=>{image.onload=null;image.onerror=null;});
  image.src=new URL('./assets/peripherals/lunacy-one-hsr-iskra.webp',import.meta.url).href;
  return map;
 }
 
-function texture(p,f){
- if(f.iskra)return iskraTexture();
+function texture(p,f,onLoad){
+ if(f.iskra)return iskraTexture(onLoad);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');
  const body=p.appearance?.body||(f.light?'#e6e7e3':f.metal?'#555b60':'#30363b'),seam=f.light?'#485052':'#11171b';
  ctx.fillStyle=body;ctx.fillRect(0,0,512,512);
@@ -131,7 +131,7 @@ function buttonPatch(f,v,angle,length,span){
  for(let i=0;i<index.length;i+=3)[index[i+1],index[i+2]]=[index[i+2],index[i+1]];
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(index);geo.computeVertexNormals();return geo;
 }
-export function createMouseModel(p,{withTexture=true}={}){
+export function createMouseModel(p,{withTexture=true,onLoad}={}){
  const f=mouseProfile(p),group=new THREE.Group();group.name='Mouse '+p.id;
  const shellGeometry=f.metal?mg8Shell(f,mouseSurface):surfaceGeometry(f);
  if(f.iskra){
@@ -139,7 +139,7 @@ export function createMouseModel(p,{withTexture=true}={}){
   for(let i=0;i<idx.count;i+=3){const bottom=[0,1,2].every(k=>pos.getY(idx.getX(i+k))<=f.h*.121),m=bottom?1:0;if(m!==last){if(last!==-1)shellGeometry.addGroup(start,i-start,last);start=i;last=m;}}
   shellGeometry.addGroup(start,idx.count-start,last);
  }
- const shell=new THREE.Mesh(shellGeometry,new THREE.MeshStandardMaterial({color:f.metal?'#161616':withTexture?'#ffffff':p.appearance?.body?p.appearance.body:f.iskra?'#b9232d':f.light?'#e6e7e3':'#30363b',map:withTexture&&!f.metal?texture(p,f):null,roughness:f.metal?.70:.6,metalness:f.metal?.22:.04}));if(f.iskra)shell.material=[shell.material,new THREE.MeshStandardMaterial({color:'#b9232d',roughness:.65})];shell.name='continuous-shell';shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
+ const shell=new THREE.Mesh(shellGeometry,new THREE.MeshStandardMaterial({color:f.metal?'#161616':withTexture?'#ffffff':p.appearance?.body?p.appearance.body:f.iskra?'#b9232d':f.light?'#e6e7e3':'#30363b',map:withTexture&&!f.metal?texture(p,f,onLoad):null,roughness:f.metal?.70:.6,metalness:f.metal?.22:.04}));if(f.iskra)shell.material=[shell.material,new THREE.MeshStandardMaterial({color:'#b9232d',roughness:.65})];shell.name='continuous-shell';shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
  const dark=new THREE.MeshStandardMaterial({color:f.metal?'#111111':'#22292e',roughness:.7,metalness:.03});
  if(f.metal)addMG8Interior(group,f,mouseSurface);
  const sideCount=p.sideButtons??(p.id==='g502'?3:2);

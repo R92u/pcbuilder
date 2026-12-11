@@ -1,3 +1,4 @@
+import {splineTube} from './cable-geometry.js';
 import * as THREE from 'three';
 import {gpuLighting} from './lighting.js';
 import {hardwareFinish} from './surfaces.js';
@@ -10,8 +11,7 @@ function plate(group,shape,depth,color,position,rotation){
  mesh.position.set(...position);mesh.rotation.set(...rotation);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
 function pipe(group,points,radius=.027){
- const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'centripetal');
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,26,radius,8,false),finish(0x9da19e,.86,.24));mesh.castShadow=true;group.add(mesh);return mesh;
+ const mesh=new THREE.Mesh(splineTube(points,26,radius,8),finish(0x9da19e,.86,.24));mesh.castShadow=true;group.add(mesh);return mesh;
 }
 
 // Original low-poly hardware geometry: open fin stacks, bent heatpipes, perforated
@@ -23,10 +23,10 @@ export function makeDetailedGPU(p){
  const sapphire=p.manufacturer==='SAPPHIRE',zotac=p.id==='rtx3090';
  const shell=zotac?0x2b3034:0x171c20,trim=sapphire?0x71322f:0x41474b;
  // PCB, visible in the gap below the backplate, with small board components.
- this.box(g,1.36,.026,len-.12,-.04,top-.055,center,0x12211b);
+ this.fixedBox(g,1.36,.026,len-.12,-.04,top-.055,center,0x12211b);
  for(let i=0;i<12;i++){
-  this.box(g,.09,.025,.07,.55,top-.018,rear+.17+i*(len-.35)/12,0x141719);
-  this.box(g,.026,.026,.036,.63,top-.020,rear+.17+i*(len-.35)/12,0x8a8772);
+  this.fixedBox(g,.09,.025,.07,.55,top-.018,rear+.17+i*(len-.35)/12,0x141719);
+  this.fixedBox(g,.026,.026,.036,.63,top-.020,rear+.17+i*(len-.35)/12,0x8a8772);
  }
  // Chamfered backplate, with real openings above the short PCB / pass-through fan.
  const outline=polygon([[-.73,rear+.05],[-.64,rear-.015],[.61,rear-.015],[.74,rear+.12],[.74,end-.18],[.60,end-.035],[-.62,end-.035],[-.73,end-.14]]);
@@ -41,7 +41,7 @@ export function makeDetailedGPU(p){
  for(let i=0;i<count;i++){
   const z=rear+.12+i*(len-.23)/count;
   if(Math.abs(z-split)<.075)continue;
-  this.box(g,1.30,thickness-.14,.008,-.015,top-thickness/2-.012,z,i%7===0?0x697273:0x474f50,.38);
+  this.fixedBox(g,1.30,thickness-.14,.008,-.015,top-thickness/2-.012,z,i%7===0?0x697273:0x474f50,.38);
  }
  // Main heatpipes run under the fins, then curve visibly onto the open side.
  for(let i=0;i<(large?6:4);i++){
@@ -59,9 +59,9 @@ export function makeDetailedGPU(p){
   const cap=polygon([[z-.12,bottom+.04],[z+.11,bottom+.12],[z+.08,top-.025],[z-.05,top+.015]]);
   plate(g,cap,.055,zotac?0x51595d:shell,[.82,0,0],[0,-Math.PI/2,0]);
  }
- this.box(g,.026,.031,len-.34,.794,top-.016,center,0x434c4e);
- this.box(g,.017,.035,Math.min(.40,len*.17),.824,bottom+.015,end-.31,trim);
- this.box(g,.017,.025,.27,.824,bottom+.030,rear+.29,trim);
+ this.fixedBox(g,.026,.031,len-.34,.794,top-.016,center,0x434c4e);
+ this.fixedBox(g,.017,.035,Math.min(.40,len*.17),.824,bottom+.015,end-.31,trim);
+ this.fixedBox(g,.017,.025,.27,.824,bottom+.030,rear+.29,trim);
  // Open underside with individual fan rings, dark swept blades and angular bridges.
  for(let i=0;i<p.fans;i++){
   const z=rear+(i+.5)*len/p.fans,size=Math.min(1.16,len/p.fans-.07);
@@ -75,7 +75,7 @@ export function makeDetailedGPU(p){
  // Small laser markings and a factory label remain attached to their surfaces.
  this.text(g,p.short.toUpperCase(),Math.min(len-.35,1.55),.075,.797,top-.020,center,[0,Math.PI/2,0],'#858d8a');
  const brand=sapphire?'SAPPHIRE':zotac?'ZOTAC GAMING':'MSI';
- this.box(g,.035,.105,.68,.818,bottom+.042,center,0x12171a);
+ this.fixedBox(g,.035,.105,.68,.818,bottom+.042,center,0x12171a);
  const brandLabel=this.text(g,brand,zotac?1.10:.61,zotac?.11:.090,.850,bottom+.065,center,[0,Math.PI/2,0],zotac?'#ffffff':sapphire?'#beb5b0':'#acb5b3',null,zotac);
  const lighting=gpuLighting(p);
  if(lighting){
@@ -91,10 +91,10 @@ export function makeDetailedGPU(p){
  const root=new THREE.Group();g.scale.x=layout.width/1.60;g.position.x=-.84*(1-g.scale.x);root.add(g);
  // Standard rear PCI bracket width must not scale with the cooler width.
  const bracketHeight=gpuSlots(p)*.18;
- this.box(root,1.64,bracketHeight,.035,.07,2.47-bracketHeight/2,-2.145,0x606a6b);
+ this.fixedBox(root,1.64,bracketHeight,.035,.07,2.47-bracketHeight/2,-2.145,0x606a6b);
  addCardMounts.call(this,root,layout);
  addVideoPorts.call(this,root,p,top);
- for(let i=0;i<11;i++)this.box(root,.065,.045,.008,-.53+i*.115,2.47-bracketHeight+.085,-2.168,0x0a1013);
+ for(let i=0;i<11;i++)this.fixedBox(root,.065,.045,.008,-.53+i*.115,2.47-bracketHeight+.085,-2.168,0x0a1013);
  for(const x of [-.64,.70])this.screw(root,x,top+.017,-2.17,'z',.024);
  if(p.connectorType==='16pin')this.headerSocket(root,'gpu16',2,6,.029);
  else for(let i=0;i<p.connectors;i++)this.headerSocket(root,'gpu'+(i+1),2,4,.041);
@@ -106,8 +106,8 @@ function addCardMounts(g,layout){
  // A keyed PCB tongue enters the x16 socket at the same height on low-profile cards.
  for(const [start,end] of [[first,-1.10],[-1.07,last]]){
   if(end<=start)continue;
-  this.box(g,.20,.023,end-start,-.765,y,(start+end)/2,0x28362a);
-  for(let z=start+.018;z<end-.012;z+=.033)this.box(g,.058,.025,.019,-.783,y,z,0xa99762);
+  this.fixedBox(g,.20,.023,end-start,-.765,y,(start+end)/2,0x28362a);
+  for(let z=start+.018;z<end-.012;z+=.033)this.fixedBox(g,.058,.025,.019,-.783,y,z,0xa99762);
  }
 }
 
@@ -116,37 +116,37 @@ function addVideoPorts(g,p,top){
  let x=-.56;
  for(const type of ports){
   const width=type==='DVI'?.43:type==='VGA'?.34:.22;
-  this.box(g,width,.17,.34,x+width/2,top-.133,-1.965,0x646c6c);
+  this.fixedBox(g,width,.17,.34,x+width/2,top-.133,-1.965,0x646c6c);
   if(type==='VGA'){
    this.externalAnchor(g,'VGA',x+width/2,top-.205,-2.23);
-   this.box(g,width,.15,.045,x+width/2,top-.205,-2.168,0xaab4b8);
-   this.box(g,width-.07,.105,.048,x+width/2,top-.205,-2.194,0x284579);
-   for(let r=0;r<3;r++)for(let c=0;c<5;c++)this.box(g,.014,.014,.008,x+.075+c*.047+(r%2)*.012,top-.24+r*.035,-2.222,0x111821);
+   this.fixedBox(g,width,.15,.045,x+width/2,top-.205,-2.168,0xaab4b8);
+   this.fixedBox(g,width-.07,.105,.048,x+width/2,top-.205,-2.194,0x284579);
+   for(let r=0;r<3;r++)for(let c=0;c<5;c++)this.fixedBox(g,.014,.014,.008,x+.075+c*.047+(r%2)*.012,top-.24+r*.035,-2.222,0x111821);
    for(const dx of [.025,width-.025])this.screw(g,x+dx,top-.205,-2.218,'z',.018);
   }else if(type==='DVI'){
    this.externalAnchor(g,'DVI',x+width/2,top-.205,-2.23);
-   this.box(g,width,.15,.045,x+width/2,top-.205,-2.168,0xb4b9b8);
-   this.box(g,width-.075,.105,.048,x+width/2,top-.205,-2.194,0x182024);
-   for(let r=0;r<3;r++)for(let c=0;c<8;c++)this.box(g,.014,.014,.008,x+.075+c*.033,top-.24+r*.035,-2.222,0x918b67);
+   this.fixedBox(g,width,.15,.045,x+width/2,top-.205,-2.168,0xb4b9b8);
+   this.fixedBox(g,width-.075,.105,.048,x+width/2,top-.205,-2.194,0x182024);
+   for(let r=0;r<3;r++)for(let c=0;c<8;c++)this.fixedBox(g,.014,.014,.008,x+.075+c*.033,top-.24+r*.035,-2.222,0x918b67);
    for(const dx of [.025,width-.025])this.screw(g,x+dx,top-.205,-2.218,'z',.018);
   }else this.rearPort(g,'video',x+width/2,top-.205,width,.083,0,type);
   x+=width+.12;
  }
  // The rear extension supports the solder tabs of every port, even on a short PCB.
  const left=-.72,right=x-.12;
- this.box(g,right-left,.028,.34,(left+right)/2,top-.055,-1.96,0x192923);
+ this.fixedBox(g,right-left,.028,.34,(left+right)/2,top-.055,-1.96,0x192923);
 }
 
 // Small slot-powered cards use a compact aluminium heatsink and exposed PCB,
 // not the large RTX backplate/heatpipe assembly. Geometry remains illustrative.
 function makeCompactGPU(p){
  const g=new THREE.Group(),l=gpuLayout(p),len=p.length/100,cx=-.80+l.width/2,z=(l.rear+l.end)/2;
- this.box(g,l.width-.04,.035,len-.07,cx,l.top-.03,z,0x182521);
- for(let i=0;i<8;i++)this.box(g,.11,.026,.075,cx-.15,l.top+.003,l.rear+.18+i*(len-.30)/8,0x101718);
- for(let i=0;i<Math.round(len*27);i++)this.box(g,l.width-.10,l.thickness-.14,.012,cx,l.top-l.thickness/2,l.rear+.07+i*(len-.14)/Math.round(len*27),0x798181);
+ this.fixedBox(g,l.width-.04,.035,len-.07,cx,l.top-.03,z,0x182521);
+ for(let i=0;i<8;i++)this.fixedBox(g,.11,.026,.075,cx-.15,l.top+.003,l.rear+.18+i*(len-.30)/8,0x101718);
+ for(let i=0;i<Math.round(len*27);i++)this.fixedBox(g,l.width-.10,l.thickness-.14,.012,cx,l.top-l.thickness/2,l.rear+.07+i*(len-.14)/Math.round(len*27),0x798181);
  const shell=0x1c2227,trim=p.fans===2?0x929c9d:0x313a40;
- for(const x of [-.80,l.edgeX])this.box(g,.045,.12,len-.05,x,l.bottom+.015,z,shell);
- for(const end of [l.rear+.04,l.end-.04])this.box(g,l.width,.12,.055,cx,l.bottom+.015,end,trim);
+ for(const x of [-.80,l.edgeX])this.fixedBox(g,.045,.12,len-.05,x,l.bottom+.015,z,shell);
+ for(const end of [l.rear+.04,l.end-.04])this.fixedBox(g,l.width,.12,.055,cx,l.bottom+.015,end,trim);
  for(let i=0;i<p.fans;i++){
   const fz=p.fans===1?l.rear+len*.63:l.rear+(i+.5)*len/p.fans,size=Math.min(l.width-.14,len/p.fans-.10);
   this.fan(g,size,cx,l.bottom-.02,fz,[Math.PI/2,0,0],'gpu',false);
@@ -156,7 +156,7 @@ function makeCompactGPU(p){
  this.label(g,p,Math.min(.58,len-.2),.22,cx,l.top+.012,l.rear+.45,[-Math.PI/2,0,Math.PI/2]);
  this.text(g,p.short.toUpperCase(),len*.74,.055,l.edgeX+.025,l.bottom+.055,z,[0,Math.PI/2,0],'#8d989b');
  const h=gpuSlots(p)*.18;
- this.box(g,1.64,h,.035,.07,2.47-h/2,-2.145,0x606a6b);addCardMounts.call(this,g,l);addVideoPorts.call(this,g,p,l.top);
+ this.fixedBox(g,1.64,h,.035,.07,2.47-h/2,-2.145,0x606a6b);addCardMounts.call(this,g,l);addVideoPorts.call(this,g,p,l.top);
  for(const x of [-.64,.70])this.screw(g,x,l.top+.017,-2.17,'z',.024);
  return g;
 }

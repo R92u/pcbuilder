@@ -121,9 +121,9 @@ export function createShop({getBuild,getPrices,getSource,onChoose,beforeOpen,ico
    socket:$('shop-socket').value,memory:$('shop-memory').value,compatible:$('compatible-only').checked,sort:$('shop-sort').value};
  }
  function photo(p){
-  if(p.concept)return `<figure class="shop-photo"><div class="shop-image"><img src="./assets/concepts/${p.concept}.svg" alt="Эскиз ${escape(p.name)}" width="240" height="170" loading="lazy"></div><figcaption>Авторский эскиз · учебный корпус PCmaker</figcaption></figure>`;
+  if(p.concept)return `<figure class="shop-photo"><div class="shop-image"><img data-src="./assets/concepts/${p.concept}.svg" alt="Эскиз ${escape(p.name)}" width="240" height="170" loading="lazy" decoding="async"></div><figcaption>Авторский эскиз · учебный корпус PCmaker</figcaption></figure>`;
   const asset=productImages[p.id];
-  return `<figure class="shop-photo"><div class="shop-image">${asset?.image?`<img src="./${escape(asset.image)}" alt="${escape(p.name)}" width="240" height="170" loading="lazy" decoding="async">`:''}<span class="shop-photo-placeholder" ${asset?.image?'hidden':''}>${icon(p.category)}<small>Фото пока нет</small></span><span class="shop-3d">${icon('layers')} 3D</span></div>${asset?.caption?`<figcaption>${escape(asset.caption)}</figcaption>`:''}</figure>`;
+  return `<figure class="shop-photo"><div class="shop-image">${asset?.image?`<img data-src="./${escape(asset.image)}" alt="${escape(p.name)}" width="240" height="170" loading="lazy" decoding="async">`:''}<span class="shop-photo-placeholder" ${asset?.image?'hidden':''}>${icon(p.category)}<small>Фото пока нет</small></span><span class="shop-3d">${icon('layers')} 3D</span></div>${asset?.caption?`<figcaption>${escape(asset.caption)}</figcaption>`:''}</figure>`;
  }
  function render(){
   clearPreview();

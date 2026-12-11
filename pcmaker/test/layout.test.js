@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TubeGeometry,Vector3} from '../dist/vendor/three.module.js';
-import {cableCurve,strandPoints} from '../dist/cable-geometry.js';
+import {Vector3} from '../dist/vendor/three.module.js';
+import {cableCurve,strandPoints,routeTube} from '../dist/cable-geometry.js';
 import {catalog,byId,demoBuild} from '../dist/catalog.js';
 import {caseLayout,coolerLayout,gpuLayout,psuFront,boardBottom,TRAY_X,TRAY_HOLES,REAR_OPENINGS,gpuSlots} from '../dist/layout.js';
 import {portsFor,cablesFor} from '../dist/wiring.js';
@@ -51,7 +51,7 @@ test('All rendered wire strands stay inside the back panel and cross real tray a
  for(const build of builds){
   const c=byId[build.case],gpu=byId[build.gpu],frame=caseLayout(c,gpu),holes=[...TRAY_HOLES,{y:4.44,z:frame.ioZ,h:.18,w:.20}];
   for(const cable of cablesFor(build))for(let i=0;i<cable.strands;i++){
-   const geometry=new TubeGeometry(curve(strandPoints(cable,i)),Math.max(72,cable.points.length*14),cable.radius,5,false),v=geometry.attributes.position;
+   const geometry=routeTube(strandPoints(cable,i),cable.radius),v=geometry.attributes.position;
    for(let n=0;n<v.count;n++){
     const x=v.getX(n),y=v.getY(n),z=v.getZ(n),message=c.id+'/'+cable.id+' at '+[x,y,z].map(v=>v.toFixed(3));
     assert.ok(x>frame.back+.035/2+.004,message+' pierces side panel');

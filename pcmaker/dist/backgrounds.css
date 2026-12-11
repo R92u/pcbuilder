@@ -31,7 +31,6 @@
 .background-actions .button{font-size:10px;padding:10px 12px}
 #background-status{font-size:11px;line-height:1.6;margin:12px 0 0;color:#b9cbd6}
 #background-status:empty{display:none}
-@media(prefers-reduced-motion:reduce){.scene-backdrop,.background-choice{transition:none}}
 @media(max-width:540px){#menu-background{width:calc(100vw - 24px)}.background-preview{height:55px}}
 
 #menu-background [hidden]{display:none!important}

@@ -42,7 +42,24 @@ export function compatibility(build) {
 }
 export const workloads={idle:{name:'Простой',cpu:.08,gpu:.04},game:{name:'Игра',cpu:.48,gpu:.92},video:{name:'Работа с видео',cpu:.86,gpu:.5},stress:{name:'Стресс-тест',cpu:1,gpu:1}};
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-export function thermalTargets(build,settings) {
+// Equilibrium in watts and degrees Celsius. Coefficients describe a teaching
+// model, not benchmark measurements. A limited chip dissipates less power.
+function heatBalance(ambient,conductance,base,cpu,gpu){
+ const at=(chip,air)=>Math.min(chip.request,Math.max(0,(chip.limit-air)/chip.resistance));
+ const airFor=(x,y)=>ambient+(base+cpu.share*x+y)/conductance;
+ let low=ambient,high=airFor(cpu.request,gpu.request);
+ if(at(cpu,high)<cpu.request||at(gpu,high)<gpu.request){
+  // Falling power and rising heat rejection give one intersection.
+  while(high-low>.0001){
+   const air=(low+high)/2;
+   if(airFor(at(cpu,air),at(gpu,air))>air)low=air;
+   else high=air;
+  }
+ }
+ return {caseTemp:high,cpuPower:at(cpu,high),gpuPower:at(gpu,high)};
+}
+
+export function thermalTargets(build,settings={}) {
  const p=resolve(build);
  const preset=workloads[settings.load]||workloads.idle;
  const loads=settings.componentLoads;
@@ -53,40 +70,58 @@ export function thermalTargets(build,settings) {
  const ramPower=(p.ram?.modules||0)*(1+3*ramLoad);
  const storagePower=(p.storage?.power||0)*(.05+.95*storageLoad);
  const ambient=clamp(Number(settings.ambient)||22,10,35);
- const front=clamp(settings.front/100,0,1),rear=clamp(settings.rear/100,0,1),fan=clamp(settings.cpuFan/100,0,1);
+ const speed=v=>Number.isFinite(Number(v))?clamp(Number(v)/100,0,1):.6;
+ const front=speed(settings.front),rear=speed(settings.rear),fan=speed(settings.cpuFan);
  const requestedCPU=(p.cpu?.peakPower||0)*(Number.isFinite(loads?.cpu) ? .08+.92*cpuLoad : cpuLoad);
  const requestedGPU=(p.gpu?.power||0)*(Number.isFinite(loads?.gpu) ? .04+.96*gpuLoad : gpuLoad);
- // Lumped thermal network. Conductance & resistance are illustrative coefficients.
- // A passive-cooling term remains at 0 RPM; filtered inlet/outlet limit total flow.
- const cooling=coolingAnalysis(build,settings);
- // Educational airflow proxy: balanced paths exchange more air; one-sided
- // layouts still exchange through passive vents, with diminishing returns.
- const effective=cooling.effective;
+ const cooling=coolingAnalysis(build,settings),effective=cooling.effective;
+ const radiator=aioMount(p);
+ // Natural convection remains with stopped fans. The top radiator rejects
+ // much of its heat directly outside, a front intake warms the case air.
  const conductance=8+9*Math.sqrt(effective);
- const cpuR=((p.cooler?.type==='aio'?.18:.20)+.42*(1-fan)**1.4)/(p.cooler?.efficiency||.45)*(1+.18*cooling.counterflow);
- const gpuR=p.gpu?.fans===0?.85/(1+.55*Math.sqrt(effective)):.10+.06*(1-(.3+.7*gpuLoad)); // simplified automatic GPU fan curve
+ const exhaustShare=radiator?.wall==='top'?.86*Math.sqrt(fan):0;
+ const cpuR=((radiator?.20:.23)+.48*(1-fan)**1.4)/(p.cooler?.efficiency||.45)*(1+.18*cooling.counterflow);
+ const gpuFan=p.gpu?.fans===0?0:.30+.70*gpuLoad;
+ const passive=p.gpu?.fans===0;
+ const gpuR=passive?.85/(1+.55*Math.sqrt(effective)):
+  (.105+.085*(1-gpuFan))*(1+.18/(1+effective));
  const cpuMax=p.cpu?.tmax||95,gpuMax=p.gpu?.tmax||90;
- // Solve a stable energy balance with thermal limiting instead of simply clipping
- // temperature while continuing to inject the full electrical power as heat.
- let caseTemp=ambient,cpuPower=requestedCPU,gpuPower=requestedGPU;
- for(let i=0;i<70;i++){
-  cpuPower=Math.min(requestedCPU,Math.max(0,(cpuMax-caseTemp)/cpuR));
-  gpuPower=Math.min(requestedGPU,Math.max(0,(gpuMax-caseTemp)/gpuR));
-  caseTemp=.5*caseTemp+.5*(ambient+(cpuPower+gpuPower+ramPower+storagePower+25)/conductance);
- }
+ const {caseTemp,cpuPower,gpuPower}=heatBalance(ambient,conductance,ramPower+storagePower+25,
+  {request:requestedCPU,limit:cpuMax,resistance:cpuR,share:1-exhaustShare},
+  {request:requestedGPU,limit:gpuMax,resistance:gpuR});
  const cpuThrottle=cpuPower<requestedCPU-.01,gpuThrottle=gpuPower<requestedGPU-.01;
  const power=cpuPower+gpuPower+ramPower+storagePower+45;
- return {cooling,ambient,case:caseTemp,
+ const grade=p.psu?.certification||p.psu?.efficiency||'';
+ const nominal=/titanium|platinum/i.test(grade)?.92:/gold/i.test(grade)?.90:.85;
+ const efficiency=nominal-.13*(clamp(power/(p.psu?.watts||550),0,1)-.5)**2;
+ const psuLoss=p.psu?power*(1/efficiency-1):0;
+ const socketHeat=cpuPower*.045/(1+.24*Math.sqrt(effective));
+ const driveHeat=storagePower*1.9/(1+.22*Math.sqrt(effective));
+ return {cooling,ambient,case:caseTemp,psuLoss,exhaustHeat:cpuPower*exhaustShare,
+  coolerTau:radiator?36:14,
   cpu:Math.min(caseTemp+cpuPower*cpuR,cpuMax),gpu:Math.min(caseTemp+gpuPower*gpuR,gpuMax),
-  ram:caseTemp+5+4*ramLoad,storage:caseTemp+3+storagePower*1.5,
-  motherboard:caseTemp+4+cpuPower*.045,cooler:caseTemp+cpuPower*cpuR*.35,psu:ambient+6+power*.035,
+  ram:caseTemp+2+ramPower*2/(p.ram?.modules||1),storage:caseTemp+2+driveHeat,
+  motherboard:caseTemp+4+socketHeat,cooler:caseTemp+cpuPower*cpuR*.35,psu:ambient+3+psuLoss*.37,
   cpuThrottle,gpuThrottle,cpuPower,gpuPower,ramPower,storagePower,power:Math.round(power),
   cpuLoad:Math.round(cpuLoad*100),gpuLoad:Math.round(gpuLoad*100),flow:Math.round(120.2*effective*.38),
   rpm:{front:Math.round(front*1700),rear:Math.round(rear*1700),cpu:Math.round(fan*(p.cooler?.maxRpm||1850))}
  };
 }
 export function advanceThermals(current,target,dt) {
- const out={...current}; for(const [key,tau] of [['cpu',8],['gpu',12],['case',20],['ram',24],['storage',22],['motherboard',28],['cooler',14],['psu',25]])if(current[key]!==undefined)out[key]=current[key]+(target[key]-current[key])*(1-Math.exp(-clamp(dt,0,1)/tau));return out;
+ const step=clamp(dt,0,1),out={...current};
+ // Separate the rapid die response from slower changes in the heat sink,
+ // coolant and enclosure. Integrate exactly for a constant load over the step.
+ const rise=(key,tau)=>-Math.expm1(-step/tau)*(target[key]-current[key]);
+ for(const [key,tau] of [['case',20],['ram',24],['storage',22],['motherboard',28],['cooler',target.coolerTau||14],['psu',25]]){
+  if(current[key]!==undefined)out[key]+=rise(key,tau);
+ }
+ for(const [key,tau,sink,sinkTau] of [['cpu',4,'cooler',target.coolerTau||14],['gpu',9,'case',20]]){
+  if(current[key]===undefined)continue;
+  const lag=Number.isFinite(current[sink])?(target[sink]-current[sink])*sinkTau/(sinkTau-tau)*(Math.exp(-step/sinkTau)-Math.exp(-step/tau)):0;
+  const next=current[key]+rise(key,tau)-lag;
+  out[key]=clamp(next,Math.min(current[key],target[key]),Math.max(current[key],target[key]));
+ }
+ return out;
 }
 export function summarizePrices(build,prices,now=Date.now()) {
  const all=Object.values(resolve(build)).filter(Boolean),chosen=all.filter(p=>!p.concept),known=chosen.filter(p=>Number.isFinite(prices[p.id]?.price)&&prices[p.id].price>0);

@@ -57,9 +57,18 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
  const radiator=aioPlacement(resolve(this.currentBuild||{}),frame);
  if(radiator?.wall==='front'){
   // The usual case fan rails are suppressed when the front radiator occupies them.
-  for(const x of [-.56,.56])this.box(g,.08,4.30,.10,x,2.49,front+.05,steel);
+  for(const x of [-.56,.56]){
+   const depth=.10-radiator.recess;
+   this.box(g,.08,4.30,depth,x,2.49,front+.10-depth/2,steel);
+  }
  }else if(radiator?.wall==='top'){
-  for(const offset of [-.56,.56])this.box(g,.08,.03,depth,radiator.position[0]+offset,4.635,centerZ,steel);
+  for(const offset of [-.56,.56]){
+   const x=radiator.position[0]+offset;
+   this.box(g,.08,.03,depth,x,4.635,centerZ,steel);
+   if(radiator.drop)for(const z of [-1.62,0,frame.ioZ-.30]){
+    this.box(g,.08,radiator.drop,.11,x,4.62-radiator.drop/2,z,steel);
+   }
+  }
  }
  if(p.family!=='focus-g'){
   const shroudFront=view?viewFront-.025:front-(radiator?.wall==='front'?.74:.35);
@@ -101,7 +110,7 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
    this.box(g,.065,4.24,.075,x,2.48,z,innerSteel);continue;
   }
   this.box(g,.10,4.25,.10,x,2.48,z,steel);for(const y of [.48,1.28,4.48])this.screw(g,x+(x>0?.06:-.06),y,z,'x');}
- for(const x of [back+.28,side-.28])for(const z of [rear+.30,front-.30]){this.box(g,.30,.19,.46,x,.16,z,black);this.box(g,.28,.04,.43,x,.065,z,0x101416);}
+ for(const x of [back+.28,side-.28])for(const z of [rear+.30,front-.30]){this.box(g,.30,.20,.46,x,.16,z,black);this.box(g,.28,.04,.43,x,.065,z,0x101416);}
  // One stamped rear panel. Only the fan, I/O shield, PCI brackets and PSU
  // are open; fitted parts cover their respective openings without side gaps.
  const rearShape=new THREE.Shape();rearShape.moveTo(back+.04,.36);rearShape.lineTo(side-.04,.36);rearShape.lineTo(side-.04,4.58);rearShape.lineTo(back+.04,4.58);rearShape.closePath();

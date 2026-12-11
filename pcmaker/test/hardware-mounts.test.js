@@ -110,7 +110,7 @@ test('AIO cold plate touches the CPU lid; radiator and fan frames meet the front
   scene.makeCooler(cooler);
   const coldPlate=boxes.find(b=>b.color===0xaa8261);
   assert.ok(Math.abs(coldPlate.lo[0]-lid.hi[0])<=.0021&&close(coldPlate.hi[0],-.63)&&coldPlate.lo[1]<CPU_CENTER.y);
-  const axis=a.wall==='top'?1:2,wall=a.wall==='top'?4.62:frame.front;
+  const axis=a.wall==='top'?1:2,wall=a.wall==='top'?4.62:frame.front+(chassis.id==='cc560'?.08:0);
   const radiatorBox=boxes.find(b=>close(b.hi[1]-b.lo[1],.29)&&close(b.hi[2]-b.lo[2],a.length));
   assert.ok(radiatorBox);
   const caseScene=fixture({case:chassis.id,cooler:cooler.id}),rails=boxBounds(caseScene);
@@ -120,7 +120,14 @@ test('AIO cold plate touches the CPU lid; radiator and fan frames meet the front
    assert.ok(rails.some(b=>b.lo[0]<x&&b.hi[0]>x&&close(b.lo[axis],wall)),chassis.id+' radiator support');
   }
   const radiatorFace=a.position[axis]+radiatorBox.hi[1];
-  assert.ok(close(radiatorFace,wall),chassis.id+'/'+cooler.id);
+  if(a.wall==='top'&&a.size===360){
+   assert.ok(close(radiatorFace,4.49));
+   for(const sign of [-1,1]){
+    const x=a.position[0]+sign*.56;
+    const supports=rails.filter(b=>b.lo[0]<x&&b.hi[0]>x&&close(b.lo[1],radiatorFace)&&close(b.hi[1],wall));
+    assert.equal(supports.length,3,chassis.id+' raised rail must support the radiator');
+   }
+  }else assert.ok(close(radiatorFace,wall),chassis.id+'/'+cooler.id);
   for(const fan of scene.fans){
    const frameBox=boxes.find(b=>b.parent===fan.rotor.parent&&close(b.hi[2]-b.lo[2],.23));
    assert.ok(frameBox&&close(fan.rotor.parent.position.toArray()[axis]+frameBox.hi[2],a.position[axis]+radiatorBox.lo[1]));
@@ -164,4 +171,58 @@ test('All PSU enclosures touch the floor pads and DIMMs enter actual slot housin
    for(const card of cards)assert.ok(slots.some(b=>card.lo[2]>=b.lo[2]&&card.hi[2]<=b.hi[2]&&card.lo[0]>=b.lo[0]&&card.lo[0]<b.hi[0]),board.id+'/'+part.id);
   }
  }
+});
+
+test('Tilt is local to each blade and stays inside the fan duct',()=>{
+ for(const size of [.80,.92,1.03,1.20,1.40]){
+  const scene=fixture(),fan=scene.fan(scene.root,size,0,0,0,[0,0,0],'cpu');
+  const rotor=scene.fans[0].rotor;
+  const blades=rotor.children.find(m=>m.isInstancedMesh);
+  const pos=blades.geometry.attributes.position;
+  for(let n=0;n<blades.count;n++){
+   const matrix=blades.matrix.clone();blades.getMatrixAt(n,matrix);
+   const reference=matrix.clone();blades.getMatrixAt(0,reference);
+   for(let i=0;i<pos.count;i++){
+    const v=new Vector3().fromBufferAttribute(pos,i).applyMatrix4(matrix);
+    assert.ok(close(v.z,new Vector3().fromBufferAttribute(pos,i).applyMatrix4(reference).z));
+    assert.ok(Math.hypot(v.x,v.y)<size*.408);
+    assert.ok(Math.abs(rotor.position.z+v.z)<.115);
+   }
+  }
+  assert.equal(rotor.parent,fan);
+ }
+});
+
+test('All monitor shells are continuous and stand on their support plane',async()=>{
+ const {monitor}=await import('../dist/workplace-scene-v4.js');
+ const {peripherals}=await import('../dist/peripherals.js');
+ for(const product of peripherals.filter(p=>p.category==='monitor')){
+  const group=monitor(product),bounds=new Box3().setFromObject(group);
+  assert.ok(close(bounds.min.y,0),product.id);
+  const screen=group.children.find(g=>g.children.some(o=>o.userData.monitorDisplay));
+  const shell=screen.children.find(m=>m.geometry?.parameters?.depth===.16);
+  const vertices=shell.geometry.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+   const bend=product.curved?vertices.getX(i)**2/30:0;
+   assert.ok(close(Math.abs(vertices.getZ(i)-bend),.08),product.id);
+  }
+  for(const p of Object.values(group.userData.cableStarts))assert.ok(p.every(Number.isFinite));
+ }
+});
+
+test('Decals share one local atlas, preserve UV separation and leave lit artwork independent',async()=>{
+ const {packMarkings,updateDetail}=await import('../dist/surface-details.js');
+ const scene=fixture(),g=new Group();
+ const make=(name,lit=false)=>scene.text(g,name,.4,.06,0,0,0,[0,0,0],'#ffffff',null,lit);
+ const a=make('CPU'),b=make('RAM'),c=make('CPU'),lit=make('GPU',true);
+ packMarkings(g);
+ assert.equal(a.material.map,b.material.map);
+ assert.equal(c.material.map,a.material.map);
+ assert.notEqual(lit.material.map,a.material.map);
+ assert.deepEqual(a.geometry.attributes.uv.array,c.geometry.attributes.uv.array);
+ assert.ok(a.geometry.attributes.uv.getY(2)>b.geometry.attributes.uv.getY(0));
+ scene.details=[a,b,c];scene.profile={detail:400};scene.viewportHeight=720;
+ scene.camera={position:new Vector3(30,2.38,0),fov:36};
+ updateDetail(scene);assert.equal(a.visible,false);assert.equal(lit.visible,true);
+ scene.camera.position.x=5;updateDetail(scene);assert.equal(a.visible,true);
 });

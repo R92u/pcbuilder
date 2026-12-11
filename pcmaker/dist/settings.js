@@ -1,3 +1,10 @@
+import {reducedMotion} from './motion-preference.js';
+const animations = document.getElementById('animations-toggle');
+const syncAnimations = () => { animations.checked = !reducedMotion.matches; };
+syncAnimations();
+animations.addEventListener('change', () => reducedMotion.setEnabled(animations.checked));
+reducedMotion.addEventListener('change', syncAnimations);
+
 const menu = document.getElementById('settings-menu');
 const trigger = document.getElementById('settings-toggle');
 const palette = document.getElementById('wave-color');
