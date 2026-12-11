@@ -1,3 +1,4 @@
+import {fetchPriceData} from './price-feed.js';
 import {priceQuality,dateStamp} from './price-quality.js';
 import {isApprovedOzonOffer,isOzonOffer} from './ozon-policy.js';
 
@@ -21,9 +22,11 @@ export function sanitizeLivePrices(data,now=Date.now()){
 }
 export function setLivePrices(data,now=Date.now()){current=sanitizeLivePrices(data,now);return current;}
 export async function loadLivePrices(fetcher=fetch){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
- try{const response=await fetcher('./live-prices.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw Error('Price snapshot unavailable');const data=await response.json();if(data?.schemaVersion!==1||!data.items||typeof data.items!=='object'||Array.isArray(data.items))throw Error('Invalid price snapshot');return setLivePrices(data);}
- catch{return current;}finally{clearTimeout(timeout);}
+ try {
+  return setLivePrices(await fetchPriceData('live-prices.json', fetcher));
+ } catch {
+  return current;
+ }
 }
 export function updatedOffer(id,region,base,live=current,now=Date.now()){
  if(isOzonOffer(base)&&!isApprovedOzonOffer(base))base=undefined;

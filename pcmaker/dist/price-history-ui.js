@@ -1,3 +1,4 @@
+import {fetchPriceData} from './price-feed.js';
 import {categories,byId} from './catalog.js';
 import {formatMoney} from './money.js';
 import {normalizePriceHistory,componentPriceSeries,buildPriceSeries} from './price-history.js';
@@ -57,9 +58,7 @@ export function createPriceHistory({getBuild,getRegion,getPrices,beforeOpen}){
   const token=++request;loadError=false;history=null;content.setAttribute('aria-busy','true');
   content.innerHTML='<div class="price-history-empty" role="status"><h3>Загружаем историю цен…</h3><p>Только сохранённые проверки магазинов.</p></div>';
   try{
-   const response=await fetch('./price-history.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});
-   if(!response.ok)throw Error('History unavailable');const data=await response.json();
-   if(data?.schemaVersion!==1||!data.items)throw Error('Invalid history');
+   const data=await fetchPriceData('price-history.json');
    if(token!==request)return;history=normalizePriceHistory(data,{now});
   }catch{if(token!==request)return;loadError=true;}
   if(token===request){content.setAttribute('aria-busy','false');render();}
