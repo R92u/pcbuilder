@@ -28,7 +28,7 @@
   "dist/verification.js": "8e143a04c1416ab131b9070112018bb05f6ec5ccf540f140de12ffa20d18f35d",
   "dist/autobuild.js": "5d5ae03ab2320dd909c7f7c3174d6bb8e89b1f9c1cfe721c075e927a7d7ab9ac",
   "src/autobuild-worker.js": "6a3be09ac1341902d8c4821bd645a49af859ab47458239e638051b7584b415db",
-  "dist/vendor/firebase-gallery.js": "288205effe54a95abb5a57d60c73ff4ab3d7bb3d264bf545e2f360c41f0bc8d0",
+  "dist/vendor/firebase-gallery.js": "acea7d7d3c1fa1e59e88a45a4a54b6805a35f45f0e58d7117357851142ea4433",
   "dist/autobuild-worker.js": "324870cfeb16132158375d321ce1e892d2e57f6ce73754b9afc8826e51f226ed",
-  "pnpm-lock.yaml": "9fb4fc44dbe103c9acb3f38fbfc348cfcdad2a2c339fc238d3e327b12244f559"
+  "pnpm-lock.yaml": "b0a61f1f6a5db41d78e35a7118f9bcb3551941baa03fdf7131d6fa065b5d06c5"
 }
