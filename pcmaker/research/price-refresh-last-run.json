@@ -1,45 +1,45 @@
 {
-  "checkedAt": "2026-12-11T21:05:38.912Z",
+  "checkedAt": "2026-12-12T19:51:50.611Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
-  "attempted": 474,
-  "updated": 368,
-  "failed": 106,
+  "attempted": 480,
+  "updated": 372,
+  "failed": 108,
   "manualRetained": 0,
-  "offerAttempts": 490,
+  "offerAttempts": 496,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
       "attempted": 30,
-      "updated": 21,
-      "failed": 9,
+      "updated": 24,
+      "failed": 6,
       "reasons": {
-        "product-not-confirmed": 2,
+        "product-not-confirmed": 4,
         "http-429": 1,
-        "source-rate-limited": 6
+        "source-rate-limited": 1
       },
       "causes": {
-        "http-429": 6
+        "http-429": 1
       }
+    },
+    "kns.ru": {
+      "attempted": 187,
+      "updated": 132,
+      "failed": 55,
+      "reasons": {
+        "product-not-confirmed": 55
+      },
+      "causes": {}
     },
     "lifebook-shop.ru": {
       "attempted": 26,
       "updated": 26,
       "failed": 0,
       "reasons": {},
-      "causes": {}
-    },
-    "kns.ru": {
-      "attempted": 184,
-      "updated": 132,
-      "failed": 52,
-      "reasons": {
-        "product-not-confirmed": 52
-      },
       "causes": {}
     },
     "andpro.ru": {
@@ -74,9 +74,18 @@
       "reasons": {},
       "causes": {}
     },
+    "mvideo.ru": {
+      "attempted": 4,
+      "updated": 0,
+      "failed": 4,
+      "reasons": {
+        "unsupported-source": 4
+      },
+      "causes": {}
+    },
     "5element.by": {
-      "attempted": 131,
-      "updated": 122,
+      "attempted": 132,
+      "updated": 123,
       "failed": 9,
       "reasons": {
         "product-not-confirmed": 9
@@ -95,12 +104,10 @@
       }
     },
     "tecno.by": {
-      "attempted": 2,
+      "attempted": 1,
       "updated": 1,
-      "failed": 1,
-      "reasons": {
-        "http-404": 1
-      },
+      "failed": 0,
+      "reasons": {},
       "causes": {}
     },
     "time-shop.by": {
@@ -187,15 +194,6 @@
       "causes": {
         "http-403": 1
       }
-    },
-    "mvideo.ru": {
-      "attempted": 1,
-      "updated": 0,
-      "failed": 1,
-      "reasons": {
-        "unsupported-source": 1
-      },
-      "causes": {}
     },
     "logitechg.com": {
       "attempted": 19,
