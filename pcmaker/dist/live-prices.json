@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-11T21:05:38.912Z",
+  "checkedAt": "2026-12-12T17:58:52.222Z",
   "items": {
     "ru": {
       "980": {
@@ -2777,13 +2777,13 @@
         "sourceTitle": "Блок питания 750W MSI MAG A750GL PCIE5"
       },
       "a1250gl": {
-        "price": 13590,
         "currency": "RUB",
-        "date": "2026-11-27",
-        "store": "mixpcshop.ru",
+        "date": "2026-12-12",
+        "price": 15239,
+        "store": "MSI-Russia",
         "kind": "store",
         "availability": "unknown",
-        "url": "https://mixpcshop.ru/catalog/bloki-pitaniya/20106/",
+        "url": "https://msi-russia.com/msi-mag-a1250gl-pcie5/",
         "verification": "reviewed-source"
       },
       "a650gl": {
@@ -3019,13 +3019,13 @@
         "verification": "reviewed-source"
       },
       "logitech-g515-tkl-wireless-keyboard": {
-        "price": 14321,
         "currency": "RUB",
-        "date": "2026-11-27",
-        "store": "Apltech",
+        "date": "2026-12-12",
+        "price": 14106,
+        "store": "Неватека",
         "kind": "store",
-        "availability": "in-stock",
-        "url": "https://www.apltech.ru/tovar/586808/logitech-g515-lightspeed-tkl-black-920-012538",
+        "availability": "out-of-stock",
+        "url": "https://nevateka.ru/catalog/product/920173/",
         "verification": "reviewed-source"
       },
       "logitech-g903-hero-wireless-gaming-mouse": {
@@ -3539,13 +3539,13 @@
         "verification": "reviewed-source"
       },
       "rtx5070-ventus2x-oc-white": {
-        "price": 136189,
         "currency": "RUB",
-        "date": "2026-11-27",
-        "store": "Apltech",
+        "date": "2026-12-12",
+        "price": 167900,
+        "store": "PC-Arena",
         "kind": "store",
-        "availability": "out-of-stock",
-        "url": "https://www.apltech.ru/tovar/598944/msi-rtx-5070-12g-ventus-2x-oc-white-rtx-5070-12g-ventus-2x-oc-white",
+        "availability": "in-stock",
+        "url": "https://pc-arena.ru/catalog/videokarta_msi_geforce_rtx_5070_12g_ventus_2x_oc_white.html",
         "verification": "reviewed-source"
       },
       "ssd-agammixs60-512g-cs": {
@@ -3850,6 +3850,96 @@
         "verification": "structured-data",
         "currency": "RUB",
         "sourceTitle": "Оперативная память 16GB DDR4 3200MHz Patriot Viper Steel (PVS416G320C6K) (2x8GB KIT)"
+      },
+      "rtx3090": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 176910,
+        "store": "PC-Arena",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://pc-arena.ru/catalog/videokarta_zotac_gaming_geforce_rtx_3090_trinity_24gb_gddr6x_zt_a30900d_10p.html",
+        "verification": "reviewed-source"
+      },
+      "rtx3060ti": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 33910,
+        "store": "CompDay",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://www.compday.ru/komplektuyuszie/videokarty/318412.htm",
+        "verification": "reviewed-source"
+      },
+      "rx7900gre-pulse": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 71466,
+        "store": "KNS",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://www.kns.ru/product/videokarta-sapphire-amd-radeon-rx-7900-gre-pulse-gaming-oc-16gb-11325-04-20g/",
+        "verification": "reviewed-source"
+      },
+      "focus-g-red": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 8695,
+        "store": "KNS",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-rd-w/",
+        "verification": "reviewed-source"
+      },
+      "focus-g-gray": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 7319,
+        "store": "KNS",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-gy-w/",
+        "verification": "reviewed-source"
+      },
+      "h7-flow": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 38380,
+        "store": "USmall",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://usmall.ru/product/5540268-nzxt-h7-flow-black-mid-tower-airflow-pc-gaming-case-tempered-glass-enhanced-cable-management-water-cooling-ready-nzxt",
+        "verification": "reviewed-source"
+      },
+      "ssd-hsa4300-1024g": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 23990,
+        "store": "М.Видео",
+        "kind": "store",
+        "availability": "unknown",
+        "url": "https://www.mvideo.ru/products/400508531",
+        "verification": "reviewed-source"
+      },
+      "ssd-hsa4300-512g": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 7990,
+        "store": "М.Видео",
+        "kind": "store",
+        "availability": "unknown",
+        "url": "https://www.mvideo.ru/products/400508525",
+        "verification": "reviewed-source"
+      },
+      "ssd-hsa4300-256g": {
+        "currency": "RUB",
+        "date": "2026-12-12",
+        "price": 3859,
+        "store": "М.Видео",
+        "kind": "store",
+        "availability": "unknown",
+        "url": "https://www.mvideo.ru/products/400508430",
+        "verification": "reviewed-source"
       }
     },
     "by": {
@@ -5397,15 +5487,14 @@
         "sourceTitle": "MSI MAG A750GL PCIE5"
       },
       "cc560": {
-        "price": 250.81,
-        "date": "2026-11-23",
-        "store": "TECNO.BY",
-        "url": "https://www.tecno.by/chassis/deepcool/rcc560bkgaa4g2",
-        "note": "Под заказ. Обычный CC560 V2, не ARGB/Mesh/Limited. Цена без доставки; перепроверь цену и наличие перед покупкой.",
-        "availability": "unknown",
-        "verification": "structured-data",
         "currency": "BYN",
-        "sourceTitle": "DeepCool CC560 V2 R-CC560-BKGAA4-G-2"
+        "date": "2026-12-12",
+        "price": 260,
+        "store": "5 элемент",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://5element.by/products/807153-korpus-deepcool-cc560-v2-r-cc560-bkgaa4-g-2",
+        "verification": "reviewed-source"
       }
     },
     "usd": {}
@@ -9662,10 +9751,10 @@
         ]
       },
       "a1250gl": {
-        "attemptedAt": "2026-11-27T15:48:14.187Z",
+        "attemptedAt": "2026-12-12T17:58:52.222Z",
         "status": "updated",
         "reason": null,
-        "url": "https://mixpcshop.ru/catalog/bloki-pitaniya/20106/"
+        "url": "https://msi-russia.com/msi-mag-a1250gl-pcie5/"
       },
       "a650gl": {
         "attemptedAt": "2026-11-27T15:48:14.187Z",
@@ -9800,10 +9889,10 @@
         "url": "https://alomart.ru/product/533640?c=logitechg-920-008936"
       },
       "logitech-g515-tkl-wireless-keyboard": {
-        "attemptedAt": "2026-11-27T15:48:14.187Z",
+        "attemptedAt": "2026-12-12T17:58:52.222Z",
         "status": "updated",
         "reason": null,
-        "url": "https://www.apltech.ru/tovar/586808/logitech-g515-lightspeed-tkl-black-920-012538"
+        "url": "https://nevateka.ru/catalog/product/920173/"
       },
       "logitech-g903-hero-wireless-gaming-mouse": {
         "attemptedAt": "2026-11-27T15:48:14.187Z",
@@ -10217,10 +10306,10 @@
         "url": "https://corepc.ru/product/videokarta-msi-rtx-4070-ventus-3x-12g-oc-geforce-rtx-4070-12gb-ventus-3x-oc/"
       },
       "rtx5070-ventus2x-oc-white": {
-        "attemptedAt": "2026-11-27T15:48:14.189Z",
+        "attemptedAt": "2026-12-12T17:58:52.222Z",
         "status": "updated",
         "reason": null,
-        "url": "https://www.apltech.ru/tovar/598944/msi-rtx-5070-12g-ventus-2x-oc-white-rtx-5070-12g-ventus-2x-oc-white"
+        "url": "https://pc-arena.ru/catalog/videokarta_msi_geforce_rtx_5070_12g_ventus_2x_oc_white.html"
       },
       "ssd-agammixs60-512g-cs": {
         "attemptedAt": "2026-12-11T21:05:38.912Z",
@@ -10512,6 +10601,60 @@
             "requestAttempts": 0
           }
         ]
+      },
+      "rtx3090": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://pc-arena.ru/catalog/videokarta_zotac_gaming_geforce_rtx_3090_trinity_24gb_gddr6x_zt_a30900d_10p.html"
+      },
+      "rtx3060ti": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.compday.ru/komplektuyuszie/videokarty/318412.htm"
+      },
+      "rx7900gre-pulse": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/videokarta-sapphire-amd-radeon-rx-7900-gre-pulse-gaming-oc-16gb-11325-04-20g/"
+      },
+      "focus-g-red": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-rd-w/"
+      },
+      "focus-g-gray": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-gy-w/"
+      },
+      "h7-flow": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://usmall.ru/product/5540268-nzxt-h7-flow-black-mid-tower-airflow-pc-gaming-case-tempered-glass-enhanced-cable-management-water-cooling-ready-nzxt"
+      },
+      "ssd-hsa4300-1024g": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.mvideo.ru/products/400508531"
+      },
+      "ssd-hsa4300-512g": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.mvideo.ru/products/400508525"
+      },
+      "ssd-hsa4300-256g": {
+        "attemptedAt": "2026-12-12T17:58:52.221Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.mvideo.ru/products/400508430"
       }
     },
     "by": {
@@ -11070,19 +11213,10 @@
         ]
       },
       "cc560": {
-        "attemptedAt": "2026-12-11T21:05:38.912Z",
-        "status": "unavailable",
-        "reason": "http-404",
-        "url": "https://www.tecno.by/chassis/deepcool/rcc560bkgaa4g2",
-        "attempts": [
-          {
-            "url": "https://www.tecno.by/chassis/deepcool/rcc560bkgaa4g2",
-            "status": "unavailable",
-            "reason": "http-404",
-            "httpStatus": 404,
-            "requestAttempts": 1
-          }
-        ]
+        "attemptedAt": "2026-12-12T17:58:52.222Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://5element.by/products/807153-korpus-deepcool-cc560-v2-r-cc560-bkgaa4-g-2"
       },
       "i5-12400f": {
         "attemptedAt": "2026-12-11T21:05:38.912Z",
@@ -13093,5 +13227,9 @@
         "url": null
       }
     }
+  },
+  "usdRub": {
+    "date": "2026-12-12",
+    "rate": 82.7937
   }
 }

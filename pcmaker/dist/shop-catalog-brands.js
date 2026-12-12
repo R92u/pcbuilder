@@ -4,7 +4,8 @@ import {storePickerMarkup,mountStorePickers} from './store-picker.js';
 import {catalog,categories} from './catalog.js';
 import {compatibility,summarizePrices} from './engine.js';
 import {isVerified} from './verification.js';
-import {formatMoney,formatTotals,currencyOf} from './money.js';
+import {shopOffer,shopMoney,shopTotal} from './shop-prices.js';
+import {currencyOf} from './money.js';
 import {priceQuality} from './price-quality.js';
 import {verificationMarkup,offerMarkup} from './data-quality-ui.js';
 import {productImages} from './product-images.js';
@@ -32,12 +33,13 @@ export function filterProducts(products,filters,build,prices,conflictsFor=create
  const query=(filters.query||'').trim().toLocaleLowerCase('ru');
  const list=products.filter(p=>{
   const price=prices[p.id]?.price,currency=currencyOf(prices[p.id],filters.regionCurrency||'RUB');
-  const rangeCurrency=filters.currency||filters.regionCurrency||'RUB';
+  const sourceCurrency=prices[p.id]?.usdPrice?'USD':currency;
+  const rangeCurrency=prices[p.id]?.usdPrice?'RUB':filters.currency||filters.regionCurrency||'RUB';
   return (filters.category==='all'||p.category===filters.category)&&
    (!query||`${p.name} ${p.detail} ${p.sku||''} ${p.color||''}`.toLocaleLowerCase('ru').includes(query))&&
    (!filters.budget||p.budgetTier)&&(!filters.brand||manufacturer(p)===filters.brand)&&(!filters.color||p.colors?.includes(filters.color))&&
    (!filters.memory||[p.memory].flat().includes(filters.memory))&&(!filters.socket||p.socket===filters.socket)&&
-   (!filters.currency||(Number.isFinite(price)&&currency===filters.currency))&&((min===''&&max==='')||currency===rangeCurrency)&&
+   (!filters.currency||(Number.isFinite(price)&&sourceCurrency===filters.currency))&&((min===''&&max==='')||currency===rangeCurrency)&&
    (!filters.priced||priceQuality(prices[p.id]).status==='fresh')&&(!filters.verified||(p.kind==='peripheral'?p.specsVerified:isVerified(p)))&&
    (min===''||(Number.isFinite(price)&&price>=Number(min)))&&
    (max===''||(Number.isFinite(price)&&price<=Number(max)))&&
@@ -114,7 +116,6 @@ export function createShop({getBuild,getPrices,getSource,onChoose,beforeOpen,ico
  let category='all',peripheral=null;
  const products=()=>[...shopProducts,...(peripheral?.products||[])],sections=()=>[...categories,...(peripheral?.categories||[])];
  const title=key=>sections().find(c=>c[0]===key)?.[1]||(peripheral?'Все товары':'Все комплектующие');
- const price=p=>{const item=getPrices().items[p.id];return item&&Number.isFinite(item.price)&&item.price>0?item:null;};
  function filters(){
   return {category,currency:$('shop-currency').value,regionCurrency:getPrices().currency||'RUB',
    color:$('shop-color')?.value||'',query:$('catalog-search').value,brand:$('shop-brand').value,
@@ -128,21 +129,21 @@ export function createShop({getBuild,getPrices,getSource,onChoose,beforeOpen,ico
  function render(){
   clearPreview();
   if($('shop-currency')){const opt=$('shop-currency').querySelector('[data-local-currency]'),current=regionFromCurrency(getPrices().currency);opt.value=current.currency;opt.textContent=current.symbol;}
-  const build=getBuild(),data=getPrices(),region=regionFromCurrency(data.currency),all=products(),offers={...data.items,...peripheral?.offers()},conflictsFor=conflictsForBuild(build),list=filterProducts(all,filters(),build,offers,conflictsFor),summary=summarizePrices(build,data.items),check=compatibility(build);
+  const build=getBuild(),data=getPrices(),region=regionFromCurrency(data.currency),all=products(),offers=Object.fromEntries(Object.entries({...data.items,...peripheral?.offers()}).map(([id,offer])=>[id,shopOffer(offer,region.currency)])),conflictsFor=conflictsForBuild(build),list=filterProducts(all,filters(),build,offers,conflictsFor),summary=summarizePrices(build,data.items),check=compatibility(build);
   document.querySelector('.shop-region').textContent=region.city+' · '+region.symbol;
   const priced=list.filter(p=>Number.isFinite(offers[p.id]?.price)),fresh=priced.filter(p=>{const q=priceQuality(offers[p.id]);return q.status!=='invalid'&&q.age<=7;});
   if($('shop-price-coverage'))$('shop-price-coverage').textContent=`Цены: ${priced.length} из ${list.length} показанных товаров · не старше 7 дней: ${fresh.length}. Дата и наличие — в каждой карточке.`;
   $('catalog-count').textContent=`${list.length} из ${all.filter(p=>category==='all'||p.category===category).length} моделей`;
   $('shop-part-count').textContent=Object.values(build).filter(Boolean).length+'/8';
-  $('shop-build-price').textContent=summary.known?formatTotals(summary.totals):'—';
+  $('shop-build-price').textContent=summary.known?shopTotal(summary.totals,region.currency):'—';
   $('shop-build-price-label').textContent=summary.stale+summary.unavailable+summary.invalid?'Сумма по снимкам цен':summary.complete?'Стоимость по предложениям':'Известная часть стоимости';
   $('shop-power').textContent=check.peak?check.peak+' Вт':'—';
   cards.draw(list,p=>{
    if(p.kind==='peripheral')return peripheral.card(p);
-   const selected=build[p.category]===p.id,offer=price(p),conflicts=conflictsFor(p);
+   const selected=build[p.category]===p.id,offer=offers[p.id],conflicts=conflictsFor(p);
    const replacing=Boolean(build[p.category])&&!selected;
    const action=selected?'В сборке':replacing?'Заменить':'Добавить';
-   return `<article class="shop-card ${selected?'is-selected':''}" data-product="${p.id}">${photo(p)}<div class="shop-card-body"><span class="shop-card-kind">${escape(title(p.category))}</span><h3 title="${escape(p.name)}">${escape(p.name)}</h3><p class="shop-specs">${escape(p.detail)}</p>${verificationMarkup(p,false)}${p.sku?`<span class="shop-sku">${escape(p.sku)}</span>`:''}<div class="shop-offer"><strong>${p.concept?'Учебный корпус':offer?formatMoney(offer.price,offer.currency||region.currency):'Нет цены'}</strong>${offer?offerMarkup(offer,{compact:true}):(p.concept?'<span>Авторская модель · не продаётся</span>':'<span>Не включена в сумму сборки</span>')}</div>${conflicts.length?`<p class="shop-conflict">${icon('alert')}${escape(conflicts.map(err=>err.text).join(' '))}</p>`:'<p class="shop-compatible">'+icon('check')+' Нет выявленных конфликтов</p>'}<div class="shop-card-actions"><button class="button ${selected?'':'primary'}" data-shop-add="${p.id}" aria-label="${action}: ${escape(p.name)}" ${selected?'disabled':''}>${icon(selected?'check':replacing?'rotate':'plus')}${action}</button>${selected&&p.category!=='case'?`<button class="shop-remove" data-shop-remove="${p.category}" aria-label="Убрать: ${escape(p.name)}">${icon('trash')}</button>`:''}</div>${p.concept?'':storePickerMarkup(p,p.category,data,getSource(p.id))}</div></article>`;
+   return `<article class="shop-card ${selected?'is-selected':''}" data-product="${p.id}">${photo(p)}<div class="shop-card-body"><span class="shop-card-kind">${escape(title(p.category))}</span><h3 title="${escape(p.name)}">${escape(p.name)}</h3><p class="shop-specs">${escape(p.detail)}</p>${verificationMarkup(p,false)}${p.sku?`<span class="shop-sku">${escape(p.sku)}</span>`:''}<div class="shop-offer"><strong>${p.concept?'Учебный корпус':offer?shopMoney(offer):'Нет цены'}</strong>${offer?offerMarkup(offer,{compact:true}):(p.concept?'<span>Авторская модель · не продаётся</span>':'<span>Не включена в сумму сборки</span>')}</div>${conflicts.length?`<p class="shop-conflict">${icon('alert')}${escape(conflicts.map(err=>err.text).join(' '))}</p>`:'<p class="shop-compatible">'+icon('check')+' Нет выявленных конфликтов</p>'}<div class="shop-card-actions"><button class="button ${selected?'':'primary'}" data-shop-add="${p.id}" aria-label="${action}: ${escape(p.name)}" ${selected?'disabled':''}>${icon(selected?'check':replacing?'rotate':'plus')}${action}</button>${selected&&p.category!=='case'?`<button class="shop-remove" data-shop-remove="${p.category}" aria-label="Убрать: ${escape(p.name)}">${icon('trash')}</button>`:''}</div>${p.concept?'':storePickerMarkup(p,p.category,data,getSource(p.id))}</div></article>`;
   },'<div class="shop-empty">'+icon('search')+'<h3>Ничего не найдено</h3><p>Измени запрос или сбрось фильтры.</p><button class="button" data-shop-reset>Сбросить фильтры</button></div>');
  }
  function populateFilters(){

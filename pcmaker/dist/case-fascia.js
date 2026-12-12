@@ -24,12 +24,14 @@ function screenMaterial(pattern, color, width, height, pitch) {
  const map=new THREE.CanvasTexture(canvas);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(width/pitch,height/pitch);
  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=2;
- return new THREE.MeshStandardMaterial({map,color,metalness:.46,roughness:.65,alphaTest:.38,side:THREE.DoubleSide});
+ // Mip levels contain the *fraction* of solid metal. A hard alpha threshold
+ // would turn the filter into a solid plate (or erase it) as the camera moves.
+ return new THREE.MeshStandardMaterial({map,color,metalness:.46,roughness:.65,transparent:true,depthWrite:false,forceSinglePass:true,side:THREE.DoubleSide});
 }
 
 export function caseVent(parent,width,height,pattern,color,pitch){
  const vent=new THREE.Mesh(new THREE.PlaneGeometry(width,height),screenMaterial(pattern,color,width,height,pitch));
- parent.add(vent);return vent;
+ vent.renderOrder=1;parent.add(vent);return vent;
 }
 
 export function caseGlass(smoked=false){
@@ -49,10 +51,10 @@ export function caseGlass(smoked=false){
 }
 
 function popMesh(parent,color){
- const width=2.04,bottom=1.30,top=4.60,rows=9,cols=6,positions=[],uv=[];
+ const width=2.05,bottom=1.26,top=4.57,rows=11,cols=6,positions=[],uv=[];
  function point(i,j){
   const x=i/cols,y=j/rows;
-  return [(x-.5)*width,bottom+y*(top-bottom),2.25+((i+j)%2)*.055,x,y];
+  return [(x-.5)*width,bottom+y*(top-bottom),2.256+((i+j)%2)*.028,x,y];
  }
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);
@@ -63,7 +65,8 @@ function popMesh(parent,color){
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.computeVertexNormals();
- parent.add(new THREE.Mesh(geometry,screenMaterial('round',color,width,top-bottom,.090)));
+ const mesh=new THREE.Mesh(geometry,screenMaterial('round',color,width,top-bottom,.090));
+ mesh.renderOrder=1;parent.add(mesh);
 }
 
 export function makeRetailFront(g,p){
@@ -80,7 +83,8 @@ export function makeRetailFront(g,p){
  const word=(name,x,y,z,size=.31)=>this.text(g,name,size,.065,x,y,z,[0,0,0],white?'#69747c':'#a2aaac');
  if(p.family==='focus-g'){
   rim(.125,.12,.18);
-  vent(1.95,3.01,'round',0x222426,.072,0,2.04,2.24);
+  vent(1.95,3.07,'round',0x222426,.072,0,2.075,2.24);
+  box(1.95,.90,.06,0,4.06,2.14,0x141819);
   for(const y of [3.83,4.29]){
    box(1.97,.44,.08,0,y,2.21,0x181b1d);
    vent(1.85,.34,'round',0x343638,.055,0,y,2.255);
@@ -93,18 +97,18 @@ export function makeRetailFront(g,p){
   for(const y of [.445,1.145])box(2.20,.17,.215,0,y,2.195);
   for(const x of [-1.025,1.025])box(.15,.53,.215,x,.795,2.195);
   const pane=new THREE.Mesh(new THREE.PlaneGeometry(2.19,3.27),caseGlass());
-  pane.position.set(0,2.865,2.302);g.add(pane);
+  pane.renderOrder=2;pane.position.set(0,2.865,2.302);g.add(pane);
   box(2.19,.028,.022,0,1.245,2.30,0x1b2425);
   box(2.19,.044,.022,0,4.48,2.30,0x1b2425);
   box(.028,3.25,.024,-1.08,2.865,2.30,0x222b2e);
-  box(.015,3.25,.016,1.092,2.865,2.30,0x7c9995);
+  box(.015,3.25,.016,1.088,2.865,2.30,0x7c9995);
   vent(1.90,.54,'round',paint,.052,0,.795,2.305);
  }else if(p.id==='cc560'){
-  rim(.05,.06,.06);
-  vent(2.10,4.16,'round',0x161f22,.088,0,2.50,2.20);
+  rim(.05,.07,.06);
+  vent(2.10,4.16,'round',0x161f22,.088,0,2.50,2.212);
   box(1.32,4.21,.09,0,2.50,2.31);
   for(const sign of [-1,1]){
-   const fold=box(.145,4.21,.055,sign*.712,2.50,2.291,0x343c40);fold.rotation.y=sign*.55;
+   const fold=box(.145,4.20,.055,sign*.712,2.50,2.291,0x343c40);fold.rotation.y=sign*.55;
    const outer=box(.090,4.22,.16,sign*1.025,2.50,2.244,edge);outer.rotation.y=-sign*.16;
   }
   word('DeepCool',.46,.56,2.358,.29);
@@ -116,8 +120,8 @@ export function makeRetailFront(g,p){
   word('CORSAIR',0,.435,2.283);
  }else if(p.id==='pop-air'||p.id==='pop-air-white'){
   rim(.075,.07,.08);popMesh(g,white?0xd8dce0:0x34383a);
-  box(2.04,.90,.18,0,.81,2.205);
-  box(.055,.16,.09,1.055,.84,2.20,edge);
+  box(2.05,.82,.18,0,.85,2.205);
+  box(.055,.16,.09,-1.114,.84,2.20,edge);
   word('fractal',.68,.515,2.298);
  }else if(p.id==='h7-flow'){
   rim(.115,.115,.245);
@@ -127,8 +131,8 @@ export function makeRetailFront(g,p){
   rim(.088);
   vent(2.024,4.104,'square',0xdbdfe1,.065,0,2.50,2.264);
  }else if(p.id==='matrexx40'){
-  rim(.08,.06,.08);
-  vent(2.04,4.14,'round',0x171c1f,.103,0,2.50,2.19);
+  rim(.08,.07,.08);
+  vent(2.04,4.14,'round',0x171c1f,.103,0,2.50,2.212);
   // The lower louvers are continuous; the upper ends form staggered stepped slots.
   for(let i=0;i<23;i++){
    const x=(i-11)*.089,split=3.10+((i*7)%11)*.105;
@@ -137,7 +141,7 @@ export function makeRetailFront(g,p){
    box(.039,4.59-top,.115,x,(4.59+top)/2,2.264);
   }
  }else if(p.id==='matrexx55-mesh'){
-  rim(.055,.06,.09);
+  rim(.055,.07,.09);
   vent(1.68,4.13,'round',0x343a3b,.067,.20,2.515,2.261);
   box(.37,4.24,.22,-.845,2.50,2.18,edge);
   word('DEEPCOOL',-.845,.63,2.295,.31);

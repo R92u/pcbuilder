@@ -13,6 +13,16 @@ function plate(group,shape,depth,color,position,rotation){
 function pipe(group,points,radius=.027){
  const mesh=new THREE.Mesh(splineTube(points,26,radius,8),finish(0x9da19e,.86,.24));mesh.castShadow=true;group.add(mesh);return mesh;
 }
+function fanCover(group,x,y,start,end,width,fans,color){
+ const l=x-width/2,r=x+width/2,c=.064;
+ const cover=polygon([[l,start+c],[l+c,start],[r-c,start],[r,start+c],[r,end-c],[r-c,end],[l+c,end],[l,end-c]]);
+ for(const {z,size,scaleX=1} of fans){
+  const hole=new THREE.Path();
+  hole.absellipse(x,z,size*.444*scaleX,size*.444,0,Math.PI*2,true);
+  cover.holes.push(hole);
+ }
+ return plate(group,cover,.027,color,[0,y-.060,0],[Math.PI/2,0,0]);
+}
 
 // Original low-poly hardware geometry: open fin stacks, bent heatpipes, perforated
 // backplate and sculpted rails. This is a visual approximation, not a CAD model.
@@ -21,7 +31,8 @@ export function makeDetailedGPU(p){
  const g=new THREE.Group(),len=p.length/100,rear=-1.86,end=rear+len,center=(rear+end)/2;
  const large=p.fans>=3,layout=gpuLayout(p),{thickness,top,bottom}=layout;
  const sapphire=p.manufacturer==='SAPPHIRE',zotac=p.id==='rtx3090';
- const shell=zotac?0x2b3034:0x171c20,trim=sapphire?0x71322f:0x41474b;
+ const white=p.color==='#e6e8eb',silver=p.manufacturer==='MSI'&&!p.id.startsWith('rtx4060');
+ const shell=white?0xe6e8eb:zotac?0x2b3034:0x171c20,trim=white?0xb5c2c9:sapphire?0xb33737:silver?0x949c9e:0x41474b;
  // PCB, visible in the gap below the backplate, with small board components.
  this.fixedBox(g,1.36,.026,len-.12,-.04,top-.055,center,0x12211b);
  for(let i=0;i<12;i++){
@@ -54,26 +65,29 @@ export function makeDetailedGPU(p){
  }
  // Side rails taper into the nose and rear bracket rather than covering the fins.
  const rail=polygon([[rear+.03,bottom+.045],[rear+.08,bottom+.14],[rear+.34,bottom+.015],[end-.38,bottom+.015],[end-.13,bottom+.20],[end-.03,bottom+.23],[end-.07,bottom-.035],[rear+.20,bottom-.045]]);
- for(const x of [-.755,.815])plate(g,rail,.052,shell,[x,0,0],[0,-Math.PI/2,0]);
+ for(const x of [-.665,.815])plate(g,rail,.052,shell,[x,0,0],[0,-Math.PI/2,0]);
  for(const z of [rear+.16,end-.17]){
   const cap=polygon([[z-.12,bottom+.04],[z+.11,bottom+.12],[z+.08,top-.025],[z-.05,top+.015]]);
   plate(g,cap,.055,zotac?0x51595d:shell,[.82,0,0],[0,-Math.PI/2,0]);
  }
- this.fixedBox(g,.026,.031,len-.34,.794,top-.016,center,0x434c4e);
+ this.fixedBox(g,.026,.088,len-.34,.794,top-.016,center,white?0xd4dcdf:0x343b40);
  this.fixedBox(g,.017,.035,Math.min(.40,len*.17),.824,bottom+.015,end-.31,trim);
  this.fixedBox(g,.017,.025,.27,.824,bottom+.030,rear+.29,trim);
  // Open underside with individual fan rings, dark swept blades and angular bridges.
- for(let i=0;i<p.fans;i++){
-  const z=rear+(i+.5)*len/p.fans,size=Math.min(1.16,len/p.fans-.07);
-  const fan=this.fan(g,size,0,bottom-.035,z,[Math.PI/2,0,0],'gpu',false);
-  fan.children.filter(o=>o.isMesh&&o.geometry.type==='TorusGeometry').forEach(o=>o.material.color.set(0x20262a));
-  for(const x of [-.66,.66]){
-   const bridge=this.box(g,.12,.075,len/p.fans-.10,x,bottom-.024,z,shell);bridge.rotation.z=x>0?-.17:.17;
+ const scaleX=1.60/layout.width;
+ const fans=Array.from({length:p.fans},(_,i)=>({z:rear+(i+.5)*len/p.fans,size:Math.min(1.40/scaleX,len/p.fans-.045),scaleX}));
+ fanCover(g,0,bottom-.035,rear+.02,end-.02,1.436,fans,shell);
+ for(const {z,size} of fans){
+  const fan=this.fan(g,size,0,bottom-.035,z,[Math.PI/2,0,0],'gpu',false,{housing:shell,trim:white?trim:0x20262a,blades:white?0xe6ebed:0x303a3e});
+  fan.scale.x=scaleX;
+  for(const x of [-.671,.671]){
+   this.fixedBox(g,x<0?.089:.168,.10,len/p.fans-.10,x<0?x:.687,bottom-.056,z,shell);
+   const stripe=this.box(g,silver?.066:.032,.014,size*.73,x,bottom-.130,z,trim);stripe.rotation.y=x>0?.038:-.038;
   }
-  this.text(g,sapphire?'SAPPHIRE':zotac?'ZOTAC':'MSI',.28,.055,0,bottom-.118,z,[Math.PI/2,0,0],'#969e9c');
+  this.text(g,sapphire?'SAPPHIRE':zotac?'ZOTAC':'MSI',size*.20*scaleX,.062,0,bottom-.121,z,[Math.PI/2,0,0],white?'#586067':'#c8d1d1');
  }
  // Small laser markings and a factory label remain attached to their surfaces.
- this.text(g,p.short.toUpperCase(),Math.min(len-.35,1.55),.075,.797,top-.020,center,[0,Math.PI/2,0],'#858d8a');
+ this.text(g,p.short.toUpperCase(),Math.min(len-.56,1.55),.069,.811,top-.016,center,[0,Math.PI/2,0],white?'#323b40':'#b8bfbe');
  const brand=sapphire?'SAPPHIRE':zotac?'ZOTAC GAMING':'MSI';
  this.fixedBox(g,.035,.105,.68,.818,bottom+.042,center,0x12171a);
  const brandLabel=this.text(g,brand,zotac?1.10:.61,zotac?.11:.090,.850,bottom+.065,center,[0,Math.PI/2,0],zotac?'#ffffff':sapphire?'#beb5b0':'#acb5b3',null,zotac);
@@ -133,7 +147,7 @@ function addVideoPorts(g,p,top){
   x+=width+.12;
  }
  // The rear extension supports the solder tabs of every port, even on a short PCB.
- const left=-.72,right=x-.12;
+ const left=-.72,right=x-.10;
  this.fixedBox(g,right-left,.028,.34,(left+right)/2,top-.055,-1.96,0x192923);
 }
 
@@ -141,20 +155,30 @@ function addVideoPorts(g,p,top){
 // not the large RTX backplate/heatpipe assembly. Geometry remains illustrative.
 function makeCompactGPU(p){
  const g=new THREE.Group(),l=gpuLayout(p),len=p.length/100,cx=-.80+l.width/2,z=(l.rear+l.end)/2;
- this.fixedBox(g,l.width-.04,.035,len-.07,cx,l.top-.03,z,0x182521);
- for(let i=0;i<8;i++)this.fixedBox(g,.11,.026,.075,cx-.15,l.top+.003,l.rear+.18+i*(len-.30)/8,0x101718);
- for(let i=0;i<Math.round(len*27);i++)this.fixedBox(g,l.width-.10,l.thickness-.14,.012,cx,l.top-l.thickness/2,l.rear+.07+i*(len-.14)/Math.round(len*27),0x798181);
+ const passive=p.fans===0,asus=p.manufacturer==='ASUS',finColor=passive?(asus?0x485156:0x24292d):0x798181;
+ this.fixedBox(g,l.width-.04,.035,len-.07,cx,l.top-.03,z,asus?0x1b395a:0x182521);
+ for(let i=0;i<8;i++)this.fixedBox(g,.11,.026,.075,cx-.19,l.top+.0005,l.rear+.18+i*(len-.30)/8,0x101718);
+ const start=l.rear+(passive?len*.30:.105),span=l.end-.075-start,count=Math.round(span*28);
+ this.fixedBox(g,l.width-.10,.043,span,cx,l.top-.068,start+span/2,finColor);
+ for(let i=0;i<count;i++)this.fixedBox(g,l.width-.12,l.thickness-.10,.012,cx,l.top-l.thickness/2-.022,start+(i+.5)*span/count,finColor);
  const shell=0x1c2227,trim=p.fans===2?0x929c9d:0x313a40;
- for(const x of [-.80,l.edgeX])this.fixedBox(g,.045,.12,len-.05,x,l.bottom+.015,z,shell);
- for(const end of [l.rear+.04,l.end-.04])this.fixedBox(g,l.width,.12,.055,cx,l.bottom+.015,end,trim);
- for(let i=0;i<p.fans;i++){
-  const fz=p.fans===1?l.rear+len*.63:l.rear+(i+.5)*len/p.fans,size=Math.min(l.width-.14,len/p.fans-.10);
-  this.fan(g,size,cx,l.bottom-.02,fz,[Math.PI/2,0,0],'gpu',false);
-  for(const side of [-1,1]){const bar=this.box(g,.07,.055,size*.70,cx+side*size*.45,l.bottom-.035,fz,trim);bar.rotation.y=side*.22;}
-  this.text(g,p.manufacturer||'MSI',size*.24,.045,cx,l.bottom-.103,fz,[Math.PI/2,0,0],'#aab3b5');
+ if(!passive){
+  for(const x of [-.80,l.edgeX])this.fixedBox(g,.045,.14,len-.135,x,l.bottom,z,shell);
+  for(const end of [l.rear+.04,l.end-.04])this.fixedBox(g,l.width,.14,.055,cx,l.bottom,end,trim);
+ }else{
+  this.fixedBox(g,l.width-.13,l.thickness-.07,.122,cx,l.top-l.thickness/2-.022,start-.058,finColor);
+  this.text(g,p.manufacturer,l.width-.23,.11,cx,l.bottom+.009,start-.058,[Math.PI/2,0,0],'#ced6d8');
+  if(asus)for(let i=0;i<5;i++)this.fixedBox(g,.012,.014,span,cx+(i-2)*.103,l.bottom+.024,start+span/2,0x59666e);
  }
- this.label(g,p,Math.min(.58,len-.2),.22,cx,l.top+.012,l.rear+.45,[-Math.PI/2,0,Math.PI/2]);
- this.text(g,p.short.toUpperCase(),len*.74,.055,l.edgeX+.025,l.bottom+.055,z,[0,Math.PI/2,0],'#8d989b');
+ const fans=Array.from({length:p.fans},(_,i)=>({z:p.fans===1?l.rear+len*.57:l.rear+(i+.5)*len/p.fans,size:Math.min(l.width-.14,len/p.fans-.10,p.fans===1?len*.80:len)}));
+ if(fans.length)fanCover(g,cx,l.bottom-.02,l.rear+.025,l.end-.025,l.width,fans,shell);
+ for(const {z:fz,size} of fans){
+  this.fan(g,size,cx,l.bottom-.02,fz,[Math.PI/2,0,0],'gpu',false);
+  for(const side of [-1,1]){const bar=this.box(g,.066,.015,size*.70,cx+side*(l.width/2-.068),l.bottom-.116,fz,trim);bar.rotation.y=side*.11;}
+  this.text(g,p.manufacturer||'MSI',size*.20,.045,cx,l.bottom-.107,fz,[Math.PI/2,0,0],'#aab3b5');
+ }
+ this.label(g,p,Math.min(.58,len-.2),.22,cx,l.top-.010,l.rear+.45,[-Math.PI/2,0,Math.PI/2],true);
+ if(!passive)this.text(g,p.short.toUpperCase(),len*.74,.055,l.edgeX+.025,l.bottom+.012,z,[0,Math.PI/2,0],'#8d989b');
  const h=gpuSlots(p)*.18;
  this.fixedBox(g,1.64,h,.035,.07,2.47-h/2,-2.145,0x606a6b);addCardMounts.call(this,g,l);addVideoPorts.call(this,g,p,l.top);
  for(const x of [-.64,.70])this.screw(g,x,l.top+.017,-2.17,'z',.024);

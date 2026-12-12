@@ -21,11 +21,11 @@ export function createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLa
  g.name='keyboard-'+p.id;g.userData.keyboardId=p.id;
  const body=iskra?'#b62230':'#d8dcdd',dark=iskra?'#111217':'#34363a';
  slab(g,w,d,deck,0,body,.045);
- // Four fine case seams echo the layered side walls without dense geometry.
- for(let i=0;i<4;i++)slab(g,w-.008,d-.008,.006,.027+i*.026,iskra?'#571b24':'#989fa3',.04);
+ for(let i=0;i<4;i++)slab(g,w+.005,d+.005,.006,.027+i*.026,iskra?'#571b24':'#989fa3',.045);
  slab(g,w-.075,d-.065,.022,deck-.018,dark,.035);
  const caps=new THREE.InstancedMesh(capGeometry(),mat('#ffffff'),layout.length);caps.name='keycaps';caps.castShadow=true;caps.receiveShadow=true;g.add(caps);
  const wells=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),layout.length);wells.name='key-light-wells';g.add(wells);
+ const switches=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(dark),layout.length);switches.name='key-switches';g.add(switches);
  const printPos=[],printUV=[],transforms=[],o=new THREE.Object3D(),v=new THREE.Vector3(),n=32;
  const addPrint=(x,y,z,k,m)=>{v.set(x,y,z).applyMatrix4(m);printPos.push(v.x,v.y,v.z);
   // Long caps have a fixed-size rim in the source photo, not a proportional
@@ -41,26 +41,28 @@ export function createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLa
    addPrint(0,.980,0,k,m);
    for(const ii of [(j+1)%n,j]){const c=Math.floor(ii/8),a=c*Math.PI/2+ii%8/7*Math.PI/2;addPrint(Math.cos(a)*.14+(c===0||c===3?1:-1)*.25,1.005,Math.sin(a)*.14+(c<2?1:-1)*.25,k,m);}
   }
-  o.position.y=deck+.018;o.rotation.set(0,0,0);o.scale.set(k.w*.96,.009,k.d*.96);o.updateMatrix();wells.setMatrixAt(i,o.matrix);
+  const rise=o.position.y-deck;
+  o.rotation.set(0,0,0);o.position.y=deck+rise/2;o.scale.set(k.w*.41,rise+.002,k.d*.46);o.updateMatrix();switches.setMatrixAt(i,o.matrix);
+  o.position.y=deck+rise-.005;o.scale.set(k.w*.98,.011,k.d*.98);o.updateMatrix();wells.setMatrixAt(i,o.matrix);
  });
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(printPos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(printUV,2));geo.computeVertexNormals();
  const art=withTexture?new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-print.webp',import.meta.url).href,onLoad):null;
  if(art){art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=8;}
- const ink=new THREE.MeshStandardMaterial({map:art,color:0xffffff,roughness:.7,metalness:0,polygonOffset:true,polygonOffsetFactor:-1});
+ const ink=new THREE.MeshStandardMaterial({map:art,color:0xffffff,roughness:.7,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const print=new THREE.Mesh(geo,ink);print.name='key-printed-artwork';print.visible=withTexture;g.add(print);
  // The deck uses its own atlas with photographed keys removed, so no ghost
  // keys appear beneath raised geometry when the camera moves sideways.
  if(art){const deckArt=new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-deck.webp',import.meta.url).href,onLoad);deckArt.colorSpace=THREE.SRGBColorSpace;deckArt.anisotropy=8;
-  const panel=new THREE.Mesh(new THREE.PlaneGeometry(w-.076,d-.066),new THREE.MeshStandardMaterial({map:deckArt,roughness:.72}));panel.rotation.x=-Math.PI/2;panel.position.y=deck+.005;
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(w-.076,d-.066),new THREE.MeshStandardMaterial({map:deckArt,roughness:.72,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));panel.rotation.x=-Math.PI/2;panel.position.y=deck+.005;
   const uv=panel.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.038/w+uv.getX(i)*(1-.076/w),.033/d+uv.getY(i)*(1-.066/d));panel.name='printed-deck';g.add(panel);}
  // Round modular volume control occupies the last slot; its module replaces two keys.
- const roller=new THREE.Mesh(new THREE.CylinderGeometry(.085,.088,.075,32),mat(iskra?'#bb2534':'#c8cccf'));
- roller.position.set((1310/1386-.5)*w,deck+.062,(73/538-.5)*d);roller.name='volume-roller';g.add(roller);
+ const roller=new THREE.Mesh(new THREE.CylinderGeometry(.085,.088,.097,32),mat(iskra?'#bb2534':'#c8cccf'));
+ roller.position.set((1310/1386-.5)*w,deck+.051,(73/538-.5)*d);roller.name='volume-roller';g.add(roller);
  const rollerGeo=new THREE.CircleGeometry(.081,32),ru=rollerGeo.attributes.uv;
  for(let i=0;i<ru.count;i++)ru.setXY(i,1310/1386+(ru.getX(i)-.5)*68/1386,1-73/538+(ru.getY(i)-.5)*68/538);
- const rollerTop=new THREE.Mesh(rollerGeo,ink);rollerTop.rotation.x=-Math.PI/2;rollerTop.position.copy(roller.position);rollerTop.position.y+=.038;rollerTop.visible=withTexture;g.add(rollerTop);
+ const rollerTop=new THREE.Mesh(rollerGeo,ink);rollerTop.rotation.x=-Math.PI/2;rollerTop.position.copy(roller.position);rollerTop.position.y+=.049;rollerTop.visible=withTexture;g.add(rollerTop);
  // Small status indicators to the right of Escape.
- for(let i=0;i<3;i++){const led=new THREE.Mesh(new THREE.BoxGeometry(.075,.009,.012),mat(iskra?'#e4e4e5':'#717b80'));led.position.set((139/1386-.5)*w,deck+.027,(51/538+i*22/538-.5)*d);g.add(led);}
+ for(let i=0;i<3;i++){const led=new THREE.Mesh(new THREE.BoxGeometry(.075,.009,.012),mat(iskra?'#e4e4e5':'#717b80'));led.position.set((139/1386-.5)*w,deck+.007,(51/538+i*22/538-.5)*d);g.add(led);}
  // Raised manufacturer badge and the rear USB-C / USB-A sockets.
  const badge=slab(g,w*.155,.046,.012,deck,iskra?'#aeb7b7':'#eaeded',.008,-d/2+.019);badge.position.x=-w*.34;badge.name='brand-badge';
  if(art){const face=new THREE.Mesh(new THREE.PlaneGeometry(w*.15,.037),ink);face.rotation.x=-Math.PI/2;face.position.set(-w*.34,deck+.014,-d/2+.019);const uv=face.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.085+uv.getX(i)*.15,.97+uv.getY(i)*.03);g.add(face);}

@@ -2,7 +2,7 @@ import {reducedMotion} from './motion-preference.js';
 import {AdaptiveGraphics,readGraphicsMode,renderRatio} from './graphics.js';
 export {renderProfile,renderRatio} from './graphics.js';
 
-import {packMarkings,updateDetail} from './surface-details.js';
+import {packMarkings,updateDetail,printedPlane} from './surface-details.js';
 import {CableFlight} from './cable-flight.js';
 import {createAssemblyGuides,contactShadow} from './assembly-guides.js';
 import * as THREE from 'three';
@@ -35,6 +35,12 @@ function releaseGroup(group){
  for(const map of maps)map.dispose();
 }
 
+export function createCaseRoot(){
+ const root=new THREE.Group();
+ root.scale.z=-1;
+ return root;
+}
+
 export class PCScene {
  constructor(container){
   this.container=container;this.parts={};this.fans=[];this.flowParticles=[];this.transitions=[];this.hideGlass=false;this.hideRearPanel=false;this.hideCooler=false;this.airflow=false;this.running=false;this.settings={front:60,rear:60,cpuFan:60};this.last=0;
@@ -45,7 +51,7 @@ export class PCScene {
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;
   container.replaceChildren(this.renderer.domElement);this.scene=new THREE.Scene();
   this.refreshEnvironment();
-  this.camera=new THREE.PerspectiveCamera(36,1,.1,70);this.camera.position.set(8.4,5.7,8.2);
+  this.camera=new THREE.PerspectiveCamera(36,1,.1,70);this.camera.position.set(8.4,5.7,-8.2);
   this.controls=new CameraControls(this.camera,this.renderer.domElement);this.controls.target.set(0,2.3,0);this.controls.minDistance=4.2;this.controls.maxDistance=19;this.controls.maxPolarAngle=Math.PI*.61;this.controls.minPolarAngle=.32;this.controls.enablePan=false;this.controls.autoRotateSpeed=.55;
   this.controls.addEventListener('change',()=>{this.projectionDirty=true;});
   this.cableFlight=new CableFlight(this.scene,this.camera,this.controls);
@@ -60,11 +66,11 @@ export class PCScene {
    this.frameDirty=true;
   },inputOptions);
   this.scene.add(new THREE.HemisphereLight(0xf3f6ff,0x524b46,1.9));
-  const key=new THREE.DirectionalLight(0xfff6ec,3.15);key.position.set(4,7,5);this.shadowLight=key;key.castShadow=true;key.shadow.mapSize.set(this.profile.shadow,this.profile.shadow);Object.assign(key.shadow.camera,{left:-5,right:5,top:7,bottom:-5});key.shadow.radius=3;key.shadow.bias=-.00025;key.shadow.normalBias=.009;this.scene.add(key);
-  const fill=new THREE.DirectionalLight(0xb3c6e8,1.3);fill.position.set(-4,4,-3);this.scene.add(fill);
-  const rim=new THREE.DirectionalLight(0xb9d8ff,3.35);rim.position.set(1,3,-5);this.scene.add(rim);
-  const interior=new THREE.PointLight(0xe4edf4,1.25,6,1.65);interior.position.set(1.45,3.25,.95);this.scene.add(interior);
-  this.root=new THREE.Group();this.scene.add(this.root);
+  const key=new THREE.DirectionalLight(0xfff6ec,3.15);key.position.set(4,7,-5);this.shadowLight=key;key.castShadow=true;key.shadow.mapSize.set(this.profile.shadow,this.profile.shadow);Object.assign(key.shadow.camera,{left:-5,right:5,top:7,bottom:-5});key.shadow.radius=3;key.shadow.bias=-.00025;key.shadow.normalBias=.009;this.scene.add(key);
+  const fill=new THREE.DirectionalLight(0xb3c6e8,1.3);fill.position.set(-4,4,3);this.scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xb9d8ff,3.35);rim.position.set(1,3,5);this.scene.add(rim);
+  const interior=new THREE.PointLight(0xe4edf4,1.25,6,1.65);interior.position.set(1.45,3.25,-.95);this.scene.add(interior);
+  this.root=createCaseRoot();this.scene.add(this.root);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;floor.position.y=.04;this.scene.add(floor);
   const grid=new THREE.GridHelper(16,32,0x626b73,0x495159);grid.material.transparent=true;grid.material.opacity=.24;
   grid.material.onBeforeCompile=shader=>{
@@ -135,54 +141,71 @@ export class PCScene {
   const tint=new THREE.Color(color);if(!lit&&tint.getHSL({}).l>.53)tint.multiplyScalar(.63);
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+tint.getHexString();c.font=`600 ${Math.min(canvas.height*.55,512/(String(text).length*.61))}px Arial`;c.fillText(text,256,canvas.height/2);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.64,metalness:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide}));
+  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.64,metalness:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide}));
   if(!lit){mesh.userData.marking=JSON.stringify([text,canvas.height,color,bg]);mesh.userData.detail=h<.10;}
   mesh.position.set(x,y,z);mesh.rotation.set(...rotation);g.add(mesh);return mesh;
  }
- label(g,p,w,h,x,y,z,rotation=[0,Math.PI/2,0],light=false){
+ label(g,p,w,h,x,y,z,rotation=[0,Math.PI/2,0],light=false,tone=null){
   // A single 512 px factory label contains model, specifications and barcode.
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;const c=canvas.getContext('2d');
-  c.fillStyle=light?'#a5aaa5':'#202728';c.fillRect(0,0,512,256);c.strokeStyle=light?'#7b817e':'#3b4443';c.strokeRect(5,5,502,246);
+  c.fillStyle=tone??(light?'#c5c8c9':'#181a1b');c.fillRect(0,0,512,256);c.strokeStyle=light?'#7b817e':'#3b4443';c.strokeRect(5,5,502,246);
   c.fillStyle=light?'#353e3b':'#a1aaa7';c.font='600 26px Arial';c.fillText((p.manufacturer||p.brand||p.name.split(' ')[0]).toUpperCase(),24,45);
   c.font=`600 ${Math.min(33,455/(p.short.length*.57))}px Arial`;c.fillText(p.short,24,99);
   c.font='18px monospace';c.fillText((p.sku||p.socket||p.memory||p.interface||p.form||'').slice(0,36),24,135);
-  c.font='15px monospace';c.fillText('PCmaker / model label',24,229);
+  c.font='15px monospace';c.fillText((p.certification||p.efficiency||p.form||p.memory||p.brand||'').slice(0,30),24,229);
   for(let i=0;i<85;i++)if((i*7+i%3)%5>1)c.fillRect(25+i*3,165,1+i%2,33);
   c.font='18px Arial';c.fillText('CE',391,192);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.73,metalness:light?.35:.08,polygonOffset:true,polygonOffsetFactor:-1}));
-  mesh.userData.marking=JSON.stringify(['label',p.id,light]);
+  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.73,metalness:light?.35:.08,polygonOffset:true,polygonOffsetFactor:-1}));
+  mesh.userData.marking=JSON.stringify(['label',p.id,light,tone]);
   mesh.position.set(x,y,z);mesh.rotation.set(...rotation);g.add(mesh);return mesh;
  }
  lightStrip(g,w,h,d,x,y,z,color=C.light){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5,roughness:.35}));mesh.position.set(x,y,z);g.add(mesh);this.tagLight(mesh,{type:'rgb'});return mesh;}
- fan(parent,size,x,y,z,rotation,kind,lighting=null){
+ fan(parent,size,x,y,z,rotation,kind,lighting=null,finish={}){
   const rgb=!!lighting,chassis=kind==='case'?resolve(this.currentBuild||{}).case:null;
   const lightHousing=chassis?.id==='view-270-pink'?0x94cede:chassis?.color==='white'?0xd1d8dc:null;
-  const housing=lightHousing??C.black;
+  const housing=finish.housing??lightHousing??C.black;
   const fan=new THREE.Group();fan.position.set(x,y,z);fan.rotation.set(...rotation);parent.add(fan);
   const depth=kind==='gpu'?.17:CASE_FAN_DEPTH;
   // A continuous square housing, rotor between its faces, and motor braces on
   // the exhaust side (-Z). The intake is +Z for case and CPU fans.
-  for(const sign of [-1,1]){this.box(fan,size,size*.075,depth,0,sign*size*.4625,0,housing);this.box(fan,size*.075,size,depth,sign*size*.4625,0,0,housing);}
+  if(kind!=='gpu')for(const sign of [-1,1]){
+   this.box(fan,size,size*.075,depth,0,sign*size*.4625,0,housing);
+   this.box(fan,size*.075,size*.85,depth,sign*size*.4625,0,0,housing);
+  }
   const ductShape=new THREE.Shape();ductShape.absarc(0,0,size*.455,0,Math.PI*2,false);const opening=new THREE.Path();opening.absarc(0,0,size*.408,0,Math.PI*2,true);ductShape.holes.push(opening);
-  const duct=new THREE.Mesh(new THREE.ExtrudeGeometry(ductShape,{depth,bevelEnabled:false,curveSegments:24}),mat(housing,.7,.1));duct.position.z=-depth/2;fan.add(duct);
+  const duct=new THREE.Mesh(new THREE.ExtrudeGeometry(ductShape,{depth:depth-.008,bevelEnabled:false,curveSegments:24}),mat(housing,.7,.1));duct.position.z=-depth/2+.004;fan.add(duct);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(size*.425,size*.015,6,40),new THREE.MeshStandardMaterial({color:rgb?C.light:0x454e52,emissive:rgb?0xe4edff:0,emissiveIntensity:rgb?.9:0,metalness:.25,roughness:.5}));ring.position.z=depth/2+.003;fan.add(ring);
   if(lighting?.zones==='ring'){this.tagLight(ring,lighting);const backRing=ring.clone();backRing.position.z=-depth/2-.003;fan.add(backRing);}
-  else {ring.material.emissiveIntensity=0;ring.material.color.set(lightHousing??0x454e52);}
+  else {ring.material.emissiveIntensity=0;ring.material.color.set(finish.trim??lightHousing??0x454e52);}
   const rotor=new THREE.Group();rotor.userData.animated=true;rotor.position.z=.025;fan.add(rotor);
-  const bladeShape=new THREE.Shape();bladeShape.moveTo(.09,-.025);bladeShape.quadraticCurveTo(.24,-.14,.38,-.08);bladeShape.quadraticCurveTo(.415,-.02,.365,.042);bladeShape.quadraticCurveTo(.23,.025,.10,.065);bladeShape.closePath();
+  const bladeShape=new THREE.Shape(),broad=lighting?.zones==='blades',bladeCount=kind==='gpu'?9:7;
+  const halfArc=(broad?.81:kind==='gpu'?.74:.64)*Math.PI/bladeCount;
+  const point=(r,a)=>new THREE.Vector2(r*Math.cos(a),r*Math.sin(a));
+  for(let i=0;i<=6;i++){
+   const t=i/6,r=.094+.297*t,a=.38-.52*t*(2-t)-halfArc,q=point(r,a);
+   if(i===0)bladeShape.moveTo(q.x,q.y);else bladeShape.lineTo(q.x,q.y);
+  }
+  bladeShape.absarc(0,0,.391,-.14-halfArc,-.14+halfArc,false);
+  for(let i=5;i>=0;i--){
+   const t=i/6,q=point(.094+.297*t,.38-.52*t*(2-t)+halfArc);
+   bladeShape.lineTo(q.x,q.y);
+  }
+  bladeShape.closePath();
   const bladeGeometry=new THREE.ExtrudeGeometry(bladeShape,{depth:.018,bevelEnabled:false,curveSegments:6});
-  const blades=new THREE.InstancedMesh(bladeGeometry,mat(rgb?0x657178:(lightHousing??0x303a3e),.65,.15),7),transform=new THREE.Object3D();
-  for(let i=0;i<7;i++){transform.scale.setScalar(size);transform.rotation.set(.16,0,i/7*Math.PI*2,'ZXY');transform.updateMatrix();blades.setMatrixAt(i,transform.matrix);}rotor.add(blades);if(lighting?.zones==='blades')this.tagLight(blades,{...lighting,intensity:.65});
-  const hub=this.cylinder(rotor,size*.115,.085,0,0,.015,0x252d32);hub.rotation.x=Math.PI/2;if(lighting?.zones==='blades')this.tagLight(hub,{...lighting,intensity:.5});
+  const blades=new THREE.InstancedMesh(bladeGeometry,mat(rgb?0x657178:(finish.blades??lightHousing??0x303a3e),.65,.15),bladeCount),transform=new THREE.Object3D();
+  for(let i=0;i<bladeCount;i++){transform.scale.setScalar(size);transform.rotation.set(.16,0,i/bladeCount*Math.PI*2,'ZXY');transform.updateMatrix();blades.setMatrixAt(i,transform.matrix);}rotor.add(blades);if(broad)this.tagLight(blades,{...lighting,intensity:.65});
+  const hub=this.cylinder(rotor,size*.115,.085,0,0,.015,finish.hub??finish.blades??0x252d32);hub.rotation.x=Math.PI/2;if(lighting?.zones==='blades')this.tagLight(hub,{...lighting,intensity:.5});
   const rearHub=this.cylinder(fan,size*.13,.10,0,0,-depth/2+.05,0x414c52);rearHub.rotation.x=Math.PI/2;
-  for(const angle of [Math.PI/4,-Math.PI/4]){const support=this.box(fan,size*1.22,size*.040,.035,0,0,-depth/2+.018,lightHousing??0x343f45);support.rotation.z=angle;}
+  for(const angle of [Math.PI/4,-Math.PI/4]){const support=this.box(fan,size*(kind==='gpu'?.88:1.22),size*.040,.035,0,0,-depth/2+.018,finish.housing??lightHousing??0x343f45);support.rotation.z=angle;}
   const sticker=new THREE.Mesh(new THREE.CircleGeometry(size*.108,24),mat(0x6c7679,.85,.05));sticker.position.z=-depth/2-.004;sticker.rotation.y=Math.PI;fan.add(sticker);
-  for(const sx of [-1,1])for(const sy of [-1,1])for(const face of [-1,1]){const screw=new THREE.Mesh(new THREE.CircleGeometry(size*.026,8),mat(0x788387));screw.position.set(sx*size*.447,sy*size*.447,face*(depth/2+.004));if(face<0)screw.rotation.y=Math.PI;fan.add(screw);}
+  if(kind!=='gpu')for(const sx of [-1,1])for(const sy of [-1,1])for(const face of [-1,1]){const screw=new THREE.Mesh(new THREE.CircleGeometry(size*.026,8),mat(0x788387));screw.position.set(sx*size*.447,sy*size*.447,face*(depth/2+.004));if(face<0)screw.rotation.y=Math.PI;fan.add(screw);}
   // Moulded airflow arrow on the top edge, visibly pointing through the struts.
-  this.box(fan,.015,.008,.11,0,size/2+.005,0,0x8c999e);
-  for(const sign of [-1,1]){const arrow=this.box(fan,.055,.008,.012,sign*.018,size/2+.005,-.043,0x8c999e);arrow.rotation.y=sign*Math.PI/4;}
-  if(kind!=='gpu')this.box(fan,.075,.070,.060,(kind==='front'?-1:1)*size*.46,size*(kind==='cpu'?.40:.35),-depth/2+.015,0x11191c);
+  if(kind!=='gpu'){
+   this.box(fan,.015,.008,.11,0,size/2+.005,0,0x8c999e);
+   for(const sign of [-1,1]){const arrow=this.box(fan,.055,.008,.012,sign*.018,size/2+.005,-.043,0x8c999e);arrow.rotation.y=sign*Math.PI/4;}
+   this.box(fan,.075,.070,.060,(kind==='front'?-1:1)*size*.46,size*(kind==='cpu'?.39:.35),-depth/2+.015,0x11191c);
+  }
   this.fans.push({rotor,kind,parent});return fan;
  }
  playCableFlight(worldPoints){
@@ -300,15 +323,15 @@ export class PCScene {
  view(name){
   this.cableFlight.cancel();
   const views={assembly:[9.3,5.65,6.35],rear:[3.4,4.1,-9.4],top:[4.8,10,5.8],cables:[-8.3,4.6,5.4]};
-  this.camera.position.set(...(views[name]||views.assembly));this.controls.target.set(0,2.35,0);this.fitCaseView();this.controls.update();this.endCableDrag(null,true);this.rearPanel.visible=!this.hideRearPanel;this.updateMarkers();
+  this.root.localToWorld(this.camera.position.set(...(views[name]||views.assembly)));this.root.localToWorld(this.controls.target.set(0,2.35,0));this.fitCaseView();this.controls.update();this.endCableDrag(null,true);this.rearPanel.visible=!this.hideRearPanel;this.updateMarkers();
  }
  fitCaseView(){
   this.controls.stopMotion();
-  const p=resolve(this.currentBuild||{}),f=caseLayout(p.case||{},p.gpu,p.cooler),center=new THREE.Vector3((f.side+f.back)/2,2.38,f.centerZ),offset=this.camera.position.clone().sub(this.controls.target),back=offset.clone().normalize();
+  const p=resolve(this.currentBuild||{}),f=caseLayout(p.case||{},p.gpu,p.cooler),center=this.root.localToWorld(new THREE.Vector3((f.side+f.back)/2,2.38,f.centerZ)),offset=this.camera.position.clone().sub(this.controls.target),back=offset.clone().normalize();
   const right=new THREE.Vector3().crossVectors(this.camera.up,back).normalize(),up=new THREE.Vector3().crossVectors(back,right),tanV=Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2)),tanH=tanV*this.camera.aspect;
   const corners=[];
   for(const x of [f.back-.04,f.side+.07])for(const y of [.04,4.69])for(const z of [f.rear-.10,f.front+.12]){
-   const v=new THREE.Vector3(x,y,z).sub(center);
+   const v=new THREE.Vector3(x,y,z).applyMatrix4(this.root.matrixWorld).sub(center);
    corners.push([v.dot(right),v.dot(up),v.dot(back)]);
   }
   let near=4,far=35;

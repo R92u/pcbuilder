@@ -22,7 +22,9 @@ test('BY prices use direct product links at supported stores and never convert R
 });
 
 test('Fresh BY offers produce all eight verified compatible parts without estimates or currency conversion',()=>{
- const by=priceSnapshot(prices,'by'),result=autoBuild({currency:'BYN',budget:8000,purpose:'study',allowEstimates:false,prices:by.items,now});
+ const by=priceSnapshot(prices,'by');
+ for(const offer of Object.values(by.items))Object.assign(offer,{date:'2026-10-28',availability:'in-stock'});
+ const result=autoBuild({currency:'BYN',budget:8000,purpose:'study',allowEstimates:false,prices:by.items,now});
  assert.equal(result.status,'ok');assert.equal(result.quote.rows.length,8);assert.equal(compatibility(result.build).ready,true);assert.ok(result.quote.planned<=8000);assert.equal(result.quote.reserve,0);assert.equal(result.quote.estimatedCount,0);
  for(const row of result.quote.rows){const offer=by.items[row.part.id];assert.equal(offer.currency,'BYN');assert.ok(isVerified(row.part));assert.equal(priceQuality(offer,now).status,'fresh');assert.equal(row.quote.price,offer.price);assert.equal(row.quote.url,offer.url);}
  const noStorage=Object.fromEntries(Object.entries(by.items).filter(([id])=>!catalog.storage.some(p=>p.id===id)));

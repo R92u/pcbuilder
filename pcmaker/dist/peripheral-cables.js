@@ -48,7 +48,7 @@ export class PeripheralCables{
  footprint(){const b=new THREE.Box3().setFromObject(this.scene.caseGroup);return {minX:b.min.x-.06,maxX:b.max.x+.06,minZ:b.min.z-.06,maxZ:b.max.z+.06};}
  route(key,c,installed=[]){
   const a=this.source(key,c.mode).toArray(),target=this.ports.find(p=>p.id===c.port);if(!target)return [];
-  const b=this.target(target).toArray(),outside=b[0]+plugReach[key];
+  const b=this.target(target).toArray(),outside=b[0]-plugReach[key];
   let points=c.points;
   // Fixed source exit and final plug approach cannot be moved away from sockets.
   const entry=this.entry(key,a),exit=[outside,ROUTE_Y,b[2]];
@@ -73,7 +73,7 @@ export class PeripheralCables{
     this.paths[key]=path;
     line(this.wires,path,this.edit&&key===this.selected?0xb9c5cb:0x182025);
    }
-   const pos=this.target(target),plug=new THREE.Mesh(new THREE.BoxGeometry(c.mode==='receiver'?.18:.13,.075,.13),new THREE.MeshStandardMaterial({color:0x232d33,roughness:.6}));plug.position.copy(pos).add(new THREE.Vector3(.065,0,0));this.wires.add(plug);
+   const pos=this.target(target),plug=new THREE.Mesh(new THREE.BoxGeometry(c.mode==='receiver'?.18:.13,.075,.13),new THREE.MeshStandardMaterial({color:0x232d33,roughness:.6}));plug.position.copy(pos).add(new THREE.Vector3(c.mode==='receiver'?-.09:-.065,0,0));this.wires.add(plug);
   }
   this.groups?.monitor?.traverse(o=>{if(o.userData.monitorDisplay)o.material.color.set(this.connections.monitor?0xffffff:0x172127);});
  }
@@ -108,7 +108,7 @@ export class PeripheralCables{
    case 'view':this.scene.focus('connections');return;
    case 'edit':this.edit=!this.edit;this.hidden=false;if(this.edit)this.scene.focus('desk-cables');break;
    case 'reset':if(c)c.points=[];break;
-   case 'add':if(c&&c.points.length<8){const a=c.points.at(-1),b=this.target(this.ports.find(t=>t.id===c.port));if(a)c.points.push([(a[0]+b.x+plugReach[this.selected])/2,ROUTE_Y,(a[2]+b.z)/2]);}else this.message='Можно добавить до восьми точек.';break;
+   case 'add':if(c&&c.points.length<8){const a=c.points.at(-1),b=this.target(this.ports.find(t=>t.id===c.port));if(a)c.points.push([(a[0]+b.x-plugReach[this.selected])/2,ROUTE_Y,(a[2]+b.z)/2]);}else this.message='Можно добавить до восьми точек.';break;
   }
   this.draw();this.save();this.renderPanel();this.rebuildMarkers();
  }
@@ -134,7 +134,7 @@ export class PeripheralCables{
  bindDrag(b,spec){b.onpointerdown=ev=>{if(ev.button||this.scene.dragging||this.scene.fanEditing)return;const s=spec();if(s.kind==='plug'&&['bluetooth',undefined].includes(this.modes[s.key])){this.selected=s.key;this.open(true);return;}ev.preventDefault();ev.stopPropagation();this.selected=s.key;this.edit=s.kind==='point';this.opened=true;this.panel.hidden=false;this.launch.setAttribute('aria-expanded','true');this.renderPanel();const origin=s.kind==='point'?new THREE.Vector3(...this.connections[s.key].points[s.index]):this.source(s.key);this.scene.frameDirty=true;this.drag={...s,id:ev.pointerId,button:b,start:[ev.clientX,ev.clientY],origin,old:this.connections[s.key]?.points.map(p=>[...p]),...beginCableDrag(this.scene.camera,origin,this.pointer(ev))};this.scene.controls.autoRotate=false;this.scene.controls.enabled=false;b.setPointerCapture(ev.pointerId);this.update();};b.onpointermove=ev=>this.moveDrag(ev);b.onpointerup=ev=>this.endDrag(ev);b.onpointercancel=()=>this.endDrag(null,true);b.onlostpointercapture=()=>{if(this.drag)this.endDrag(null,true);};}
  pointer(ev){const r=this.scene.container.getBoundingClientRect();return new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);}
  nearest(ev){let best=null,dist=22;for(const m of this.markers.filter(m=>m.port&&!m.button.hidden)){if(m.button.disabled)continue;const r=m.button.getBoundingClientRect(),d=Math.hypot(ev.clientX-r.x-r.width/2,ev.clientY-r.y-r.height/2);if(d<dist){dist=d;best=m.port;}}return best;}
- movePoint(index,x,z){const c=this.connections[this.selected],points=c.points.map(p=>[...p]);points[index]=[x,ROUTE_Y,z];const a=this.source(this.selected,c.mode),b=this.target(this.ports.find(p=>p.id===c.port));const err=routeError([this.entry(this.selected,a.toArray()),...points,[b.x+plugReach[this.selected],ROUTE_Y,b.z]],this.obstacles());if(err){this.say(err);return false;}c.points=points;return true;}
+ movePoint(index,x,z){const c=this.connections[this.selected],points=c.points.map(p=>[...p]);points[index]=[x,ROUTE_Y,z];const a=this.source(this.selected,c.mode),b=this.target(this.ports.find(p=>p.id===c.port));const err=routeError([this.entry(this.selected,a.toArray()),...points,[b.x-plugReach[this.selected],ROUTE_Y,b.z]],this.obstacles());if(err){this.say(err);return false;}c.points=points;return true;}
  moveDrag(ev){const d=this.drag;if(!d||d.id!==ev.pointerId)return;ev.preventDefault();d.moved=Math.hypot(ev.clientX-d.start[0],ev.clientY-d.start[1])>4||d.moved;
   if(d.kind==='point'){const ray=new THREE.Raycaster();ray.setFromCamera(this.pointer(ev),this.scene.camera);const hit=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-ROUTE_Y),new THREE.Vector3());if(hit&&this.movePoint(d.index,hit.x,hit.z)){this.draw();this.update();}return;}
   const port=this.nearest(ev),mode=this.modes[d.key];

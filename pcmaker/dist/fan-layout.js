@@ -21,7 +21,7 @@ export function fanMountRails(frame,slots){
    position[axis]=(inner+end)/2;size[axis]=Math.abs(end-inner);
    position[cross]+=side*slot.size*.447;
    position[along]=localBracket?slot.position[along]:along===1?2.48:frame.centerZ;
-   size[along]=localBracket?slot.size:along===1?4.24:frame.depth+.10;
+   size[along]=localBracket?slot.size:along===1?4.20:frame.depth+.10;
    const key=[slot.wall,...position,...size].join(':');rails.set(key,{wall:slot.wall,position,size});
   }
  }

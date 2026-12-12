@@ -1,4 +1,10 @@
-import {CanvasTexture,SRGBColorSpace,Vector3} from 'three';
+import {CanvasTexture,SRGBColorSpace,Vector3,PlaneGeometry} from 'three';
+
+export function printedPlane(w,h){
+ const geometry=new PlaneGeometry(w,h),uv=geometry.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
+ return geometry;
+}
 
 // Pack within a replaceable component. A motherboard and a RAM kit never
 // share GPU resources, so removing one cannot invalidate the other.

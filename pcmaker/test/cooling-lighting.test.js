@@ -51,8 +51,8 @@ test('Lighted surfaces switch off, animate, restore color and drop removed mater
  rgb.removeFromParent();scene.collectLights();assert.equal(scene.lightMaterials.length,1);
 });
 
-test('View 270 starts with multicolor blades and respects explicit RGB settings',()=>{
- const matcha=byId['view-270-green'],pink=byId['view-270-pink'];
+test('View 270 and CH560 start with multicolor blades and respect explicit RGB settings',()=>{
+ const matcha=byId['view-270-green'],pink=byId['view-270-pink'],ch560=byId['ch560-white'];
  const scene={...lightingSceneMethods,root:new Group()};
  const blades=new InstancedMesh(new BoxGeometry(),new MeshStandardMaterial(),7);
  const logo=new Mesh(new BoxGeometry(),new MeshStandardMaterial());
@@ -60,18 +60,18 @@ test('View 270 starts with multicolor blades and respects explicit RGB settings'
  const fanColors=()=>Array.from({length:blades.count},(_,index)=>{
   const color=new Color();blades.getColorAt(index,color);return color.getHexString();
  });
- for(const variant of [matcha,pink]){
+ for(const variant of [matcha,pink,ch560]){
   scene.setLighting(lightingForCase(null,variant));
   assert.equal(new Set(fanColors()).size,7);
   assert.equal(logo.material.emissive.getHexString(),'e4edff');
  }
  const before=fanColors();scene.updateLighting(3500);assert.notDeepEqual(fanColors(),before);
- for(const preference of [{mode:'color',color:'#672134'},{mode:'off',color:'#672134'}]){
-  assert.deepEqual(lightingForCase(preference,pink),preference);
-  scene.setLighting(lightingForCase(preference,pink));
+ for(const variant of [matcha,pink,ch560])for(const preference of [{mode:'color',color:'#672134'},{mode:'off',color:'#672134'}]){
+  assert.deepEqual(lightingForCase(preference,variant),preference);
+  scene.setLighting(lightingForCase(preference,variant));
   assert.deepEqual(new Set(fanColors()),new Set(['ffffff']));
   if(preference.mode==='off')assert.equal(blades.material.emissiveIntensity,0);
   else assert.equal(blades.material.emissive.getHexString(),'672134');
  }
- assert.equal(lightingForCase(null,byId['ch560-white']).mode,'color');
+ for(const part of catalog.case.filter(c=>c.family!=='view-270'&&c.id!=='ch560-white'))assert.equal(lightingForCase(null,part).mode,'color');
 });

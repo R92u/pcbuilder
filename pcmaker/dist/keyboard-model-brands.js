@@ -10,6 +10,8 @@ export function keyboardProfile(p){
 export function keycapColor(p,k){
  const s=keyboardProfile(p),l=k.legend;
  if(p.accentKeys?.[l])return p.accentKeys[l];
+ if(p.id==='aula-au75-white')return l==='Space'?'#565263':k.x>1.31&&k.z>-.2?'#766478':'#e3e1e6';
+ if(p.id==='akko-tokyo-r2-3108')return k.modifier&&l!=='Space'||l==='Esc'||/^F[5-8]$/.test(l)||['Prt','Scr','Pause','Ins','Del','End','PgUp','PgDn','Home','←','→','↓','↑'].includes(l)?'#efabbf':'#faf0ee';
  if(p.id==='fizz')return l==='Esc'||l==='Space'?'#d7b700':k.modifier?'#a8a69b':'#d8dad4';
  if(p.id==='fizz-white-gray')return k.modifier&&l!=='Space'?'#dedfdc':'#525b67';
  if(p.id==='ryze')return l==='Esc'||l==='Space'?'#df592f':k.modifier||['5','6','7','8','9'].includes(l)?'#1e252d':'#dadbd6';
@@ -32,7 +34,8 @@ export function keyboardLightColor(p,k,time=0,settings={mode:'photo',color:'#e4e
 function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.56,metalness:.05});}
 function outline(w,d,r){const s=new THREE.Shape(),x=-w/2,z=-d/2;s.moveTo(x+r,z);s.lineTo(x+w-r,z);s.quadraticCurveTo(x+w,z,x+w,z+r);s.lineTo(x+w,z+d-r);s.quadraticCurveTo(x+w,z+d,x+w-r,z+d);s.lineTo(x+r,z+d);s.quadraticCurveTo(x,z+d,x,z+d-r);s.lineTo(x,z+r);s.quadraticCurveTo(x,z,x+r,z);return s;}
 function slab(g,w,d,h,y,color,r=.025,z=0){
- const geo=new THREE.ExtrudeGeometry(outline(w-.012,d-.012,r),{depth:h-.012,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.006,bevelThickness:.006,curveSegments:4});geo.rotateX(-Math.PI/2);geo.translate(0,y+.006,z);
+ const bevel=Math.min(.006,h*.32,w*.2,d*.2);
+ const geo=new THREE.ExtrudeGeometry(outline(w-2*bevel,d-2*bevel,Math.min(r,Math.min(w,d)/2-bevel)),{depth:h-2*bevel,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:4});geo.rotateX(-Math.PI/2);geo.translate(0,y+bevel,z);
  const mesh=new THREE.Mesh(geo,mat(color));mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;
 }
 // Rounded, tapered keycap with a flat inset top. Geometry is shared by every key.
@@ -57,11 +60,12 @@ export function createKeyboardModel(p,{withTexture=true,onLoad}={}){
  if(p.keyboardFamily==='lunacy-moonlight')return createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLayout,keyboardLightColor,sanitizeKeyboardLighting});
  const g=new THREE.Group(),s=keyboardProfile(p),{w,d,h}=s,layout=keyboardLayout(p),deckY=h*(s.low?.52:.43),capH=h*(s.low?.28:s.wrist?.27:.37);
  g.name='keyboard-'+p.id;g.userData.keyboardId=p.id;
- slab(g,w,s.wrist?d*.72:d,deckY,0,s.body,s.wrist?.035:.04,s.wrist?-d*.14:0);
+ const feetH=.009;
+ slab(g,w,s.wrist?d*.72:d,deckY-feetH,feetH,s.body,s.wrist?.035:.04,s.wrist?-d*.14:0);
  const plateD=s.wrist?d*.69:d-.055,plateZ=s.wrist?-d*.145:0;
  slab(g,w-.045,plateD,.018,deckY-.014,s.low?(p.colors.includes('white')?'#bcc3c2':'#30363a'):s.body,.018,plateZ);
  if(s.wrist){
-  slab(g,w-.045,d*.255,h*.18,h*.08,'#222628',.04,d*.36);
+  slab(g,w-.045,d*.282,h*.26,0,'#222628',.04,d*.359);
   if(withTexture){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#222628';ctx.fillRect(0,0,512,128);ctx.fillStyle='#353a3d';for(let y=0;y<128;y+=5)for(let x=(y%10?2:0);x<512;x+=5)ctx.fillRect(x,y,1,1);ctx.fillStyle='#53585a';ctx.font='500 14px Arial';ctx.textAlign='center';ctx.fillText((p.brand||'REDRAGON').toUpperCase(),256,75);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const surface=new THREE.Mesh(new THREE.PlaneGeometry(w*.90,d*.20),new THREE.MeshStandardMaterial({map,roughness:.85}));surface.rotation.x=-Math.PI/2;surface.position.set(0,h*.26+.007,d*.36);g.add(surface);}
  }
 
@@ -75,21 +79,21 @@ export function createKeyboardModel(p,{withTexture=true,onLoad}={}){
   const tilt=s.low?0:(k.row-2)*.018,keyH=s.wrist&&['Rec','Play'].includes(k.legend)?h*.12:capH*(k.d>.20?1:.95),y=deckY+.018+(1-(k.z+d/2)/d)*h*.12;
   t.position.set(k.x,y,k.z);t.rotation.set(tilt,0,0);t.scale.set(k.w,keyH,k.d);t.updateMatrix();caps.setMatrixAt(i,t.matrix);caps.setColorAt(i,new THREE.Color(keycapColor(p,k)));transforms.push(t.matrix.clone());
   // Keep the whole light well below the skirt, so no strips pierce key faces.
-  const base=new THREE.Object3D();base.position.set(k.x,y+.005,k.z);base.scale.set(k.w*.99,.008,k.d*.99);base.updateMatrix();wells.setMatrixAt(i,base.matrix);base.position.y=(deckY+y)/2;base.scale.set(k.w*.44,y-deckY,k.d*.46);base.updateMatrix();switches.setMatrixAt(i,base.matrix);
+  const base=new THREE.Object3D();base.position.set(k.x,y-.005,k.z);base.scale.set(k.w*1.012,.011,k.d*1.012);base.updateMatrix();wells.setMatrixAt(i,base.matrix);base.position.y=(deckY+y)/2;base.scale.set(k.w*.44,y-deckY+.002,k.d*.46);base.updateMatrix();switches.setMatrixAt(i,base.matrix);
   const gw=Math.min(.73,.20/k.w),gd=Math.min(.70,.105/k.d);
   for(const [x,z,u,vv] of [[-gw/2,-gd/2,0,1],[-gw/2,gd/2,0,0],[gw/2,-gd/2,1,1],[-gw/2,gd/2,0,0],[gw/2,gd/2,1,0],[gw/2,-gd/2,1,1]]){
    v.set(x,1.004,z).applyMatrix4(t.matrix);glyphPos.push(v.x,v.y,v.z);glyphUv.push((i%8+u)/8,(15-Math.floor(i/8)+vv)/16);glyphColors.push(1,1,1);
   }
  });
  const atlas=withTexture?legendAtlas(layout,p):null,glyphGeo=new THREE.BufferGeometry();glyphGeo.setAttribute('position',new THREE.Float32BufferAttribute(glyphPos,3));glyphGeo.setAttribute('uv',new THREE.Float32BufferAttribute(glyphUv,2));glyphGeo.setAttribute('color',new THREE.Float32BufferAttribute(glyphColors,3));glyphGeo.computeVertexNormals();
- const glyphMat=new THREE.MeshBasicMaterial({map:atlas,transparent:true,depthWrite:false,vertexColors:true,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});
+ const glyphMat=new THREE.MeshBasicMaterial({map:atlas,transparent:true,depthWrite:false,vertexColors:true,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const glyphs=new THREE.Mesh(glyphGeo,glyphMat);glyphs.name='key-legends';g.add(glyphs);
  // Slim feet, USB socket and status lamps remain inside the real dimensions.
- for(const x of [-w*.36,w*.36]){const foot=slab(g,.18,.11,.018,0,'#101417',.018,-d*.32);foot.position.x=x;}
+ for(const x of [-w*.36,w*.36])for(const z of [-d*.32,d*(s.wrist?.13:.32)]){const foot=slab(g,.18,.11,.015,0,'#101417',.018,z);foot.position.x=x;foot.name='rubber-foot';}
  const usb=new THREE.Mesh(new THREE.BoxGeometry(.12,.045,.015),mat('#0b1014'));usb.position.set(p.id==='ryze'||p.id==='uranus-pro-82'?-w*.42:0,deckY*.65,-d/2-.003);g.add(usb);
  g.userData.cableStart=[usb.position.x,usb.position.y,-d/2-.012];
- if(s.knob){const knob=new THREE.Mesh(new THREE.CylinderGeometry(.10,.105,.07,32),mat('#31383b'));knob.position.set(w*.449,deckY+.053,-d*.352);g.add(knob);const top=new THREE.Mesh(new THREE.CylinderGeometry(.087,.087,.006,32),mat('#40484b'));top.position.copy(knob.position);top.position.y+=.038;g.add(top);}
- if(p.keys>=87){for(let i=0;i<3;i++){const led=new THREE.Mesh(new THREE.SphereGeometry(.009,8,4),mat(i===0?'#b5a769':'#5c6666'));led.position.set(w*.34+i*.06,deckY+.022,s.low?d*.20:-d*.36);g.add(led);}}
+ if(s.knob){const knob=new THREE.Mesh(new THREE.CylinderGeometry(.10,.105,.086,32),mat(p.id==='aula-au75-white'?'#cecdd3':'#31383b'));knob.name='volume-roller';knob.position.set(w*.449,deckY+.045,-d*.352);g.add(knob);const top=new THREE.Mesh(new THREE.CylinderGeometry(.087,.087,.006,32),mat(p.id==='aula-au75-white'?'#ecebf0':'#40484b'));top.position.copy(knob.position);top.position.y+=.045;g.add(top);}
+ if(p.keys>=87){for(let i=0;i<3;i++){const led=new THREE.Mesh(new THREE.SphereGeometry(.007,8,4),mat(i===0?'#b5a769':'#5c6666'));led.position.set(w*.34+i*.06,deckY+.004,-d/2+.043);g.add(led);}}
  g.userData.keyLayout=layout;g.userData.keyTransforms=transforms;
  g.userData.updateLighting=(settings,time=0)=>{
   const off=!s.rgb||settings.mode==='off';wells.visible=!off;

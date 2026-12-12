@@ -1241,20 +1241,20 @@
       }
     },
     "cc560": {
-      "price": 266.4,
       "currency": "BYN",
-      "date": "2026-10-28",
-      "store": "TECNO.BY",
-      "url": "https://www.tecno.by/chassis/deepcool/rcc560bkgaa4g2",
-      "availability": "unknown",
-      "note": "Под заказ. Обычный CC560 V2, не ARGB/Mesh/Limited. Цена без доставки; перепроверь цену и наличие перед покупкой.",
+      "date": "2026-12-12",
+      "price": 260,
+      "store": "5 элемент",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://5element.by/products/807153-korpus-deepcool-cc560-v2-r-cc560-bkgaa4-g-2",
       "model": "DeepCool CC560 V2 R-CC560-BKGAA4-G-2, чёрный",
       "evidence": {
         "method": "direct-http-get",
         "status": 200,
-        "checkedAt": "2026-10-28",
+        "checkedAt": "2026-12-12",
         "modelMatch": "exact-model-or-listed-cpu-oem",
-        "excerpt": "266,40 р.; Под заказ"
+        "excerpt": "DeepCool CC560 V2 R-CC560-BKGAA4-G-2, цена BYN из Product. Страница явно показывает отсутствие товара."
       }
     },
     "a750gl": {

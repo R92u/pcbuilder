@@ -7,6 +7,29 @@ import {routeTube} from './cable-geometry.js';
 import {batchSolids} from './model.js';
 
 function dispose(group){group?.removeFromParent();group?.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.material?.dispose();});}
+
+// The CC560's opaque centre hides the LED fans. Only the two recessed
+// intake strips pick up their reflected light, including after a remount.
+function intakeGlow(scene,frame,slots,lighting){
+ if(!slots.length)return;
+ const scaleX=(frame.side-frame.back-.10)/2.20;
+ const geometry=new THREE.PlaneGeometry(.31*scaleX,1.20,4,8);
+ const uv=geometry.attributes.uv,colors=[];
+ for(let i=0;i<uv.count;i++){
+  const strength=Math.max(0,1-(2*uv.getX(i)-1)**2-(2*uv.getY(i)-1)**2);
+  colors.push(strength,strength,strength);
+ }
+ geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ const material=new THREE.MeshBasicMaterial({color:lighting.color,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+ const glow=new THREE.InstancedMesh(geometry,material,slots.length*2);
+ glow.userData.ignoreInspect=true;
+ glow.onBeforeRender=()=>{material.opacity=scene.lighting?.mode==='off'?0:.57;};
+ const matrix=new THREE.Matrix4(),center=(frame.side+frame.back)/2;
+ let index=0;
+ for(const {position} of slots)for(const sign of [-1,1])
+  glow.setMatrixAt(index++,matrix.makeTranslation(center+sign*.865*scaleX,position[1],frame.front+.09));
+ scene.caseFans.add(glow);
+}
 export const fanSceneMethods={
  setFanLayout(layout){
   this.endFanDrag(null,true);
@@ -17,6 +40,7 @@ export const fanSceneMethods={
    this.caseFans=new THREE.Group();this.root.add(this.caseFans);this.caseFanMeshes=new Map();
    const mounts=fanMounts(this.currentBuild||{}),p=resolve(this.currentBuild||{});
    const frame=caseLayout(p.case||{},p.gpu,p.cooler),occupied=mounts.filter(s=>this.fanLayout.some(f=>f.slot===s.id));
+   if(p.case?.id==='cc560')intakeGlow(this,frame,occupied.filter(slot=>slot.wall==='front'),caseLighting(p.case));
    for(const rail of fanMountRails(frame,occupied)){
     const mesh=this.box(this.caseFans,...rail.size,...rail.position,p.case?.color==='white'?0xc4c9cb:0x353e44);mesh.name='fan-mount-rail';
    }
@@ -44,7 +68,7 @@ export const fanSceneMethods={
  },
  viewFanWall(wall){
   const f=caseLayout(resolve(this.currentBuild).case,resolve(this.currentBuild).gpu,resolve(this.currentBuild).cooler),views={front:[4.5,4.4,11.7],rear:[5,4.5,-11],top:[4.5,12,3],bottom:[5,-5,4],left:[-11,4.8,5],right:[12,4.8,1]};
-  this.camera.position.set(...views[wall]);this.controls.target.set((f.side+f.back)/2,2.35,f.centerZ);this.fitCaseView();this.controls.update();this.rearPanel.visible=!this.hideRearPanel;
+  this.root.localToWorld(this.camera.position.set(...views[wall]));this.root.localToWorld(this.controls.target.set((f.side+f.back)/2,2.35,f.centerZ));this.fitCaseView();this.controls.update();this.rearPanel.visible=!this.hideRearPanel;
  },
  renderFanMarkers(){
   if(!this.fanMarkerLayer){this.fanMarkerLayer=document.createElement('div');this.fanMarkerLayer.className='fan-markers';this.container.append(this.fanMarkerLayer);}

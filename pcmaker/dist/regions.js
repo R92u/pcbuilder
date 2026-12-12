@@ -55,19 +55,26 @@ function isByProduct(link){
 export function ozonStoreProduct(link){
  const url=ozonProductURL(link);return url?{url,store:'Ozon'}:null;
 }
+export function storeQuery(part){
+ const sku=part.sku?.trim();
+ if(part.category==='mat')return 'Коврик для мыши '+part.name;
+ if(part.category==='chair')return part.name;
+ if(!sku||/^\d+$|^C\.\d+$| \/ /.test(sku))return part.name;
+ return sku;
+}
 export function storeLink(part,category,data={},source={}){
  if(data.currency==='BYN'){
   const candidate=[productLinksBy[part.id],data.items?.[part.id]?.url,source?.storeUrl].find(isByProduct);
   if(candidate)return {url:candidate,label:'Товар в 5 элементе ↗'};
   const alternative=byStoreProduct(data.items?.[part.id]?.url);
   return alternative?{url:alternative.url,label:'Товар в '+alternative.store+' ↗'}:{
-   url:'https://5element.by/?digiSearch=true&term='+encodeURIComponent(part.sku||part.name)+'&params=%7Csort%3DDEFAULT',
+   url:'https://5element.by/?digiSearch=true&term='+encodeURIComponent(storeQuery(part))+'&params=%7Csort%3DDEFAULT',
    label:'Найти в 5 элементе ↗'
   };
  }
  const candidate=[productLinksOzon[part.id],data.ozonLinks?.[part.id],data.items?.[part.id]?.url].map(ozonStoreProduct).find(Boolean);
- return candidate?{url:candidate.url,label:'Товар на Ozon ↗'}:{url:'https://www.ozon.ru/search/?text='+encodeURIComponent(part.sku||part.name),label:'Найти на Ozon ↗'};
+ return candidate?{url:candidate.url,label:'Товар на Ozon ↗'}:{url:'https://www.ozon.ru/search/?text='+encodeURIComponent(storeQuery(part)),label:'Найти на Ozon ↗'};
 }
-export const marketLink=part=>'https://market.yandex.ru/search?text='+encodeURIComponent(part.sku||part.name);
+export const marketLink=part=>'https://market.yandex.ru/search?text='+encodeURIComponent(storeQuery(part));
 export const ozonOfferNotice='На Ozon выбирай продавца Ozon или официальный магазин бренда. Сравнивай обычную цену без Ozon Карты.';
 export const authenticityNotice='Проверь продавца, оригинальность и гарантию перед покупкой. Наличие товара на маркетплейсе не подтверждает его подлинность.';

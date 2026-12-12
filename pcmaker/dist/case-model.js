@@ -23,12 +23,12 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
  if(p.concept){const bottom=new THREE.Shape();bottom.moveTo(back+.04,rear+.04);bottom.lineTo(side-.04,rear+.04);bottom.lineTo(side-.04,front-.04);bottom.lineTo(back+.04,front-.04);bottom.closePath();holes(bottom,'bottom',[0,2]);const plate=sheet(bottom,black);plate.rotation.x=Math.PI/2;plate.position.y=.36;g.add(plate);}else this.box(g,width,.10,depth+.12,centerX,.31,centerZ,black);
  for(const z of [rear,front])this.box(g,width+.10,.10,.18,centerX,4.63,z,steel);
  for(const x of [back,side])this.box(g,.10,.10,depth-.18,x,4.63,centerZ,steel);
- const gridFront=front-.63,gridLength=gridFront-rear-.19;
- const roof=caseVent(g,width-.16,gridLength,p.id==='ch560-white'?'square':'round',steel,.092);
- roof.rotation.x=-Math.PI/2;roof.position.set(centerX,4.635,rear+.16+gridLength/2);
+ const gridBack=rear+.09,gridFront=front-.70,gridLength=gridFront-gridBack;
+ const roof=caseVent(g,width-.10,gridLength,p.id==='ch560-white'?'square':'round',steel,.092);
+ roof.rotation.x=-Math.PI/2;roof.position.set(centerX,4.67,(gridBack+gridFront)/2);
  if(p.concept||p.leftFanCount){
   const panel=new THREE.Shape();
-  panel.moveTo(rear,.38);panel.lineTo(front,.38);panel.lineTo(front,4.58);panel.lineTo(rear,4.58);panel.closePath();
+  panel.moveTo(rear,.36);panel.lineTo(front,.36);panel.lineTo(front,4.58);panel.lineTo(rear,4.58);panel.closePath();
   holes(panel,'left',[2,1]);this.rearPanel=sheet(panel,p.paint||black);
   this.rearPanel.rotation.y=-Math.PI/2;this.rearPanel.position.x=back+.018;g.add(this.rearPanel);
   if(view){
@@ -39,7 +39,7 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
     filter.position.set(mount.position[2],mount.position[1],.017);
    }
   }
- }else this.rearPanel=this.box(g,.035,4.20,depth,back,2.48,centerZ,p.paint||black);
+ }else this.rearPanel=this.box(g,.035,4.22,depth-.10,back,2.47,centerZ,p.paint||black);
  this.rearPanel.userData.animated=true;
  // Continuous tray with real service apertures and rubber-edged cable slots.
  const trayFront=front-(view?.14:.27);
@@ -59,20 +59,22 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
   // The usual case fan rails are suppressed when the front radiator occupies them.
   for(const x of [-.56,.56]){
    const depth=.10-radiator.recess;
-   this.box(g,.08,4.30,depth,x,2.49,front+.10-depth/2,steel);
+   this.box(g,.08,4.20,depth,x,2.48,front+.10-depth/2,steel);
   }
  }else if(radiator?.wall==='top'){
   for(const offset of [-.56,.56]){
    const x=radiator.position[0]+offset;
-   this.box(g,.08,.03,depth,x,4.635,centerZ,steel);
+   this.box(g,.08,.03,depth-.10,x,4.635,centerZ,steel);
    if(radiator.drop)for(const z of [-1.62,0,frame.ioZ-.30]){
     this.box(g,.08,radiator.drop,.11,x,4.62-radiator.drop/2,z,steel);
    }
   }
  }
  if(p.family!=='focus-g'){
-  const shroudFront=view?viewFront-.025:front-(radiator?.wall==='front'?.74:.35);
-  const shape=new THREE.Shape();shape.moveTo(-.91,rear+.04);shape.lineTo(side-.05,rear+.04);shape.lineTo(side-.05,shroudFront);shape.lineTo(-.91,shroudFront);shape.closePath();
+  const shroudFront=view?front:front-(radiator?.wall==='front'?.74:.35);
+  // The narrowest case still needs solid metal beyond the GPU cable cutout.
+  const shroudEdge=Math.max(.95,side-.05);
+  const shape=new THREE.Shape();shape.moveTo(-.91,rear+.04);shape.lineTo(shroudEdge,rear+.04);shape.lineTo(shroudEdge,shroudFront);shape.lineTo(-.91,shroudFront);shape.closePath();
   for(const [x,z,w,d] of [[.62,.55,.61,.70],[-.15,shroudFront-.20,.62,.30]]){
    const hole=new THREE.Path();hole.moveTo(x-w/2,z-d/2);hole.lineTo(x-w/2,z+d/2);hole.lineTo(x+w/2,z+d/2);hole.lineTo(x+w/2,z-d/2);hole.closePath();shape.holes.push(hole);
   }
@@ -82,14 +84,14 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
   // Low-profile rubber edging borders the open cable pass-through.
   for(const x of [.30,.94])this.box(g,.025,.020,.72,x,1.166,.55,0x242c2e);
   for(const z of [.19,.91])this.box(g,.66,.020,.025,.62,1.166,z,0x242c2e);
-  this.box(g,side+.86,.78,.045,(side-.96)/2,.73,shroudFront,shroudColor);
+  if(!view)this.box(g,shroudEdge+.875,.75,.045,(shroudEdge-.945)/2,.735,shroudFront,shroudColor);
   if(view){
-   const frontEdge=viewFront+.001,sideLength=frontEdge-rear+.03;
+   const frontEdge=front-.0125,sideLength=frontEdge-rear+.03;
    const midZ=(frontEdge+rear-.03)/2;
-   this.box(g,.035,.83,sideLength-.04,sideX-.012,.795,midZ,new THREE.Color(steel).multiplyScalar(.44));
+   this.box(g,.035,.83,sideLength-.04,sideX,.795,midZ,new THREE.Color(steel).multiplyScalar(.44));
    for(const y of [.445,1.145])this.box(g,.046,.17,sideLength,sideX,y,midZ,steel);
    for(const z of [rear+.035,frontEdge-.065])this.box(g,.046,.53,.13,sideX,.795,z,steel);
-   const grille=caseVent(g,sideLength-.25,.54,'round',steel,.052);
+   const grille=caseVent(g,sideLength-.26,.53,'round',steel,.052);
    grille.rotation.y=Math.PI/2;grille.position.set(sideX+.024,.795,midZ);
    this.box(g,.06,.032,sideLength,sideX,1.242,midZ,black);
    const labelZ=front-.48;
@@ -102,15 +104,26 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
    const sideMesh=caseVent(g,depth-.16,1.08,'square',0xd3d8da,.065);
    sideMesh.rotation.y=Math.PI/2;sideMesh.position.set(side+.032,.92,centerZ);
    for(const y of [.40,1.46])this.box(g,.06,.07,depth,side+.004,y,centerZ,steel);
-  }else this.box(g,.035,.76,depth-.20,side-.07,.73,centerZ,shroudColor);
+  }else this.box(g,.035,.75,shroudFront-rear-.0175,shroudEdge-.0175,.735,(shroudFront+rear+.0625)/2,shroudColor);
  }
  for(const x of [back,side])for(const z of [rear,front]){
   if(view){
    if(x===side&&z===front)continue;
-   this.box(g,.065,4.24,.075,x,2.48,z,innerSteel);continue;
+   if(z===front)this.box(g,.080,3.27,.27,x,2.865,z+.06,innerSteel);
+   else if(x===side){
+    this.box(g,.052,.87,.075,x-.014,.795,z,innerSteel);
+    this.box(g,.080,3.35,.075,x,2.905,z,innerSteel);
+   }else this.box(g,.080,4.22,.075,x,2.47,z,innerSteel);
+   continue;
   }
-  this.box(g,.10,4.25,.10,x,2.48,z,steel);for(const y of [.48,1.28,4.48])this.screw(g,x+(x>0?.06:-.06),y,z,'x');}
- for(const x of [back+.28,side-.28])for(const z of [rear+.30,front-.30]){this.box(g,.30,.20,.46,x,.16,z,black);this.box(g,.28,.04,.43,x,.065,z,0x101416);}
+  this.box(g,.10,4.22,.10,x,2.47,z,steel);for(const y of [.48,1.28,4.48])this.screw(g,x+(x>0?.06:-.06),y,z,'x');}
+ for(const x of [back+.28,side-.28])for(const z of [rear+.30,front-.30]){
+  if(p.id==='h7-flow'){
+   this.cylinder(g,.166,.185,x,.1675,z,black);this.cylinder(g,.154,.03,x,.06,z,0x101416);
+  }else{
+   this.box(g,.30,.185,.46,x,.1675,z,view?0x171b1c:black);this.box(g,.28,.03,.43,x,.06,z,0x101416);
+  }
+ }
  // One stamped rear panel. Only the fan, I/O shield, PCI brackets and PSU
  // are open; fitted parts cover their respective openings without side gaps.
  const rearShape=new THREE.Shape();rearShape.moveTo(back+.04,.36);rearShape.lineTo(side-.04,.36);rearShape.lineTo(side-.04,4.58);rearShape.lineTo(back+.04,4.58);rearShape.closePath();
@@ -170,8 +183,8 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
  for(const x of audioX){this.cylinder(io,.047,.014,x,4.71,frame.ioZ,0x8d9a9c);this.cylinder(io,.031,.016,x,4.718,frame.ioZ,0x050a0c);}
  this.cylinder(io,.082,.022,.72,4.714,frame.ioZ,white?0x838e93:0x50585b);this.text(io,'⏻',.09,.09,.72,4.728,frame.ioZ,[-Math.PI/2,0,0],'#c0c4c6');
  if(!view&&!focus)this.text(g,p.short,.83,.06,side-.049,.46,centerZ,[0,Math.PI/2,0],white?'#343e44':'#929ca2');
- const glassBottom=view?1.255:p.id==='ch560-white'?1.50:.435,glassTop=view?4.50:4.565;
- const frontEdge=view?viewFront:front-.085,backEdge=rear+.085;
+ const glassBottom=view?1.255:p.id==='ch560-white'?1.495:.36,glassTop=view?4.50:4.58;
+ const frontEdge=view?viewFront:front-.05,backEdge=rear+(view?.035:.05);
  let insetFrame;
  let glassGeo=new THREE.PlaneGeometry(frontEdge-backEdge,glassTop-glassBottom);
  if(focus){
@@ -191,10 +204,11 @@ export function makeChassis(p={id:'cc560',short:'CC560 V2',frontFanCount:3,usbA:
   insetFrame=sheet(surround,steel);insetFrame.position.z=-.034;
  }else if(p.concept){const shape=new THREE.Shape();shape.moveTo(rear+.1,.44);shape.lineTo(front-.1,.44);shape.lineTo(front-.1,4.55);shape.lineTo(rear+.1,4.55);shape.closePath();holes(shape,'right',[2,1]);glassGeo.dispose();glassGeo=new THREE.ShapeGeometry(shape);}
  this.glass=new THREE.Mesh(glassGeo,caseGlass(!view&&!white));
- this.glass.rotation.y=p.concept?-Math.PI/2:Math.PI/2;this.glass.position.set(sideX+(view?.022:.035),p.concept?0:(glassTop+glassBottom)/2,p.concept?0:(backEdge+frontEdge)/2);
+ this.glass.renderOrder=2;
+ this.glass.rotation.y=p.concept?-Math.PI/2:Math.PI/2;this.glass.position.set(sideX+(view?.022:.016),p.concept?0:(glassTop+glassBottom)/2,p.concept?0:(backEdge+frontEdge)/2);
  this.glass.visible=!this.hideGlass;this.glass.userData.ignoreInspect=true;g.add(this.glass);
- const windowEdges=new THREE.LineSegments(new THREE.EdgesGeometry(glassGeo),new THREE.LineBasicMaterial({color:focus?0x14191b:view?0x87a49f:white?0xc6d8e1:0x849aa8,transparent:true,opacity:.75}));
- this.glass.add(windowEdges);if(insetFrame)this.glass.add(insetFrame);
+ const windowEdges=new THREE.LineSegments(new THREE.EdgesGeometry(glassGeo),new THREE.LineBasicMaterial({color:focus?0xbbc5c8:view?0x87a49f:white?0xc6d8e1:0x849aa8,transparent:true,opacity:.75}));
+ windowEdges.renderOrder=3;this.glass.add(windowEdges);if(insetFrame)this.glass.add(insetFrame);
  // Perforated guards cover the mounting apertures, including vacant ones.
  this.sideFanGuards=[];
  if(p.concept||p.leftFanCount)for(const slot of mounts.filter(s=>p.concept||s.wall==='left')){

@@ -1,4 +1,4 @@
-import {storeLink,marketLink} from './regions.js';
+import {storeLink,marketLink,storeQuery} from './regions.js';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dnsProductURL(link){
@@ -15,7 +15,6 @@ function linkMarkup({name,url,direct}){
  return `<a class="store-picker-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer"><span class="store-picker-name">${escape(name)}</span><span class="store-picker-note">${direct?'Карточка товара':'Поиск модели'} ↗</span></a>`;
 }
 export function storePickerMarkup(part,category,data={},source={}){
- if(part.category==='chair')part={...part,sku:part.name};
  const links=[];
  if(data.currency==='BYN'){
   const local=storeLink(part,category,data,source);
@@ -26,7 +25,7 @@ export function storePickerMarkup(part,category,data={},source={}){
  links.push({name:'Ozon',url:ozon.url,direct:ozon.label.startsWith('Товар')});
  links.push({name:'Яндекс Маркет',url:marketLink(part),direct:false});
  const dns=[data.dnsLinks?.[part.id],source?.storeUrl,data.items?.[part.id]?.url].map(dnsProductURL).find(Boolean);
- links.push({name:'DNS',url:dns||'https://www.dns-shop.ru/search/?q='+encodeURIComponent(part.sku||part.name),direct:!!dns});
+ links.push({name:'DNS',url:dns||'https://www.dns-shop.ru/search/?q='+encodeURIComponent(storeQuery(part)),direct:!!dns});
  return `<details class="store-picker"><summary class="button store-picker-toggle" aria-label="Найти в магазине: ${escape(part.name)}">Найти в магазине</summary><div class="store-picker-options">${links.map(linkMarkup).join('')}</div></details>`;
 }
 

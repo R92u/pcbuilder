@@ -60,7 +60,8 @@ function quiltedPanel(parent,p,cloth,inset,rear=false){
   const crown=(1-u*u)*Math.sin(t*Math.PI);
   const seam=racing?Math.cos((t*7-Math.abs(u)*.65)*Math.PI):Math.cos(u*3*Math.PI);
   const relief=.043*crown*seam;
-  return [u*width(t),.57+6.05*t,rear?-.635-.20*crown:.22+.18*crown+relief];
+  const rolledEdge=Math.min(1,(1-Math.abs(u))*12,t*36,(1-t)*36);
+  return [u*width(t),.57+6.05*t,rear?-.607-.03*rolledEdge-.20*crown:.226+.03*rolledEdge+.18*crown+relief];
  };
  const across=24,up=36,xyz=[],uv=[],indices=[];
  for(let row=0;row<=up;row++)for(let col=0;col<=across;col++){
@@ -96,21 +97,36 @@ function quiltedPanel(parent,p,cloth,inset,rear=false){
  if(creeper&&!rear){
   const pixels=['110011','110011','001100','011110','011110','010010'];
   for(let y=0;y<pixels.length;y++)for(let x=0;x<6;x++)if(pixels[y][x]==='1'){
-   const at=shell((x-2.5)*.155,.83-y*.047);at[2]+=.018;
-   mesh(parent,'creeper-pixel',new THREE.BoxGeometry(.31,.29,.034),inset,at);
+   const t=.83-y*.047,at=shell((x-2.5)*.155,t);at[2]+=.008;
+   mesh(parent,'creeper-pixel',new THREE.BoxGeometry(width(t)*.155-.004,.28,.070),inset,at);
   }
  }
  for(const side of [-1,1]){
   const pts=Array.from({length:17},(_,i)=>shell(side,i/16));tube(parent,'panel-welt',pts,.028,inset);
  }
+ if(rear)return (x,y)=>{const t=(y-.57)/6.05;return shell(x/width(t),t)[2];};
 }
-function branding(parent,p){
+function branding(pillow){
  if(typeof document==='undefined')return;
- const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');if(!ctx)return;
- ctx.fillStyle='#85888a';ctx.textAlign='center';ctx.font='500 48px sans-serif';ctx.fillText('ZONE 51',256,60);ctx.font='500 26px sans-serif';ctx.fillText(p.name.replace(/^ZONE 51 /,'').toUpperCase(),256,103,482);
+ const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');if(!ctx)return;
+ ctx.fillStyle=pillow.material.color.g>.55?'#606466':'#e6e8eb';ctx.textAlign='center';ctx.font='700 54px sans-serif';ctx.fillText('ZONE 51',256,218);
+ ctx.translate(256,86);
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(0,-72);ctx.lineTo(15,-24);ctx.fill();ctx.rotate(Math.PI*2/3);}
  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
- const m=mesh(parent,'embroidered-brand',new THREE.PlaneGeometry(1.55,.39),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1}),[0,7.68,.91]);
- m.rotation.x=-.10;
+ const source=pillow.geometry,pos=source.attributes.position,vertices=[],uv=[];
+ for(let i=0;i<source.index.count;i+=3){
+  const face=[0,1,2].map(j=>source.index.getX(i+j));
+  if(!face.some(j=>pos.getZ(j)>.28&&Math.abs(pos.getX(j))<.86&&Math.abs(pos.getY(j))<.46))continue;
+  for(const j of face){
+   const x=pos.getX(j),y=pos.getY(j);
+   vertices.push(x,y,pos.getZ(j)+.003);uv.push(.5+x/1.76,.5+y/.88);
+  }
+ }
+ const decal=new THREE.BufferGeometry();
+ decal.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ decal.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));decal.computeVertexNormals();
+ const logo=mesh(pillow,'embroidered-brand',decal,new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ logo.castShadow=false;
 }
 export function createChairModel(p,{withTexture=true}={}){
  const g=new THREE.Group();g.name='gaming-chair';
@@ -122,6 +138,10 @@ export function createChairModel(p,{withTexture=true}={}){
  const black=new THREE.MeshStandardMaterial({color:style.hardware||'#25292b',roughness:.77});
  const metal=new THREE.MeshStandardMaterial({color:style.hardware||'#353a3c',roughness:.44,metalness:.55});
  const seam=new THREE.MeshStandardMaterial({color:style.accent||'#9a9d9d',roughness:1});
+ const bright=/atomic|bastion/.test(p.id),subtle=/gravity|clubpoint|cyberpunk/.test(p.id);
+ const darkPillows=/invader|imperial|creeper/.test(p.id);
+ const pillowFabric=bright?inset:darkPillows?black:cloth;
+ const sideFabric=subtle?cloth:inset;
  // Five independent twin-wheel casters and swept steel spokes, all on the floor.
  const wheelParts=[
   ['wheel',new THREE.CylinderGeometry(.375,.375,.15,32),black,.14,'z'],
@@ -153,12 +173,12 @@ export function createChairModel(p,{withTexture=true}={}){
  mesh(g,'sync6-mechanism',new THREE.BoxGeometry(2.6,.48,2.5),black,[0,3.05,0]);
  rod(g,'height-lever',[.8,3.1,.1],[2.7,3.15,.5],.07,metal);
  cushion(g,'lever-grip',.65,.18,.28,[2.7,3.15,.5],black);
- const dial=mesh(g,'tension-dial',new THREE.CylinderGeometry(.29,.29,.3,24),black,[-1.5,3.0,.65]);dial.rotation.z=Math.PI/2;
- cushion(g,'seat',5.8,1.4,5.15,[0,3.95,.05],cloth);
+ const dial=mesh(g,'tension-dial',new THREE.CylinderGeometry(.29,.29,.3,24),black,[-1.42,3.0,.65]);dial.rotation.z=Math.PI/2;
+ cushion(g,'seat',5.8,1.4,5.15,[0,3.95,.05],p.id.includes('atomic')?inset:cloth);
  for(const side of [-1,1]){
-  const bolster=cushion(g,'seat-bolster',.7,.55,4.4,[side*2.52,4.45,-.1],inset);bolster.rotation.z=side*.10;
+  const bolster=cushion(g,'seat-bolster',.7,.55,4.4,[side*2.52,4.45,-.1],sideFabric);bolster.rotation.z=side*.10;
   const arm=new THREE.Group();arm.name=side<0?'armrest-left':'armrest-right';g.add(arm);
-  rod(arm,'arm-bracket',[side*2.45,3.25,-.9],[side*3.45,3.25,-.5],.13,metal);
+  rod(arm,'arm-bracket',[side*1.14,3.14,-.9],[side*3.45,3.25,-.5],.13,metal);
   mesh(arm,'arm-column',new THREE.CylinderGeometry(.17,.21,2.9,12),black,[side*3.45,4.7,-.5]);
   mesh(arm,'telescoping-sleeve',new THREE.CylinderGeometry(.22,.24,1.3,20),black,[side*3.45,4.0,-.5]);
   cushion(arm,'arm-pad-base',.93,.24,2.42,[side*3.45,6.12,-.35],metal);
@@ -169,39 +189,37 @@ export function createChairModel(p,{withTexture=true}={}){
  const outline=[[0,8.5],[-1.55,8.5],[-1.65,7.6],[-1.7,7.15],[-2.75,6.65],[-3.15,6.2],[-2.7,5.2],[-2.25,3.5],[-2.6,.55],[-2.6,-.1],[0,0],[2.6,-.1],[2.6,.55],[2.25,3.5],[2.7,5.2],[3.15,6.2],[2.75,6.65],[1.7,7.15],[1.65,7.6],[1.55,8.5],[0,8.5]];
  mesh(back,'back-upholstery',roundedOutline(outline,.58,.13),cloth,[0,0,-.48]);
  if(p.chairAppearance){
-  cushion(back,'lumbar-support',3.55,1.45,1.08,[0,1.40,.54],inset);
+  const large=bright||darkPillows||style.ears;
+  cushion(back,'lumbar-support',large?3.9:3.55,large?2.05:1.45,1.08,[0,large?1.58:1.40,.54],style.ears?inset:pillowFabric);
   const seatWidth=Number(p.specs['Ширина сиденья (внешняя), мм']);
   const backWidth=Number(p.specs['Ширина спинки (внешняя), мм']);
   if(seatWidth && backWidth)back.scale.x=THREE.MathUtils.clamp(backWidth/seatWidth,.85,1.15);
  }else cushion(back,'lumbar-support',3.8,4.5,.85,[0,2.45,.30],cloth);
- quiltedPanel(back,p,cloth,inset);
- quiltedPanel(back,p,cloth,inset,true);
+ quiltedPanel(back,p,style.ears?inset:cloth,style.ears?cloth:inset);
+ const rearSurface=quiltedPanel(back,p,cloth,inset,true);
  for(const side of [-1,1]){
   const hinge=mesh(g,'recline-hinge',new THREE.CylinderGeometry(.48,.50,.27,28),black,[side*2.73,4.48,-1.76]);hinge.rotation.z=Math.PI/2;
   const cap=mesh(g,'hinge-cap',new THREE.CylinderGeometry(.26,.26,.03,16),metal,[side*2.88,4.48,-1.76]);cap.rotation.z=Math.PI/2;
   tube(g,'pivot-arm',[[side*2.72,4.35,-1.78],[side*2.71,4.86,-1.98],[side*2.47,5.62,-2.12]],.105,black);
-  const strap=cushion(back,'lumbar-strap',.22,4.45,.078,[side*.99,3.4,-.79],black);
-  for(const y of [-.36,.36])mesh(strap,'slide-buckle',new THREE.BoxGeometry(.31,.055,.11),metal,[0,y,-.04]);
+  const strap=cushion(back,'lumbar-strap',.22,4.45,.078,[side*.99,3.4,0],black),pos=strap.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+rearSurface(strap.position.x+pos.getX(i),3.4+pos.getY(i))-.006);
+  strap.geometry.computeVertexNormals();
+  for(const y of [-.36,.36])mesh(strap,'slide-buckle',new THREE.BoxGeometry(.31,.055,.11),metal,[0,y,rearSurface(strap.position.x,3.4+y)-.04]);
  }
  for(const y of [1.82,1.98,2.14,2.30])mesh(g,'lift-bellows',new THREE.CylinderGeometry(.32,.37,.13,18),black,[0,y,0]);
  mesh(g,'piston',new THREE.CylinderGeometry(.19,.19,.61,18),new THREE.MeshStandardMaterial({color:0xbac0c4,metalness:.78,roughness:.25}),[0,2.61,0]);
  for(const side of [-1,1]){
-  const bolster=cushion(back,'back-side-bolster',.65,4.8,.65,[side*2.15,2.65,.16],inset);bolster.rotation.z=side*.055;
-  tube(back,'shoulder-stitch',[[side*1.35,7.8,.16],[side*1.7,6.7,.17],[side*1.9,5.7,.18],[side*1.55,4.85,.18]],.012,seam);
+  const bolster=cushion(back,'back-side-bolster',.65,4.8,.65,[side*2.15,2.65,.16],sideFabric);bolster.rotation.z=side*.055;
+  tube(back,'shoulder-stitch',[[side*1.35,7.8,.234],[side*1.7,6.7,.234],[side*2.44,6.1,.234],[side*2.14,4.85,.234]],.012,seam);
   tube(back,'rear-piping',[[side*2.25,.25,-.62],[side*2.1,3.5,-.62],[side*2.45,6.05,-.62]],.035,black);
  }
  // The head pillow and its black rear strap are separate from the backrest.
- cushion(back,'headrest-pillow',3.35,2.15,.95,[0,7.05,.42],cloth);
+ const headrest=cushion(back,'headrest-pillow',p.chairAppearance?3.12:3.35,p.chairAppearance?1.54:2.15,.95,[0,p.chairAppearance?6.55:7.05,.42],pillowFabric);
  for(const side of [-1,1]){
   const seamPoints=[[side*2.21,4.57,1.94],[side*2.36,4.63,1.12],[side*2.39,4.65,.04],[side*2.28,4.60,-1.50]];
   tube(g,'seat-piping',seamPoints,.034,seam);
  }
- mesh(back,'pillow-strap',new THREE.BoxGeometry(3.25,.27,.025),black,[0,7.55,-.63]);
- // Small three-pronged stitched emblem, visible from all camera distances.
- for(const angle of [Math.PI/2,7*Math.PI/6,11*Math.PI/6]){
-  const shape=new THREE.Shape();shape.moveTo(-.045,.04);shape.lineTo(0,.45);shape.lineTo(.10,.13);shape.closePath();
-  const logo=mesh(back,'headrest-emblem',new THREE.ShapeGeometry(shape),black,[0,7.2,.93]);logo.rotation.z=angle-Math.PI/2;
- }
+ mesh(back,'pillow-strap',new THREE.BoxGeometry(3.25,.27,.025),black,[0,headrest.position.y+.38,-.614]);
  if(style.ears){
   const cat=style.ears==='cat';
   for(const side of [-1,1]){
@@ -219,7 +237,7 @@ export function createChairModel(p,{withTexture=true}={}){
    }
   }
  }
- if(withTexture)branding(back,p);
+ if(withTexture)branding(headrest);
  // Match the declared static configuration, including the floor contact point.
  g.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(g),size=bounds.getSize(new THREE.Vector3()),[w,d,h]=p.dimensions.map(v=>v/100);
  g.scale.set(w/size.x,h/size.y,d/size.z);

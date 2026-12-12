@@ -31,7 +31,7 @@ export function keyboardLayout(p){
  if(shiva){
   for(let i=0;i<6;i++)units.push({legend:'G'+(i+1),x:0,z:1.1+i*.85,w:.8,d:.65,modifier:true,row:2});
   add('Rec',0,-.85,.85,.45,true);add('Play',4,-.85,1.2,.45,true);
- }else if(p.id==='whisper')for(let i=0;i<4;i++)add(['■','◀','▶','♪'][i],19+i,0,1,.85,true);
+ }else if(full&&p.keys-104-(p.macroKeys||0)===4)for(let i=0;i<4;i++)add(['■','◀','▶','♪'][i],19+i,0,1,.85,true);
  if(p.macroKeys)for(let i=0;i<p.macroKeys;i++)units.push({legend:'G'+(i+1),x:0,z:start+i*5/p.macroKeys,w:.8,d:5/p.macroKeys-.10,modifier:true,row:2});
  if(p.keyboardFamily==='lunacy-moonlight'){
   // Reference coordinates from the manufacturer's orthographic Moonlight photo.

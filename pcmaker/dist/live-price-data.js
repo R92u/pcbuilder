@@ -14,6 +14,8 @@ export function validLiveOffer(offer,region,now=Date.now()){
 }
 export function sanitizeLivePrices(data,now=Date.now()){
  const result=empty();if(data?.schemaVersion!==1)return result;
+ const fx=data.usdRub;
+ if(dateStamp(fx?.date)!==null&&priceQuality({date:fx.date,price:fx.rate},now).status!=='invalid')result.usdRub={date:fx.date,rate:fx.rate};
  if(dateStamp(data.checkedAt?.slice(0,10))!==null)result.checkedAt=data.checkedAt;
  for(const region of Object.keys(currencies)){
   for(const [id,offer] of Object.entries(data.items?.[region]||{}))if(validLiveOffer(offer,region,now))result.items[region][id]={...offer};

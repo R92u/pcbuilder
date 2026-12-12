@@ -1,11 +1,52 @@
 import {mg8Shell,addMG8Interior} from './mg8-model.js';
+import {connectionModes} from './peripheral-connections.js';
 import * as THREE from './vendor/three.module.js';
+
+// Bounding rectangles in the local top views, excluding leads and receivers.
+const reference={
+ griffin:[0,53,289,450],king:[88,7,271,504],g502:[155,61,199,330],
+ 'k1ng-4k-pro-white':[91,14,265,490],trident:[101,17,259,488],
+ 'azzmach-lite-white':[0,4,287,501],gainer:[0,44,278,452],aatrox:[0,80,333,414],
+ 'storm-pro':[0,4,271,499],'redragon-storm':[0,111,215,393],
+ 'razer-rz01-04000100-r3m1':[96,40,200,325],'razer-rz01-04910100-r3m1':[102,12,191,372],
+ 'razer-rz01-04640100-r3m1':[122,109,155,287],'razer-rz01-04130100-r3c1':[87,6,226,387],
+ 'razer-rz01-04630200-r3a1':[102,15,201,367],'razer-rz01-04650100-r3m1':[121,95,155,288],
+ 'razer-rz01-03850100-r3c1':[95,29,212,363],'razer-rz01-04620100-r3g1':[87,17,220,359],
+ 'razer-rz01-03730100-r3a1':[89,15,219,367],'razer-rz01-03850200-r3c1':[97,43,206,352],
+ 'logitech-g309-lightspeed-gaming-mouse':[176,75,160,292],
+ 'logitech-g502-lightspeed-wireless-gaming-mouse':[152,49,208,347],
+ 'logitech-g502-x-wired-lightforce':[162,85,175,283],
+ 'logitech-g502-x-wireless-lightforce':[149,51,210,340],
+ 'logitech-g903-hero-wireless-gaming-mouse':[167,51,176,339],
+ 'logitech-pro-2-lightspeed':[178,41,156,303],
+ 'logitech-pro-x-superlight-2-dex':[170,63,171,312],
+ 'logitech-pro-x-superlight-2-se':[175,62,162,315],
+ 'logitech-pro-x2-superlight-wireless-mouse':[175,63,161,313],
+ 'atlantis-og-v2-green':[0,3,275,501],'atlantis-og-v2-blue':[0,3,275,501],
+ 'atlantis-og-v2-miami':[0,3,275,501]
+};
+// Left and right edges measured at equal distances down the housing.
+function contours(p){
+ if(p.name.includes('G502'))return [[20,16,14,12,10,8,2,1,1,5,15,21,28],[89,93,96,97,97,97,97,98,99,99,98,94,86]];
+ if(p.name.includes('Basilisk'))return [[31,20,18,16,15,6,2,1,1,2,9,17,26],[92,95,97,98,98,98,98,99,100,100,98,95,88]];
+ if(p.name.includes('DeathAdder'))return [[6,3,4,5,5,6,7,6,5,3,3,6,13],[92,96,96,95,95,96,97,98,99,100,97,92,83]];
+ if(p.name.includes('Orochi'))return [[11,7,5,3,0,0,0,1,5,7,10,13,19],[89,94,96,98,100,100,100,99,97,95,92,88,81]];
+ if(p.id==='griffin')return [[15,5,7,8,8,10,7,2,0,1,8,12,23],[90,91,90,91,96,95,94,98,100,97,89,86,80]];
+ if(p.id==='gainer')return [[27,21,17,17,15,5,2,0,0,5,14,21,27],[94,97,99,99,99,99,99,100,100,99,97,94,86]];
+ if(p.id==='aatrox')return [[24,23,23,18,14,3,0,0,0,2,10,20,29],[82,83,84,93,93,93,96,99,100,97,92,87,80]];
+ if(p.id.includes('storm'))return [[7,0,1,2,2,3,4,5,4,1,2,6,14],[93,100,100,99,97,96,95,95,95,94,93,89,80]];
+ if(p.id.includes('atlantis')||p.id.includes('g309'))return [[10,6,4,3,1,1,1,1,1,0,2,7,15],[90,94,97,99,99,99,99,99,99,100,98,93,85]];
+ if(p.id.includes('g903'))return [[15,6,3,3,2,1,0,1,2,1,2,7,17],[85,93,97,97,98,98,98,97,99,100,98,93,85]];
+ if(p.id.includes('dex'))return [[11,6,6,6,5,6,7,5,2,0,0,4,12],[89,95,95,95,95,95,96,98,100,100,98,92,82]];
+ if(p.id in reference)return [[8,4,3,3,3,3,4,3,1,0,1,5,14],[92,96,97,97,97,97,96,97,99,100,99,95,86]];
+ return null;
+}
 
 // Coordinates are in the same 100 mm units as the desk and other peripherals.
 // One closed surface owns the silhouette; all seams and perforations live on it.
 export function mouseProfile(p){
  const [w,d,h]=p.dimensions.map(n=>n/100);
- return {w,d,h,iskra:p.printStyle==='hsr-iskra',ergonomic:!!p.thumbRest||['g502','griffin','aatrox','gainer'].includes(p.id),
+ return {w,d,h,edges:contours(p),iskra:p.printStyle==='hsr-iskra',ergonomic:!!p.thumbRest||['g502','griffin','aatrox','gainer'].includes(p.id),
   angular:p.id==='g502'||p.name.includes('G502'),perforated:p.perforated||p.id==='mg8',metal:p.id==='mg8',
   light:p.colors.includes('white')&&!p.colors.includes('black')};
 }
@@ -21,14 +62,20 @@ export function mouseSurface(profile,v,angle){
  const waist=1-.095*Math.exp(-(((v+.06)/.34)**2));
  const c=Math.cos(angle),s=Math.sin(angle),base=h*.12;
  let x=profile.metal?w*.4999*mg8Width(v)*c:w*.49*cap*waist*c;
- if(ergonomic){
+ if(profile.edges){
+  const u=Math.min(12,Math.max(0,6+7*v)),i=Math.min(11,Math.floor(u));
+  const edge=a=>THREE.MathUtils.lerp(a[i],a[i+1],u-i);
+  const l=edge(profile.edges[0]),r=edge(profile.edges[1]);
+  const end=Math.max(0,Math.abs(v)*7-6),round=Math.sqrt(Math.max(0,1-end*end));
+  x=w*((l+r-100)*(1-end*end)+(r-l)*round*c)*.00499;
+ }else if(ergonomic){
   x*=.86;
   // A continuous thumb ledge, rather than an intersecting extruded plate.
   x-=w*.085*Math.exp(-(((v+.02)/.52)**2))*Math.max(0,-c)**7;
  }
  const crown=h*.86*Math.pow(Math.max(0,1-v*v),.48)*(.89+.18*v);
  const tilt=ergonomic?1-.08*c:1;
- const y=base+(s>=0?crown*Math.pow(s,.72)*tilt:base*.92*s);
+ const y=base+(s>=0?crown*Math.pow(s,.72)*tilt:-base*.92*Math.min(1,-s*1.22)*Math.min(1,(1-Math.abs(v))*3.5));
  return new THREE.Vector3(x,y,v*d/2);
 }
 function surfaceGeometry(profile){
@@ -117,7 +164,19 @@ function texture(p,f,onLoad){
   }
  }
  ctx.fillStyle=f.light?'#939b9b':p.rgb?'#9ebcc5':'#7f8a90';ctx.textAlign='center';ctx.font=p.id==='g502'?'bold 47px Arial':'500 17px Arial';ctx.fillText(p.brand==='Logitech'||p.id==='g502'?'G':(p.brand||'REDRAGON').toUpperCase(),256,408);
- const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;return map;
+ const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+ if(reference[p.id]){
+  const image=new Image(),[x,y,w,h]=reference[p.id];
+  image.onload=()=>{
+   if(image.naturalWidth<x+w||image.naturalHeight<y+h)return;
+   ctx.fillStyle=body;ctx.fillRect(0,0,512,512);
+   ctx.drawImage(image,x+w*.043,y+h*.016,w*.914,h*.968,0,0,512,512);
+   map.needsUpdate=true;onLoad?.();
+  };
+  map.addEventListener('dispose',()=>{image.onload=null;});
+  image.src=new URL('./assets/peripherals/'+p.id+'.webp',import.meta.url).href;
+ }
+ return map;
 }
 function buttonPatch(f,v,angle,length,span){
  const positions=[],uv=[],index=[],n=8;
@@ -134,24 +193,36 @@ function buttonPatch(f,v,angle,length,span){
 export function createMouseModel(p,{withTexture=true,onLoad}={}){
  const f=mouseProfile(p),group=new THREE.Group();group.name='Mouse '+p.id;
  const shellGeometry=f.metal?mg8Shell(f,mouseSurface):surfaceGeometry(f);
- if(f.iskra){
-  const pos=shellGeometry.getAttribute('position'),idx=shellGeometry.index;let start=0,last=-1;
-  for(let i=0;i<idx.count;i+=3){const bottom=[0,1,2].every(k=>pos.getY(idx.getX(i+k))<=f.h*.121),m=bottom?1:0;if(m!==last){if(last!==-1)shellGeometry.addGroup(start,i-start,last);start=i;last=m;}}
-  shellGeometry.addGroup(start,idx.count-start,last);
+ const housing=p.appearance?.body||(f.iskra?'#b9232d':f.light?'#e6e7e3':'#30363b');
+ const finish=new THREE.MeshStandardMaterial({color:f.metal?'#47494b':withTexture?'#ffffff':housing,map:withTexture&&!f.metal?texture(p,f,onLoad):null,roughness:f.metal?.70:.6,metalness:f.metal?.22:.04});
+ const shell=new THREE.Mesh(shellGeometry,finish);
+ if(!f.metal){
+  const pos=shellGeometry.attributes.position,idx=shellGeometry.index.array,top=[],base=[];
+  for(let i=0;i<idx.length;i+=3){
+   const y=Math.max(pos.getY(idx[i]),pos.getY(idx[i+1]),pos.getY(idx[i+2]));
+   (y<=f.h*.121?base:top).push(idx[i],idx[i+1],idx[i+2]);
+  }
+  idx.set(top);idx.set(base,top.length);
+  shellGeometry.addGroup(0,top.length,0);shellGeometry.addGroup(top.length,base.length,1);
+  shell.material=[finish,new THREE.MeshStandardMaterial({color:housing,roughness:.76})];
  }
- const shell=new THREE.Mesh(shellGeometry,new THREE.MeshStandardMaterial({color:f.metal?'#161616':withTexture?'#ffffff':p.appearance?.body?p.appearance.body:f.iskra?'#b9232d':f.light?'#e6e7e3':'#30363b',map:withTexture&&!f.metal?texture(p,f,onLoad):null,roughness:f.metal?.70:.6,metalness:f.metal?.22:.04}));if(f.iskra)shell.material=[shell.material,new THREE.MeshStandardMaterial({color:'#b9232d',roughness:.65})];shell.name='continuous-shell';shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
+ shell.name='continuous-shell';shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
  const dark=new THREE.MeshStandardMaterial({color:f.metal?'#111111':'#22292e',roughness:.7,metalness:.03});
  if(f.metal)addMG8Interior(group,f,mouseSurface);
  const sideCount=p.sideButtons??(p.id==='g502'?3:2);
+ const buttonFinish=f.iskra||f.light||p.appearance?.wheel?new THREE.MeshStandardMaterial({color:f.iskra?'#efefec':p.appearance?.wheel||'#bcc1c3',roughness:.65}):dark;
  for(let i=0;i<sideCount;i++){
-  const many=sideCount>3,angle=many?2.28+Math.floor(i/4)*.22:2.55,v=many?-.48+(i%4)*.18:-.30+i*.25;
-  const button=new THREE.Mesh(buttonPatch(f,v,angle,many?.15:.21,many?.17:.23),f.iskra?new THREE.MeshStandardMaterial({color:'#efefec',roughness:.65}):dark);button.name='side-button';group.add(button);
+  const many=sideCount>3,angle=many?2.28+Math.floor(i/4)*.22:2.83,v=many?-.48+(i%4)*.18:-.30+i*.25;
+  const button=new THREE.Mesh(buttonPatch(f,v,angle,many?.15:.21,many?.17:.23),buttonFinish);button.name='side-button';group.add(button);
  }
  // Rubber wheel, axle across the mouse; only the upper arc projects above the shell.
- const wheelV=-.51,wheelZ=wheelV*f.d/2,radius=f.d*.063,axleY=mouseSurface(f,wheelV,Math.PI/2).y-radius*.63;
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,f.w*.105,32),p.appearance?.wheel?new THREE.MeshStandardMaterial({color:p.appearance.wheel,roughness:.65}):f.iskra?new THREE.MeshStandardMaterial({color:'#bd2732',roughness:.65}):dark);wheel.name='scroll-wheel';wheel.rotation.z=Math.PI/2;wheel.position.set(0,axleY,wheelZ);group.add(wheel);
+ const wheelV=f.angular?-.57:f.iskra?-.59:p.id.includes('atlantis')?-.68:p.id==='gainer'?-.59:-.51;
+ const wheelZ=wheelV*f.d/2,radius=f.d*.063,axle=mouseSurface(f,wheelV,Math.PI/2),axleY=axle.y-radius*.63;
+ const wheelX=f.angular||p.name.includes('Basilisk')||p.id==='gainer'?axle.x:0;
+ const wheelColor=p.appearance?.wheel||(f.iskra?'#bd2732':p.id==='trident'?'#9acb47':p.id==='griffin'?'#7bdef1':f.light?'#dce0de':null);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,f.w*.105,32),wheelColor?new THREE.MeshStandardMaterial({color:wheelColor,roughness:.65}):dark);wheel.name='scroll-wheel';wheel.rotation.z=Math.PI/2;wheel.position.set(wheelX,axleY,wheelZ);group.add(wheel);
  const ribs=new THREE.InstancedMesh(new THREE.BoxGeometry(f.w*.107,.006,.009),new THREE.MeshStandardMaterial({color:f.iskra?'#101113':f.metal?'#202020':f.light?'#9ba4a5':'#697378',roughness:.75}),24),t=new THREE.Object3D();
- for(let i=0;i<24;i++){const a=i/24*Math.PI*2;t.position.set(0,axleY+Math.cos(a)*radius,wheelZ+Math.sin(a)*radius);t.rotation.x=a;t.updateMatrix();ribs.setMatrixAt(i,t.matrix);}ribs.name='wheel-tread';group.add(ribs);
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;t.position.set(wheelX,axleY+Math.cos(a)*radius,wheelZ+Math.sin(a)*radius);t.rotation.x=a;t.updateMatrix();ribs.setMatrixAt(i,t.matrix);}ribs.name='wheel-tread';group.add(ribs);
  if(p.wired){
   const boot=new THREE.Mesh(new THREE.CylinderGeometry(.023,.028,.11,12),dark);boot.rotation.x=Math.PI/2;boot.position.set(0,f.h*.12,-f.d/2+.01);boot.name='cable-boot';group.add(boot);group.userData.cableStart=[0,f.h*.12,-f.d/2-.04];
  }
@@ -160,8 +231,10 @@ export function createMouseModel(p,{withTexture=true,onLoad}={}){
   for(const [x,z,w,d] of [[0,-.40,.37,.10],[-.17,.34,.11,.23],[.17,.34,.11,.23],[0,.43,.13,.10]]){
    const pad=new THREE.Mesh(new THREE.BoxGeometry(w,.008,d),padMat);pad.name='ptfe-skate';pad.position.set(x,.002,z);group.add(pad);
   }
-  const sensor=new THREE.Mesh(new THREE.CylinderGeometry(.037,.037,.012,24),padMat);sensor.name='optical-sensor';sensor.position.set(0,.003,.025);group.add(sensor);
-  const port=new THREE.Mesh(new THREE.BoxGeometry(.10,.028,.025),padMat);port.name='usb-c-port';port.position.set(0,f.h*.12,-f.d/2);group.add(port);group.userData.cableStart=port.position.toArray();
+  const sensor=new THREE.Mesh(new THREE.CylinderGeometry(.037,.037,.012,24),padMat);sensor.name='optical-sensor';sensor.position.set(0,.005,.025);group.add(sensor);
+ }
+ if(!p.wired&&connectionModes(p).includes('usb')){
+  const port=new THREE.Mesh(new THREE.BoxGeometry(.10,.028,.036),dark);port.name='usb-c-port';port.position.set(0,f.h*.12,-f.d/2);group.add(port);group.userData.cableStart=port.position.toArray();
  }
  group.userData.mouseProfile=f;return group;
 }

@@ -1,8 +1,10 @@
+import {sourceLink} from './price-source.js';
 import './navigation.js';
 import {peripherals,peripheralCategories,peripheralById,sanitizeWorkplace,peripheralQuote,offersForPeripheral} from './peripherals.js?v=expanded-20261102';
 import {regionFor} from './regions.js';
 import {storePickerMarkup,mountStorePickers} from './store-picker.js';
-import {formatMoney,formatTotals,selectRegionalOffer} from './money.js';
+import {shopOffer,shopMoney} from './shop-prices.js';
+import {formatTotals,selectRegionalOffer} from './money.js';
 import {priceQuality} from './price-quality.js';
 import {offerMarkup} from './data-quality-ui.js';
 
@@ -15,11 +17,11 @@ let selection=sanitizeWorkplace(read('pcmaker-workplace')),inspected=null;
 let regionId='ru';try{regionId=regionFor(localStorage.getItem('pcmaker-region')).id;}catch{}
 const currency=()=>regionFor(regionId).symbol|| (regionId==='by'?'BYN':'₽');
 regionId=getRegion();
-function price(p,compact=false){const offer=selectRegionalOffer(offersForPeripheral(p),regionId),quality=priceQuality(offer);if(!offer||quality.status==='invalid')return '<strong class="product-price">Нет цены '+e(currency())+'</strong><p class="price-source">Для этого региона предложение пока не проверено.</p>';
- const summary=`<strong class="product-price">${formatMoney(offer.price,offer.currency)}</strong>${offerMarkup(offer,{compact})}`;
+function price(p,compact=false){const offer=shopOffer(selectRegionalOffer(offersForPeripheral(p),regionId),regionFor(regionId).currency),quality=priceQuality(offer);if(!offer||quality.status==='invalid')return '<strong class="product-price">Нет цены '+e(currency())+'</strong><p class="price-source">Для этого региона предложение пока не проверено.</p>';
+ const summary=`<strong class="product-price">${shopMoney(offer)}</strong>${offerMarkup(offer,{compact})}`;
  if(compact)return summary;
  const kind=offer.kind==='manufacturer'?'Цена каталога производителя':offer.availability==='out-of-stock'?'Последняя цена · нет в наличии':'Цена магазина';
- return `${summary}<p class="price-source">${e(kind)} · <a href="${e(offer.url)}" target="_blank" rel="noopener noreferrer">${e(offer.store)} ↗</a>${offer.note?'<br>'+e(offer.note):''}</p>`;
+ return `${summary}<p class="price-source">${e(kind)} · ${sourceLink(offer)}${offer.note?'<br>'+e(offer.note):''}</p>`;
 }
 function offerLink(p){return storePickerMarkup(p,p.category,{currency:regionFor(regionId).currency,items:{[p.id]:selectRegionalOffer(offersForPeripheral(p),regionId)}});}
 function choose(id){const p=peripheralById[id];if(!p)return;selection[p.category]=id;const stored=save('pcmaker-workplace',selection);getScene()?.setPeripherals(selection);if(p.category==='chair')getScene()?.focus('chair');render();refreshShop();if(!stored){$('workplace-save-error').hidden=false;$('workplace-save-error').textContent='Браузер не разрешил сохранить выбор. Он доступен до закрытия страницы.';}}

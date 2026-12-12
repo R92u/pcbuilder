@@ -111,7 +111,7 @@ export const interactionMethods={
   const guide=new THREE.Vector3(),old=this.looseTube.geometry;
   this.looseTube.geometry=previewTube(points,radius,guide,old);
   if(old!==this.looseTube.geometry)old.dispose();
-  this.plug.position.copy(this.looseEnd);this.plug.lookAt(this.root.localToWorld(guide));this.updatePlugHandle();
+  this.plug.position.copy(this.looseEnd);this.plug.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),guide.sub(this.looseEnd).normalize());this.updatePlugHandle();
  },
  updatePlugHandle(){
   if(this.sourceMarker){const source=this.root.localToWorld(this.sourcePosition.clone()).project(this.camera);this.sourceMarker.style.left=(source.x*.5+.5)*(this.viewportWidth??this.container.clientWidth)+'px';this.sourceMarker.style.top=(-source.y*.5+.5)*(this.viewportHeight??this.container.clientHeight)+'px';this.sourceMarker.hidden=!!this.plugHandle&&!this.dragging||source.z>1||source.z< -1||Math.abs(source.x)>1||Math.abs(source.y)>1;}

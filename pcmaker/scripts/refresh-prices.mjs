@@ -1,3 +1,4 @@
+import {refreshDollarRate} from './ruble-rate.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {byId} from '../dist/catalog.js';
@@ -71,6 +72,7 @@ if(args.plan==='true'){
   else summary.failed++;
  }
  for(const [host,source] of Object.entries(summary.sources))console.log(host+': '+source.updated+'/'+source.attempted+' offers confirmed');
+ if(!args.host&&(!args.region||args.region==='ru'||args.region==='usd'))await refreshDollarRate(overlay,date);
  const temporary=targetFile+'.tmp';await fs.writeFile(temporary,JSON.stringify(overlay,null,2)+'\n');await fs.rename(temporary,targetFile);
  const historyFile=path.join(root,'dist/price-history.json');let previousHistory;
  try{previousHistory=JSON.parse(await fs.readFile(historyFile,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}

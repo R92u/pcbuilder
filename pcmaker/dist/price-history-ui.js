@@ -11,7 +11,7 @@ const stamp=value=>Date.parse(value+'T00:00:00Z');
 const symbols={RUB:'₽',BYN:'BYN',USD:'$'};
 const currencyFor={ru:'RUB',by:'BYN',usd:'USD'};
 const availableText=offer=>offer.availability==='in-stock'?'В наличии на дату проверки':offer.availability==='out-of-stock'?'Не было в наличии':'Наличие не подтверждено';
-const sourceLink=offer=>`<a href="${escape(offer.url)}" target="_blank" rel="noopener noreferrer">${escape(offer.store)} ↗</a>`;
+import {sourceLink} from './price-source.js';
 
 export function createPriceHistory({getBuild,getRegion,getPrices,beforeOpen}){
  const trigger=document.getElementById('price-history-button');

@@ -1,0 +1,160 @@
+{
+  "offers": [
+    {
+      "id": "rtx3090",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 176910,
+      "store": "PC-Arena",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://pc-arena.ru/catalog/videokarta_zotac_gaming_geforce_rtx_3090_trinity_24gb_gddr6x_zt_a30900d_10p.html",
+      "evidence": "ZOTAC RTX 3090 Trinity ZT-A30900D-10P, последняя цена."
+    },
+    {
+      "id": "rtx3060ti",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 33910,
+      "store": "CompDay",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://www.compday.ru/komplektuyuszie/videokarty/318412.htm",
+      "evidence": "MSI VENTUS 2X 8G OCV1 LHR, код 318412, цена карточки и data-price."
+    },
+    {
+      "id": "rx7900gre-pulse",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 71466,
+      "store": "KNS",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://www.kns.ru/product/videokarta-sapphire-amd-radeon-rx-7900-gre-pulse-gaming-oc-16gb-11325-04-20g/",
+      "evidence": "Sapphire PULSE RX 7900 GRE 11325-04-20G, последняя цена."
+    },
+    {
+      "id": "focus-g-red",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 8695,
+      "store": "KNS",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-rd-w/",
+      "evidence": "Focus G Mystic Red FD-CA-FOCUS-RD-W, последняя цена."
+    },
+    {
+      "id": "focus-g-gray",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 7319,
+      "store": "KNS",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://www.kns.ru/product/korpus-fractal-design-fd-ca-focus-gy-w/",
+      "evidence": "Focus G Gunmetal Gray FD-CA-FOCUS-GY-W, последняя цена."
+    },
+    {
+      "id": "h7-flow",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 38380,
+      "store": "USmall",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://usmall.ru/product/5540268-nzxt-h7-flow-black-mid-tower-airflow-pc-gaming-case-tempered-glass-enhanced-cable-management-water-cooling-ready-nzxt",
+      "evidence": "NZXT H7 Flow Black CM-H71FB-01 (2022), цена на странице и в данных Product, доставка и пошлины не учтены."
+    },
+    {
+      "id": "ssd-hsa4300-1024g",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 23990,
+      "store": "М.Видео",
+      "kind": "store",
+      "availability": "unknown",
+      "url": "https://www.mvideo.ru/products/400508531",
+      "evidence": "Horizont HSA4300-1024G, код товара 400508531."
+    },
+    {
+      "id": "ssd-hsa4300-512g",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 7990,
+      "store": "М.Видео",
+      "kind": "store",
+      "availability": "unknown",
+      "url": "https://www.mvideo.ru/products/400508525",
+      "evidence": "Horizont HSA4300-512G, код товара 400508525."
+    },
+    {
+      "id": "ssd-hsa4300-256g",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 3859,
+      "store": "М.Видео",
+      "kind": "store",
+      "availability": "unknown",
+      "url": "https://www.mvideo.ru/products/400508430",
+      "evidence": "Horizont HSA4300-256G, код 400508430, цена из раздела https://www.mvideo.ru/brand/horizont."
+    },
+    {
+      "id": "a1250gl",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 15239,
+      "store": "MSI-Russia",
+      "kind": "store",
+      "availability": "unknown",
+      "url": "https://msi-russia.com/msi-mag-a1250gl-pcie5/",
+      "evidence": "MSI MAG A1250GL PCIE5, цена последней отгрузки."
+    },
+    {
+      "id": "logitech-g515-tkl-wireless-keyboard",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 14106,
+      "store": "Неватека",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://nevateka.ru/catalog/product/920173/",
+      "evidence": "Logitech G515 LIGHTSPEED TKL Black, US INT’L 920-012538, розничная цена без клубной скидки."
+    },
+    {
+      "id": "rtx5070-ventus2x-oc-white",
+      "region": "ru",
+      "currency": "RUB",
+      "date": "2026-12-12",
+      "price": 167900,
+      "store": "PC-Arena",
+      "kind": "store",
+      "availability": "in-stock",
+      "url": "https://pc-arena.ru/catalog/videokarta_msi_geforce_rtx_5070_12g_ventus_2x_oc_white.html",
+      "evidence": "MSI RTX 5070 12G Ventus 2X OC White, код Q0104281, цена для частных покупателей."
+    },
+    {
+      "id": "cc560",
+      "region": "by",
+      "currency": "BYN",
+      "date": "2026-12-12",
+      "price": 260,
+      "store": "5 элемент",
+      "kind": "store",
+      "availability": "out-of-stock",
+      "url": "https://5element.by/products/807153-korpus-deepcool-cc560-v2-r-cc560-bkgaa4-g-2",
+      "evidence": "DeepCool CC560 V2 R-CC560-BKGAA4-G-2, цена BYN из Product. Страница явно показывает отсутствие товара."
+    }
+  ]
+}
