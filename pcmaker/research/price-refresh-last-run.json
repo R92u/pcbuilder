@@ -1,30 +1,26 @@
 {
-  "checkedAt": "2026-12-13T19:16:45.639Z",
+  "checkedAt": "2026-12-14T21:13:30.810Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
-  "attempted": 480,
-  "updated": 370,
-  "failed": 110,
+  "attempted": 495,
+  "updated": 377,
+  "failed": 118,
   "manualRetained": 0,
-  "offerAttempts": 496,
+  "offerAttempts": 513,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
-      "attempted": 30,
-      "updated": 22,
-      "failed": 8,
+      "attempted": 32,
+      "updated": 25,
+      "failed": 7,
       "reasons": {
-        "product-not-confirmed": 2,
-        "http-429": 1,
-        "source-rate-limited": 5
+        "product-not-confirmed": 7
       },
-      "causes": {
-        "http-429": 5
-      }
+      "causes": {}
     },
     "lifebook-shop.ru": {
       "attempted": 26,
@@ -34,19 +30,21 @@
       "causes": {}
     },
     "kns.ru": {
-      "attempted": 187,
+      "attempted": 196,
       "updated": 132,
-      "failed": 55,
+      "failed": 64,
       "reasons": {
-        "product-not-confirmed": 55
+        "product-not-confirmed": 64
       },
       "causes": {}
     },
     "andpro.ru": {
-      "attempted": 28,
-      "updated": 28,
-      "failed": 0,
-      "reasons": {},
+      "attempted": 33,
+      "updated": 32,
+      "failed": 1,
+      "reasons": {
+        "price-not-confirmed": 1
+      },
       "causes": {}
     },
     "redragon.ru": {
@@ -80,6 +78,15 @@
       "failed": 4,
       "reasons": {
         "unsupported-source": 4
+      },
+      "causes": {}
+    },
+    "onecom.ru": {
+      "attempted": 3,
+      "updated": 0,
+      "failed": 3,
+      "reasons": {
+        "unsupported-source": 3
       },
       "causes": {}
     },
@@ -144,15 +151,6 @@
       "failed": 6,
       "reasons": {
         "unsupported-source": 6
-      },
-      "causes": {}
-    },
-    "onecom.ru": {
-      "attempted": 2,
-      "updated": 0,
-      "failed": 2,
-      "reasons": {
-        "unsupported-source": 2
       },
       "causes": {}
     },
