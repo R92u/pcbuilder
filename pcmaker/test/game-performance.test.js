@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {statSync} from 'node:fs';
+import {statSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {catalog,demoBuild,resolve} from '../dist/catalog.js';
 import {compatibility} from '../dist/engine.js';
@@ -108,7 +108,7 @@ test('Upgrade suggestions fit the original machine, improve the low and do not m
 
 test('Every game has a local card, a detailed forecast and a path back to the list',()=>{
  const ids=Object.keys(games);
- assert.ok(ids.length>=19);
+ assert.ok(ids.length>=45);
  const logos=new Set();
  const all={...options,game:'all'};
  for(const build of [demoBuild,{}]){
@@ -162,4 +162,34 @@ test('New titles distinguish measured pairs from extrapolation and use the right
    assert.ok(result.score>0&&result.score<=1);
   }
  }
+});
+test('The extended game library retains source pairs, separate presets and honest missing results',()=>{
+ const suites=JSON.parse(readFileSync(new URL('../research/game-suites.json',import.meta.url)));
+ const logos=JSON.parse(readFileSync(new URL('../research/game-logos.json',import.meta.url)));
+ assert.equal(Object.keys(suites).length,26);
+ for(const [game,refs] of Object.entries(suites)){
+  assert.ok(logos[game+'.png'].startsWith('https://shared.fastly.steamstatic.com/'));
+  for(const res of resolutions){
+   assert.equal(new URL(refs[res].source).hostname,'www.computerbase.de');
+   assert.ok(refs[res].chart.includes(res===1440?'2.560':'1.920'));
+  }
+  for(const [id,pair] of Object.entries(gpuResults[game])){
+   const test={...parts,cpu:{id:'r9-7950x3d'},gpu:{id}};
+   const fhd=estimateGame(test,game,1080);
+   assert.equal(fhd.inferred,false);
+   assert.equal(fhd.average,Math.round(pair[0]));
+   if(pair.length===4)assert.equal(estimateGame(test,game,1440).inferred,false);
+  }
+  assert.equal(estimateGame({...parts,gpu:{id:'gt710-1gd3h-lp'}},game,1080),null);
+ }
+ assert.equal(estimateGame(parts,'battlefield6',1080).average,68);
+ assert.equal(estimateGame(parts,'arcraiders',1440).low,47);
+ assert.equal(estimateGame(parts,'witcher3',1080).inferred,true);
+ assert.match(gamePreset('mafia',1440),/Эпические/);
+ assert.match(gamePreset('mafia',1080),/Высокие/);
+ assert.match(gamePreset('kcd2',1440),/Native/);
+ const swapped={...parts,gpu:{id:'rtx4060',vram:8}};
+ assert.equal(estimateGame(swapped,'arcraiders',1080).inferred,false);
+ swapped.gpu.id='gt710';
+ assert.equal(estimateGame(swapped,'arcraiders',1080),null);
 });

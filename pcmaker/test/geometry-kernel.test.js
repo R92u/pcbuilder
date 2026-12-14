@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
 import {demoBuild,catalog,resolve} from '../dist/catalog.js';
-import {cablesFor} from '../dist/wiring.js';
-import {harnessGeometry,splineTube,previewTube,routeTube} from '../dist/cable-geometry.js';
+import {plugSet,plugRotation} from '../dist/cable-plugs.js';
+import {cablesFor,portsFor} from '../dist/wiring.js';
+import {harnessGeometry,installedHarness,selectHarness,splineTube,previewTube,routeTube} from '../dist/cable-geometry.js';
 import {geometryAccelerated,useGeometryKernel} from '../dist/geometry-kernel.js';
 import {batchDetails} from '../dist/static-batch.js';
 import {BoxGeometry,Group,Mesh,MeshStandardMaterial,Vector3,Matrix4} from '../dist/vendor/three.module.js';
@@ -105,7 +106,7 @@ test('Pin arrays and heatsink fins keep the same transforms, colors and triangle
    const matrix=new Matrix4();
    for(let i=0;i<mesh.count;i++){
     mesh.getMatrixAt(i,matrix);
-    rows.push([...matrix.elements,...new Vector3().fromBufferAttribute(mesh.instanceColor,i).toArray()].map(n=>Math.round(n*1e5)).join(','));
+    rows.push([...matrix.elements,...(mesh.instanceColor?new Vector3().fromBufferAttribute(mesh.instanceColor,i):mesh.material.color).toArray()].map(n=>Math.round(n*1e5)).join(','));
    }
   });
   return {rows:rows.sort(),triangles,lights,anchors};
@@ -120,4 +121,78 @@ test('Pin arrays and heatsink fins keep the same transforms, colors and triangle
    }
   }
  }finally{delete globalThis.document;}
+});
+test('Moving a shared PSU lead hides just its fitted end and restores every instance',()=>{
+ for(const b of [demoBuild,{...demoBuild,motherboard:'b450m-hdv-r4',psu:'exegate-400ppe',storage:'cbr-bs24b-128'}]){
+  const list=cablesFor(b),targets=portsFor(b),batch=plugSet(list,targets);
+  const original=batch.instanceMatrix.array.slice(),colors=batch.instanceColor.array.slice();
+  const total=batch.count;
+  for(const c of list){
+   const t=targets[c.id],direction=new Vector3(1,0,0).applyQuaternion(plugRotation(c.id,t.axis));
+   const last=c.points.at(-1),end=new Vector3(...c.points.at(-2)).sub(new Vector3(...last)).normalize();
+   assert.ok(direction.dot(end)>.99,c.id+' faces out of socket');
+   batch.hidePlug(c.id);assert.ok(batch.count<total);
+  }
+  batch.hidePlug(null);
+  assert.equal(batch.count,total);
+  assert.deepEqual(batch.instanceColor.array,colors);
+  assert.deepEqual(batch.instanceMatrix.array,original);
+  batch.dispose();batch.geometry.dispose();batch.material.dispose();
+ }
+});
+
+test('Welding a sleeve preserves every indexed position, normal and stripe in both backends',()=>{
+ for(const kernel of [null,wasm]){
+  useGeometryKernel(kernel);
+  const cables=cablesFor({...demoBuild,storage:'netac-sa500-120',cooler:'aio-le240-v2'});
+  const combined=installedHarness(cables);
+  let before=0;
+  for(const cable of cables){
+   const source=harnessGeometry(cable),{start,count}=combined.userData.ranges.get(cable.id);
+   before+=Object.values(source.attributes).reduce((sum,a)=>sum+a.array.byteLength,source.index.array.byteLength);
+   assert.equal(source.index.count,count);
+   for(const name of ['position','normal','color']){
+    const a=combined.attributes[name].array,b=source.attributes[name].array;
+    let err=0;
+    for(let i=0;i<count;i++){
+     const x=3*combined.index.array[start+i],y=3*source.index.array[i];
+     for(let k=0;k<3;k++)err=Math.max(err,Math.abs(a[x+k]-b[y+k]));
+    }
+    assert.ok(err<1e-6,cable.id+' '+name+' changed by '+err);
+   }
+   source.dispose();
+  }
+  const bytes=Object.values(combined.attributes).reduce((sum,a)=>sum+a.array.byteLength,combined.index.array.byteLength);
+  assert.ok(bytes<.80*before);
+  combined.dispose();
+ }
+});
+
+test('Cable batching preserves geometry, colors and picking when only some leads change',()=>{
+ const list=cablesFor({...demoBuild,storage:'netac-sa500-120'});
+ const combined=installedHarness(list);
+ assert.deepEqual(combined.groups,[{start:0,count:combined.index.count,materialIndex:0}]);
+ const partial=list.filter((_,i)=>i%2===1).reverse();
+ const old=installedHarness(partial,combined);
+ const rebuilt=installedHarness(partial);
+ for(const [name,attr] of Object.entries(rebuilt.attributes))assert.deepEqual(old.attributes[name].array,attr.array);
+ assert.deepEqual(old.index.array,rebuilt.index.array);
+ for(const {id} of partial){
+  const {start,count}=old.userData.ranges.get(id);
+  selectHarness(old,id);
+  assert.deepEqual(old.groups.filter(g=>g.materialIndex),[{start,count,materialIndex:1}]);
+  assert.ok(old.groups.length<=3);
+  assert.ok(old.groups.find(g=>g.materialIndex)?.count>0);
+  assert.equal(old.groups.reduce((n,g)=>n+g.count,0),old.index.count);
+  selectHarness(old,id,true);
+  assert.equal(old.groups.reduce((n,g)=>n+g.count,0),old.index.count-count);
+  assert.ok(old.groups.every(g=>g.start+g.count<=start||g.start>=start+count));
+ }
+ selectHarness(old,'missing');
+ assert.equal(old.groups.length,1);
+ const repeated=Array.from({length:Math.ceil(65536/combined.attributes.position.count)},(_,i)=>list.map(c=>({...c,id:c.id+i}))).flat();
+ const large=installedHarness(repeated);
+ assert.ok(large.index.array instanceof Uint32Array);
+ assert.equal(large.index.array[large.index.count-1],combined.index.array.at(-1)+large.attributes.position.count-combined.attributes.position.count);
+ for(const geo of [old,rebuilt,large,combined])geo.dispose();
 });

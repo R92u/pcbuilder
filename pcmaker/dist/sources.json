@@ -289,7 +289,7 @@
         "slotSize": 2.5
       },
       "sources": [
-        "https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3090-trinity"
+        "https://cdn.nexths.it/scheda_prodotto/pdf/zt-a30900d-10p.pdf#page=1"
       ],
       "notes": [
         "Fits conservative 320 mm case limit with only 2.2 mm nominal margin; show physical clearance verification note, especially if front radiator installed."
@@ -415,7 +415,7 @@
         "tbw": 600
       },
       "sources": [
-        "https://semiconductor.samsung.com/emea/consumer-storage/internal-ssd/980/"
+        "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1.pdf"
       ],
       "notes": [
         "Samsung 980, not 980 PRO; PCIe generation differs."

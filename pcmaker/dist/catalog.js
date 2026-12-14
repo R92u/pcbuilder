@@ -1,5 +1,6 @@
 import {colorCases} from './catalog-color-cases.js';
 import {catalogExtra} from './catalog-extra.js';
+import {valueParts} from './catalog-value.js';
 import {catalogEntry} from './catalog-entry.js';
 import {catalogBudget} from './catalog-budget.js';
 export const categories = [
@@ -2545,6 +2546,7 @@ export const catalog = {
     },
     {
       "id": "rtx4060",
+      "ports": ["3 × DisplayPort 1.4a", "1 × HDMI 2.1a"],
       "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G",
       "short": "GeForce RTX 4060",
       "brand": "NVIDIA",
@@ -2573,6 +2575,7 @@ export const catalog = {
     },
     {
       "id": "rtx3090",
+      "ports": ["3 × DisplayPort 1.4a", "1 × HDMI 2.1"],
       "name": "ZOTAC GAMING GeForce RTX 3090 Trinity",
       "short": "GeForce RTX 3090",
       "brand": "NVIDIA",
@@ -2585,7 +2588,7 @@ export const catalog = {
       "tmax": 93,
       "detail": "24 ГБ GDDR6X · 318 мм · 350 Вт",
       "sources": [
-        "https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3090-trinity"
+        "https://cdn.nexths.it/scheda_prodotto/pdf/zt-a30900d-10p.pdf#page=1"
       ],
       "dimensions": [
         317.8,
@@ -2608,6 +2611,7 @@ export const catalog = {
       "vram": 8,
       "vramType": "GDDR6",
       "length": 235,
+      "dimensions": [235, 124, 42],
       "power": 130,
       "recommendedPsu": 550,
       "connectors": 1,
@@ -2642,6 +2646,7 @@ export const catalog = {
       "vram": 8,
       "vramType": "GDDR6",
       "length": 235,
+      "dimensions": [235, 124, 42],
       "power": 200,
       "recommendedPsu": 600,
       "connectors": 1,
@@ -2719,6 +2724,7 @@ export const catalog = {
       "vram": 12,
       "vramType": "GDDR6X",
       "length": 308,
+      "dimensions": [308, 120, 43],
       "power": 200,
       "recommendedPsu": 650,
       "connectors": 1,
@@ -2754,6 +2760,7 @@ export const catalog = {
       "vram": 12,
       "vramType": "GDDR6X",
       "length": 308,
+      "dimensions": [308, 120, 43],
       "power": 220,
       "recommendedPsu": 650,
       "connectors": 2,
@@ -2835,6 +2842,7 @@ export const catalog = {
       "vram": 8,
       "vramType": "GDDR6",
       "length": 240,
+      "dimensions": [240, 119.85, 44.75],
       "power": 176,
       "recommendedPsu": 500,
       "connectors": 1,
@@ -2912,6 +2920,7 @@ export const catalog = {
       "vram": 12,
       "vramType": "GDDR6",
       "length": 280,
+      "dimensions": [280, 128.75, 52.57],
       "power": 230,
       "recommendedPsu": 700,
       "connectors": 2,
@@ -4221,8 +4230,7 @@ export const catalog = {
       "power": 6,
       "detail": "1 ТБ · M.2 2280 · PCIe 3.0",
       "sources": [
-        "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1.pdf",
-        "https://semiconductor.samsung.com/emea/consumer-storage/internal-ssd/980/"
+        "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1.pdf"
       ],
       "pcieGeneration": 3,
       "pcieLanes": 4,
@@ -5256,6 +5264,7 @@ export const catalog = {
     },
     {
       "id": "a1000g",
+      "fanSizeMm": 135,
       "name": "MSI MPG A1000G PCIE5",
       "short": "A1000G · 1000 Вт",
       "brand": "MSI",
@@ -5330,6 +5339,7 @@ export const catalog = {
     },
     {
       "id": "a1000gl",
+      "fanSizeMm": 135,
       "name": "MSI MAG A1000GL PCIE5",
       "short": "MAG A1000GL PCIE5 · 1000 Вт",
       "brand": "MSI",
@@ -5357,6 +5367,7 @@ export const catalog = {
     },
     {
       "id": "a1250gl",
+      "fanSizeMm": 135,
       "name": "MSI MAG A1250GL PCIE5",
       "short": "MAG A1250GL PCIE5 · 1250 Вт",
       "brand": "MSI",
@@ -5384,6 +5395,7 @@ export const catalog = {
     },
     {
       "id": "a750g",
+      "fanSizeMm": 135,
       "name": "MSI MPG A750G PCIE5",
       "short": "MPG A750G PCIE5 · 750 Вт",
       "brand": "MSI",
@@ -5411,6 +5423,7 @@ export const catalog = {
     },
     {
       "id": "a850g",
+      "fanSizeMm": 135,
       "name": "MSI MPG A850G PCIE5",
       "short": "MPG A850G PCIE5 · 850 Вт",
       "brand": "MSI",
@@ -5800,7 +5813,7 @@ export const catalog = {
 const existingBrands=new Map(Object.values(catalog).flat().filter(p=>p.brand).map(p=>[p.brand.toLowerCase(),p.brand]));
 for(const [category,parts] of Object.entries(catalogExtra))catalog[category].push(...parts.map(p=>({...p,brand:existingBrands.get(p.brand.toLowerCase())||p.brand})));
 for(const [category,parts] of Object.entries(catalogBudget))catalog[category].push(...parts);
-for(const [category,parts] of Object.entries(catalogEntry))catalog[category].push(...parts);
+for(const source of [catalogEntry,valueParts])for(const [category,parts] of Object.entries(source))catalog[category].push(...parts);
 catalog.case.push(...colorCases);
 export const byId = Object.fromEntries(Object.values(catalog).flat().map(p=>[p.id,p]));
 export const emptyBuild = ()=>Object.fromEntries(categories.map(([key])=>[key,key==='case'?'cc560':null]));

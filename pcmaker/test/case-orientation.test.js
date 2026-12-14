@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {catalog,demoBuild,resolve} from '../dist/catalog.js';
 import {caseLayout,frontIOPosition} from '../dist/layout.js';
-import {cablesFor} from '../dist/wiring.js';
+import {plugSet} from '../dist/cable-plugs.js';
+import {cablesFor,portsFor} from '../dist/wiring.js';
 import {beginCableDrag,cableDragPoint,cablePreviewPoints,previewTube} from '../dist/cable-geometry.js';
 import {peripheralById} from '../dist/peripherals.js';
 import {deskPlacement,DESK_Y,routeError} from '../dist/peripheral-connections.js';
-import {Group,PerspectiveCamera,Vector2,Vector3,Mesh} from '../dist/vendor/three.module.js';
+import {Group,PerspectiveCamera,Vector2,Vector3,Mesh,Matrix4} from '../dist/vendor/three.module.js';
 
 const threeURL=new URL('../dist/vendor/three.module.js',import.meta.url).href;
 const hooks=registerHooks({resolve(name,context,next){return next(name==='three'?threeURL:name,context);}});
@@ -50,7 +51,7 @@ for(const desk of [false,true]){
    for(const aspect of [1.6,.68]){
     camera.aspect=aspect;camera.updateProjectionMatrix();pc.view('assembly');camera.updateMatrixWorld();
     assert.ok(project(f.side,2.4,f.centerZ).x<project(cx,2.4,f.front).x,part.id);
-    for(const x of [f.side,f.back])for(const y of [.05,4.68])for(const z of [f.rear,f.front]){
+    for(const x of [f.side,f.back])for(const y of [f.feet,f.roof])for(const z of [f.rear-.085,f.front+.202]){
      const point=project(x,y,z);
      assert.ok(Math.max(Math.abs(point.x),Math.abs(point.y),Math.abs(point.z))<1,part.id);
     }
@@ -71,13 +72,15 @@ for(const desk of [false,true]){
   const pc=fixture(desk),{root,camera}=pc;
   pc.view('assembly');camera.updateMatrixWorld();
   pc.looseCable=new Group();root.add(pc.looseCable);
-  pc.plug=new Group();pc.looseTube=new Mesh();pc.looseCable.add(pc.plug,pc.looseTube);
+  pc.looseTargets=portsFor(pc.currentBuild);
+  pc.looseTube=new Mesh();pc.looseCable.add(pc.looseTube);
   for(const spec of cablesFor(pc.currentBuild)){
    const source=new Vector3(...spec.points[0]),world=root.localToWorld(source.clone());
    const screen=world.clone().project(camera),pointer=new Vector2(screen.x,screen.y);
    const drag=beginCableDrag(camera,world,pointer);
    pointer.add(new Vector2(.12,-.08));
    const end=root.worldToLocal(cableDragPoint(camera,pointer,drag));
+   pc.plug=plugSet([spec]);pc.looseCable.add(pc.plug);
    Object.assign(pc,{looseSpec:spec,sourcePosition:source,looseEnd:end,dragging:drag});
    pc.drawLooseCable();
    const pos=pc.plug.getWorldPosition(new Vector3()),projected=pos.clone().project(camera);
@@ -85,7 +88,17 @@ for(const desk of [false,true]){
    const guide=new Vector3();
    previewTube(cablePreviewPoints(spec,end),.03,guide).dispose();
    const expected=root.localToWorld(guide).sub(pos).normalize();
-   assert.ok(pc.plug.getWorldDirection(new Vector3()).dot(expected)>.999,spec.id);
+   const tail=new Matrix4();
+   pc.plug.getMatrixAt(1,tail);
+   const strainRelief=()=>pc.plug.localToWorld(new Vector3().setFromMatrixPosition(tail));
+   assert.ok(strainRelief().sub(pos).normalize().dot(expected)>.999,spec.id);
+   pc.dragging.snapped=true;
+   pc.looseEnd.set(...spec.points.at(-1));pc.drawLooseCable();
+   const socket=pc.looseTargets[spec.id],outward=({'-y':[0,-1,0],z:[0,0,1]})[socket.axis]||[1,0,0];
+   const fitted=root.localToWorld(new Vector3(...socket.position));
+   assert.ok(pc.plug.getWorldPosition(new Vector3()).distanceTo(fitted)<1e-8);
+   assert.ok(strainRelief().sub(fitted).normalize().dot(new Vector3(...outward).transformDirection(root.matrixWorld))>.999,spec.id);
+   pc.plug.removeFromParent();pc.plug.geometry.dispose();pc.plug.material.dispose();pc.plug.dispose();
   }
  });
 }

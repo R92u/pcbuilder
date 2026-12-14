@@ -40,7 +40,7 @@ test('Panoramic side fans leave clearance for the splitter and its motherboard l
 
 test('Right-angle USB harnesses enter along the board edge and clear the graphics card',()=>{
  for(const gpu of catalog.gpu){
-  const build={...demoBuild,gpu:gpu.id,case:'ch560-white'},layout=gpuLayout(gpu);
+  const build={...demoBuild,gpu:gpu.id,case:'ch560-white'},layout=gpuLayout(gpu,resolve(build).motherboard);
   for(const cable of cablesFor(build).filter(c=>['usb3','usbC'].includes(c.id))){
    const [x,y,z]=cable.points.at(-1),entry=cable.points.at(-2);
    assert.equal(portsFor(build)[cable.id].axis,'z');
@@ -77,8 +77,8 @@ test('Swept leads clear every compatible radiator, its intake and the tray roof'
   const build={...demoBuild,case:chassis.id,cooler:cooler.id},a=aioPlacement(resolve(build),caseLayout(chassis));
   if(!a)continue;
   const top=a.wall==='top';
-  const half=top?[.6,.145,a.length/2]:[.6,a.length/2,.145];
-  const fan=top?[.60,.115,.60]:[.60,.60,.115];
+  const half=top?[.6,a.radDepth/2,a.length/2]:[.6,a.length/2,a.radDepth/2];
+  const fan=top?[.60,a.fanDepth/2,.60]:[.60,.60,a.fanDepth/2];
   for(const cable of cablesFor(build)){
    const id=chassis.id+'/'+cooler.id+'/'+cable.id;
    for(const i of new Set([0,cable.strands-1])){

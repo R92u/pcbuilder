@@ -1,3 +1,5 @@
+import {restDepth} from './keyboard-layout.js';
+
 // Connection modes are data capabilities, not browser Bluetooth/USB access.
 // Explicit overrides and their manufacturer sources are in research/peripheral-connections.json.
 export const connectionLabels={usb:'USB-кабель',receiver:'USB-приёмник · 2,4 ГГц',bluetooth:'Bluetooth',hdmi:'HDMI',dp:'DisplayPort',vga:'VGA',dvi:'DVI',usbCVideo:'USB-C · видеосигнал'};
@@ -51,16 +53,26 @@ export const DESK_MAT={x:-1.6,z:1.5,w:8.5,d:3.5,height:.025};
 export function deskMatLayout(product){
  if(product?.category!=='mat')return DESK_MAT;
  const [w,d,height]=product.dimensions.map(mm=>mm/100);
- return {x:w>=6?-1.6:1.8,z:w>=6?1.65:2,w,d,height};
+ return {x:w>=6?Math.min(-1.6,3.5-w/2):1.8,z:Math.min(w>=6?1.65:2,3.85-d/2),w,d,height};
+}
+export function monitorFootprint(p){
+ const [w,d]=p.dimensions.map(value=>value/100);
+ return {width:Math.min(w*(p.stand==='tripod'?.72:.48),p.stand==='compact'?1.69:p.stand==='tripod'?3.5:p.stand==='l'?2.45:p.curved?2.99:!p.stand?2.09:3.15),depth:d};
 }
 export function deskPlacement(product,mat=DESK_MAT){
  const [width,depth]=product.dimensions.map(value=>value/100);
  let x=-1.9,z=2;
  if(product.category==='monitor'){
-  // Keep even the deep ultrawide stand behind the thickest desk pad.
-  z=Math.min(-1.45,mat.z-mat.d/2-depth*.47-.075);
- }else if(product.category==='mouse')x=1.8;
+  const rear=mat.z-mat.d/2,stand=depth/2;
+  z=Math.min(-1.45,rear-stand-.075);
+  if(z-stand< -3.58)z=rear+stand+.075;
+ }else if(product.category==='mouse')x=mat.w>=6?Math.min(1.8,mat.x+mat.w/2-width/2-.07):mat.x;
  else if(mat.w<6)x=Math.min(x,mat.x-mat.w/2-width/2-.08);
+ else if(mat.d>5)z=Math.max(z,mat.z+depth/2+.05);
+ if(product.category==='keyboard'){
+  const front=mat.w>=6?mat.z+mat.d/2:4;
+  z=Math.min(z,front-depth/2-restDepth(product)-.072);
+ }
  return [x,surfaceHeight(x,z,mat),z];
 }
 export function surfaceHeight(x,z,mat=DESK_MAT){
@@ -81,6 +93,15 @@ export function supportedPoints(points,mat=DESK_MAT){
      const t=(center+sign*(span/2+offset)-start)/(end-start);
      if(t>0&&t<1)times.push(t);
     }
+   }
+   // A diagonal can cross the two ramp faces at a corner without entering the flat top.
+   if(times.length)for(const sx of [-1,1])for(const sz of [-1,1]){
+    const d=sx*(x-ax)-sz*(z-az);
+    if(Math.abs(d)<1e-8)continue;
+    const t=((mat.w-mat.d)/2-sx*(ax-mat.x)+sz*(az-mat.z))/d;
+    if(t<=0||t>=1)continue;
+    const delta=sx*(ax+(x-ax)*t-mat.x)-mat.w/2;
+    if(delta>0&&delta<.08)times.push(t);
    }
    for(const t of [...new Set(times)].sort((a,b)=>a-b)){
     const nx=ax+(x-ax)*t,nz=az+(z-az)*t;

@@ -1,0 +1,25 @@
+{
+  "id": "r3-1200-af",
+  "proxy": "r5-3600",
+  "scale": 0.65,
+  "source": "https://www.hardwareluxx.ru/artikel/hardware/prozessoren/50239-test-i-obzor-amd-ryzen-5-1600-af-i-ryzen-3-1200-af-s-12-nm-tekhprotsessom.html?start=9",
+  "resolution": 1080,
+  "derived": "Mean ratio of stock 12 nm model over the Ryzen 5 3600 across three games in one review. The 1% low projection is a proxy, not a measured result.",
+  "averagePairs": [
+    [
+      "Battlefield V",
+      119.9,
+      162.5
+    ],
+    [
+      "The Division 2",
+      81.9,
+      166.4
+    ],
+    [
+      "Metro Exodus",
+      99.53,
+      135.48
+    ]
+  ]
+}

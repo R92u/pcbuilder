@@ -10,7 +10,11 @@ export const catalogExtra={
       "watts": 700,
       "form": "ATX",
       "length": 140,
-      "dimensions": [140, 150, 86],
+      "dimensions": [
+        140,
+        150,
+        86
+      ],
       "modular": false,
       "connectors": 2,
       "epsConnectors": 2,
@@ -18,7 +22,10 @@ export const catalogExtra={
       "connector16pin": false,
       "efficiency": "80 PLUS Bronze",
       "detail": "700 Вт · 80 PLUS Bronze · 2 × PCIe 6+2-pin",
-      "sources": ["https://www.deepcool.com/download/pdf/PK_D.pdf", "https://e-techno.net/product/parts/psu/deepcool-pk700d/"]
+      "sources": [
+        "https://www.deepcool.com/download/pdf/PK_D.pdf",
+        "https://e-techno.net/product/parts/psu/deepcool-pk700d/"
+      ]
     }
   ],
   "ram": [
@@ -37,7 +44,9 @@ export const catalogExtra={
       "height": 44.4,
       "profile": "XMP 2.0",
       "detail": "2 × 8 ГБ · DDR4-3200 · CL16",
-      "sources": ["https://viper.patriotmemory.ru/documents/PVS416G320C6K-Sku-Sheet_030221.pdf"]
+      "sources": [
+        "https://viper.patriotmemory.ru/documents/PVS416G320C6K-Sku-Sheet_030221.pdf"
+      ]
     },
     {
       "id": "mem-kf432c16bb1k2-32",
@@ -52,12 +61,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR4-3200 · CL16",
       "sources": [
-        "https://5element.by/products/719406-operativnaya-pamyat-kingston-fury-beast-kf432c16bb1k2-32"
+        "https://5element.by/products/719406-operativnaya-pamyat-kingston-fury-beast-kf432c16bb1k2-32",
+        "https://www.kingston.com/datasheets/KF432C16BB1K2_32.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34
     },
     {
       "id": "mem-ax4u32008g16a-dtwhd35g",
@@ -72,12 +82,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR4-3200 · CL16",
       "sources": [
         "https://5element.by/products/operativnaya-pamyat-adata-xpg-spectrix-d35g-rgb-2x8gb-ddr4-3200mgts-ax4u32008g16a-dtwhd35g"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 6.6,
+      "height": 36
     },
     {
       "id": "mem-pvs416g373c7k",
@@ -92,12 +103,13 @@ export const catalogExtra={
       "cl": 17,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR4-3733 · CL17",
       "sources": [
-        "https://5element.by/products/886715-operativnaya-pamyat-patriot-viper-steel-2x8gb-ddr4-pc4-29800-pvs416g373c7k"
+        "https://5element.by/products/886715-operativnaya-pamyat-patriot-viper-steel-2x8gb-ddr4-pc4-29800-pvs416g373c7k",
+        "https://www.optima.cz/file.php?id=21316"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 44.4
     },
     {
       "id": "mem-kf568c34bbeak2-32",
@@ -112,12 +124,13 @@ export const catalogExtra={
       "cl": 34,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6800 · CL34",
       "sources": [
-        "https://5element.by/products/808729-operativnaya-pamyat-kingston-fury-beast-rgb-2x16gb-ddr5-6800mgc-kf568c34bbeak2-32"
+        "https://5element.by/products/808729-operativnaya-pamyat-kingston-fury-beast-rgb-2x16gb-ddr5-6800mgc-kf568c34bbeak2-32",
+        "https://www.kingston.com/datasheets/KF568C34BBEAK2-32.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 42.23
     },
     {
       "id": "mem-ntbsd4p32sp-16",
@@ -132,12 +145,12 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3200 · CL16",
       "sources": [
         "https://5element.by/products/760553-operativnaya-pamyat-netac-basic-ddr4-3200-16gb-c16-ntbsd4p32sp-16"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-kf432c16bb-16",
@@ -152,12 +165,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3200 · CL16",
       "sources": [
-        "https://5element.by/products/746189-operativnaya-pamyat-kingston-fury-beast-16gb-ddr4-pc4-25600-kf432c16bb-16"
+        "https://5element.by/products/746189-operativnaya-pamyat-kingston-fury-beast-16gb-ddr4-pc4-25600-kf432c16bb-16",
+        "https://www.kingston.com/datasheets/KF432C16BB_16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34
     },
     {
       "id": "mem-kf432c16bb2a-8",
@@ -172,12 +186,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL16",
       "sources": [
-        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-rgb-8gb-ddr4-3200-mgts-kf432c16bb2a-8"
+        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-rgb-8gb-ddr4-3200-mgts-kf432c16bb2a-8",
+        "https://www.kingston.com/datasheets/KF432C16BB2A_8.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 43
     },
     {
       "id": "mem-kf556c36bbek2-16",
@@ -192,12 +207,13 @@ export const catalogExtra={
       "cl": 36,
       "voltage": 1.25,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR5-5600 · CL36",
       "sources": [
-        "https://5element.by/products/860806-operativnaya-pamyat-kingston-fury-beast-2x8gb-ddr5-5600mgc-kf556c36bbek2-16"
+        "https://5element.by/products/860806-operativnaya-pamyat-kingston-fury-beast-2x8gb-ddr5-5600mgc-kf556c36bbek2-16",
+        "https://www.kingston.com/datasheets/KF556C36BBEK2-16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-psd44g266681",
@@ -212,12 +228,13 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 4 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/837601-operativnaya-pamyat-patriot-psd44g266681"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31,
+      "width": 2.8
     },
     {
       "id": "mem-ks3200d4p13508g",
@@ -232,12 +249,12 @@ export const catalogExtra={
       "cl": 17,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL17",
       "sources": [
         "https://5element.by/products/816508-operativnaya-pamyat-kingspec-8gb-ddr4-3200-mgc-ks3200d4p13508g"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.2
     },
     {
       "id": "mem-kf556c36bbek2-32",
@@ -252,12 +269,13 @@ export const catalogExtra={
       "cl": 36,
       "voltage": 1.25,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-5600 · CL36",
       "sources": [
-        "https://5element.by/products/831160-operativnaya-pamyat-kingston-kf556c36bbek2-32"
+        "https://5element.by/products/831160-operativnaya-pamyat-kingston-kf556c36bbek2-32",
+        "https://www.kingston.com/datasheets/KF556C36BBEK2-32.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-kf556c36bbe-16",
@@ -272,12 +290,13 @@ export const catalogExtra={
       "cl": 36,
       "voltage": 1.25,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR5-5600 · CL36",
       "sources": [
-        "https://5element.by/products/860808-operativnaya-pamyat-kingston-fury-beast-16gb-ddr5-5600-mgc-kf556c36bbe-16"
+        "https://5element.by/products/860808-operativnaya-pamyat-kingston-fury-beast-16gb-ddr5-5600-mgc-kf556c36bbe-16",
+        "https://www.kingston.com/datasheets/KF556C36BBE-16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-ntbsd4p26sp-08",
@@ -292,12 +311,12 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/760558-operativnaya-pamyat-netac-basic-ddr4-2666-8gb-c19-ntbsd4p26sp-08"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-kvr32n22s8-8wp",
@@ -312,12 +331,13 @@ export const catalogExtra={
       "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL22",
       "sources": [
-        "https://5element.by/products/operativnaya-pamyat-kingston-valueram-8gb-ddr4-3200-mgts-kvr32n22s8-8wp"
+        "https://5element.by/products/operativnaya-pamyat-kingston-valueram-8gb-ddr4-3200-mgts-kvr32n22s8-8wp",
+        "https://www.kingston.com/datasheets/KVR32N22S8_8WP.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-psd48g266681",
@@ -332,12 +352,13 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/712309-operativnaya-pamyat-patriot-signature-line-8gb-ddr4-pc4-21300-psd48g266681"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31,
+      "width": 2.8
     },
     {
       "id": "mem-kf560c30bbek2-16",
@@ -352,12 +373,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR5-6000 · CL30",
       "sources": [
-        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-2x8gb-ddr5-6000-mgts-kf560c30bbek2-16"
+        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-2x8gb-ddr5-6000-mgts-kf560c30bbek2-16",
+        "https://www.kingston.com/datasheets/KF560C30BBEK2-16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-ax4u32008g16a-dtwhd35",
@@ -372,12 +394,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR4-3200 · CL16",
       "sources": [
         "https://5element.by/products/operativnaya-pamyat-a-data-ax4u32008g16a-dtwhd35"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 5.9,
+      "height": 34
     },
     {
       "id": "mem-kf436c18bb-16",
@@ -392,12 +415,13 @@ export const catalogExtra={
       "cl": 18,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3600 · CL18",
       "sources": [
-        "https://5element.by/products/746211-operativnaya-pamyat-kingston-fury-beast-16gb-ddr4-pc4-28800-kf436c18bb-16"
+        "https://5element.by/products/746211-operativnaya-pamyat-kingston-fury-beast-16gb-ddr4-pc4-28800-kf436c18bb-16",
+        "https://www.kingston.com/datasheets/KF436C18BB_16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34
     },
     {
       "id": "mem-kf564c32bbek2-32",
@@ -412,12 +436,13 @@ export const catalogExtra={
       "cl": 32,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6400 · CL32",
       "sources": [
-        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-2x16gb-ddr5-6400-mgts-kf564c32bbek2-32"
+        "https://5element.by/products/operativnaya-pamyat-kingston-fury-beast-2x16gb-ddr5-6400-mgts-kf564c32bbek2-32",
+        "https://www.kingston.com/datasheets/KF564C32BBEK2-32.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-ntbsd4p26sp-16",
@@ -432,12 +457,12 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/760554-operativnaya-pamyat-netac-basic-ddr4-2666-16gb-c19-ntbsd4p26sp-16"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-pvv516g56c36",
@@ -449,15 +474,16 @@ export const catalogExtra={
       "capacity": 16,
       "modules": 1,
       "speed": 5600,
-      "cl": null,
+      "cl": 36,
       "voltage": 1.25,
       "profile": "XMP",
-      "heightUnknown": true,
-      "detail": "1 × 16 ГБ · DDR5-5600",
+      "detail": "1 × 16 ГБ · DDR5-5600 · CL36",
       "sources": [
-        "https://5element.by/products/operativnaya-pamyat-patriot-viper-venom-pvv516g56c36-ddr5-1x-16gb-5600mgts"
+        "https://5element.by/products/operativnaya-pamyat-patriot-viper-venom-pvv516g56c36-ddr5-1x-16gb-5600mgts",
+        "https://www.regard.ru/api/site/files/goodspdf/download/22309"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 43
     },
     {
       "id": "mem-kvr32n22s8-16",
@@ -472,12 +498,13 @@ export const catalogExtra={
       "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3200 · CL22",
       "sources": [
-        "https://5element.by/products/746181-operativnaya-pamyat-kingston-valueram-16gb-ddr4-pc4-25600-kvr32n22s8-16"
+        "https://5element.by/products/746181-operativnaya-pamyat-kingston-valueram-16gb-ddr4-pc4-25600-kvr32n22s8-16",
+        "https://www.kingston.com/datasheets/KVR32N22S8_16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-ks3200d4p13516g",
@@ -512,12 +539,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 32 ГБ · DDR5-6000 · CL30",
       "sources": [
-        "https://5element.by/products/834051-modul-pamyati-kingston-kf560c30bbek2-64"
+        "https://5element.by/products/834051-modul-pamyati-kingston-kf560c30bbek2-64",
+        "https://www.kingston.com/datasheets/KF560C30BBEK2-64.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-psp48g3200h1",
@@ -532,12 +560,13 @@ export const catalogExtra={
       "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL22",
       "sources": [
         "https://5element.by/products/operativnaya-pamyat-patriot-signature-premium-line-8gb-ddr4-3200-mgts-psp48g3200h1"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 37,
+      "width": 6
     },
     {
       "id": "mem-ks2666d4p12016g",
@@ -552,12 +581,12 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/793303-operativnaya-pamyat-kingspec-ks2666d4p12016g"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-ax5u6000c3016g-dtlabbk",
@@ -572,12 +601,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6000 · CL30",
       "sources": [
         "https://5element.by/products/874161-operativnaya-pamyat-a-data-ax5u6000c3016g-dtlabbk"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.8,
+      "height": 33.8
     },
     {
       "id": "mem-au08ggb32csybgh",
@@ -592,12 +622,12 @@ export const catalogExtra={
       "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL22",
       "sources": [
         "https://5element.by/products/854271-operativnaya-pamyat-apacer-au08ggb32csybgh"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-ax5u6000c3016g-dtlabrbk",
@@ -612,12 +642,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6000 · CL30",
       "sources": [
         "https://5element.by/products/879118-operativnaya-pamyat-a-data-ax5u6000c3016g-dtlabrbk"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.86,
+      "height": 40
     },
     {
       "id": "mem-ax5u6400c3216g-dclarwh",
@@ -632,12 +663,13 @@ export const catalogExtra={
       "cl": 32,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6400 · CL32",
       "sources": [
         "https://5element.by/products/874158-operativnaya-pamyat-a-data-ax5u6400c3216g-dclarwh"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 8,
+      "height": 43.56
     },
     {
       "id": "mem-ax5u5600c468g-dtlabbk",
@@ -652,32 +684,34 @@ export const catalogExtra={
       "cl": 46,
       "voltage": 1.1,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 8 ГБ · DDR5-5600 · CL46",
       "sources": [
         "https://5element.by/products/operativnaya-pamyat-a-data-ax5u5600c468g-dtlabbk"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.8,
+      "height": 33.8
     },
     {
       "id": "mem-ntbsd5p48sp-16",
       "sku": "NTBSD5P48SP-16",
       "name": "Netac Basic DDR5-4800 16GB C40 NTBSD5P48SP-16 · 16 ГБ",
-      "short": "Netac 16 ГБ DDR4",
+      "short": "Netac 16 ГБ DDR5",
       "brand": "Netac",
-      "memory": "DDR4",
+      "memory": "DDR5",
       "capacity": 16,
       "modules": 1,
       "speed": 4800,
       "cl": 40,
       "voltage": 1.1,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
-      "detail": "1 × 16 ГБ · DDR4-4800 · CL40",
+      "detail": "1 × 16 ГБ · DDR5-4800 · CL40",
       "sources": [
-        "https://5element.by/products/760556-operativnaya-pamyat-netac-basic-ddr5-4800-16gb-c40-ntbsd5p48sp-16"
+        "https://5element.by/products/760556-operativnaya-pamyat-netac-basic-ddr5-4800-16gb-c40-ntbsd5p48sp-16",
+        "https://www.dns-shop.ru/product/45cee732763e9264/operativnaa-pamat-ddr5-udimm-netac-basic-ntbsd5p48sp-16-16-gb/"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-kf552c40bba-8",
@@ -692,12 +726,13 @@ export const catalogExtra={
       "cl": 40,
       "voltage": 1.25,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR5-5200 · CL40",
       "sources": [
-        "https://5element.by/products/800615-operativnaya-pamyat-kingston-fury-beast-rgb-8gb-ddr5-5200-mgc-kf552c40bba-8"
+        "https://5element.by/products/800615-operativnaya-pamyat-kingston-fury-beast-rgb-8gb-ddr5-5200-mgc-kf552c40bba-8",
+        "https://www.kingston.com/datasheets/KF552C40BBA-8.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 42.23
     },
     {
       "id": "mem-kf560c30bbe-32",
@@ -712,12 +747,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 32 ГБ · DDR5-6000 · CL30",
       "sources": [
-        "https://5element.by/products/834049-modul-pamyati-kingston-kf560c30bbe-32"
+        "https://5element.by/products/834049-modul-pamyati-kingston-kf560c30bbe-32",
+        "https://www.kingston.com/dataSheets/KF560C30BBE-32.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 34.9
     },
     {
       "id": "mem-dgmad43200016d",
@@ -752,12 +788,13 @@ export const catalogExtra={
       "cl": 30,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6000 · CL30",
       "sources": [
         "https://5element.by/products/879117-operativnaya-pamyat-a-data-ax5u6000c3016g-dclabk"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 43.56,
+      "width": 8
     },
     {
       "id": "mem-ks3200d4p12008g",
@@ -812,12 +849,13 @@ export const catalogExtra={
       "cl": 46,
       "voltage": 1.1,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR5-5600 · CL46",
       "sources": [
         "https://5element.by/products/837609-operativnaya-pamyat-patriot-psp516g560081h1"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 37,
+      "width": 6
     },
     {
       "id": "mem-au08ggb26cqybgh",
@@ -832,12 +870,12 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/840930-operativnaya-pamyat-apacer-8gb-ddr4-pc4-21300-au08ggb26cqybgh"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31.25
     },
     {
       "id": "mem-ax5u5600c4616g-dtlabwh",
@@ -852,12 +890,13 @@ export const catalogExtra={
       "cl": 46,
       "voltage": 1.1,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-5600 · CL46",
       "sources": [
         "https://5element.by/products/879106-operativnaya-pamyat-a-data-ax5u5600c4616g-dtlabwh"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.8,
+      "height": 33.8
     },
     {
       "id": "mem-kf432c16rb12-16",
@@ -872,12 +911,13 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3200 · CL16",
       "sources": [
-        "https://5element.by/products/820027-operativnaya-pamyat-kingston-kf432c16rb12-16"
+        "https://5element.by/products/820027-operativnaya-pamyat-kingston-kf432c16rb12-16",
+        "https://www.kingston.com/datasheets/KF432C16RB12_16.pdf"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "height": 41.98
     },
     {
       "id": "mem-ax5u6400c3216g-dtlabbk",
@@ -892,12 +932,13 @@ export const catalogExtra={
       "cl": 32,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6400 · CL32",
       "sources": [
         "https://5element.by/products/874170-operativnaya-pamyat-a-data-ax5u6400c3216g-dtlabbk"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.8,
+      "height": 33.8
     },
     {
       "id": "mem-psp416g3200h1",
@@ -912,12 +953,13 @@ export const catalogExtra={
       "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-3200 · CL22",
       "sources": [
         "https://5element.by/products/psp416g3200h1-operativnaya-pamyat-ddr4-16gb-3200mhz-patriot"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 37,
+      "width": 6
     },
     {
       "id": "mem-ax5u6000c3616g-dtlabrbk",
@@ -932,12 +974,13 @@ export const catalogExtra={
       "cl": 36,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6000 · CL36",
       "sources": [
         "https://5element.by/products/ax5u6000c3616g-dtlabrbk-pamyat-ddr5-2x16gb-6000mhz-a-data"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.86,
+      "height": 40
     },
     {
       "id": "mem-ax4u32008g16a-sbkd35",
@@ -952,32 +995,35 @@ export const catalogExtra={
       "cl": 16,
       "voltage": 1.35,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "1 × 8 ГБ · DDR4-3200 · CL16",
       "sources": [
         "https://5element.by/products/886639-operativnaya-pamyat-adata-ax4u32008g16a-sbkd35"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 5.9,
+      "height": 34
     },
     {
       "id": "mem-psd432g32002",
       "sku": "PSD432G32002",
       "name": "Patriot PSD432G32002 · 32 ГБ",
-      "short": "PATRIOT 32 ГБ DDR5",
+      "short": "PATRIOT 32 ГБ DDR4",
       "brand": "PATRIOT",
-      "memory": "DDR5",
+      "memory": "DDR4",
       "capacity": 32,
       "modules": 1,
       "speed": 3200,
-      "cl": 19,
+      "cl": 22,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
-      "detail": "1 × 32 ГБ · DDR5-3200 · CL19",
+      "detail": "1 × 32 ГБ · DDR4-3200 · CL22",
       "sources": [
-        "https://5element.by/products/831164-operativnaya-pamyat-patriot-psd432g32002"
+        "https://5element.by/products/831164-operativnaya-pamyat-patriot-psd432g32002",
+        "https://www.patriotmemory.com/products/signature-line-ddr4"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31,
+      "width": 3.2
     },
     {
       "id": "mem-psd416g26662",
@@ -992,12 +1038,13 @@ export const catalogExtra={
       "cl": 19,
       "voltage": 1.2,
       "profile": "JEDEC / см. спецификацию",
-      "heightUnknown": true,
       "detail": "1 × 16 ГБ · DDR4-2666 · CL19",
       "sources": [
         "https://5element.by/products/782778-operativnaya-pamyat-patriot-signature-line-16gb-ddr4-pc4-21300-psd416g26662"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Высота модуля учитывается при проверке зазора с кулером.",
+      "height": 31,
+      "width": 2.8
     },
     {
       "id": "mem-ks2666d4p12008g",
@@ -1032,12 +1079,13 @@ export const catalogExtra={
       "cl": 32,
       "voltage": 1.4,
       "profile": "XMP",
-      "heightUnknown": true,
       "detail": "2 × 16 ГБ · DDR5-6400 · CL32",
       "sources": [
         "https://5element.by/products/879153-operativnaya-pamyat-a-data-ax5u6400c3216g-dtlabrwh"
       ],
-      "notes": "Характеристики из карточки точного артикула 5element.by. Высота модуля не подтверждена; перед покупкой проверь зазор с кулером. Геометрия 3D условная."
+      "notes": "Размеры модуля учитываются при проверке зазора с кулером.",
+      "width": 7.86,
+      "height": 40
     }
   ],
   "storage": [

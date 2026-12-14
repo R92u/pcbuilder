@@ -1,12 +1,15 @@
 import {writeBlocks,geometryAccelerated} from './geometry-kernel.js';
 import {makeRetailFront} from './case-fascia.js';
+import {makeRearIO} from './rear-io.js';
 import {connectorType} from './peripheral-connections.js';
 import {makeAIO} from './aio-model.js';
+import {dimmPrint,processorEtch} from './hardware-print.js';
 import {printedPlane} from './surface-details.js';
 import * as THREE from 'three';
 import {hardwareFinish} from './surfaces.js';
+import {resolve} from './catalog.js';
 import {portsFor} from './wiring.js';
-import {GPU_TOP,PSU_REAR,TRAY_X,M2_MOUNT,psuFront,boardBottom} from './layout.js';
+import {GPU_TOP,SLOT_PITCH,PCIE_X16,PSU_REAR,TRAY_X,psuFront,PSU_CENTER_X,psuCenterY,caseLayout,CPU_CENTER,BOARD_REAR,boardLayout,DIMM_SEAT,dimmHeight,dimmPositions,sataHeaders,REAR_OPENINGS,SATA_MOUNT} from './layout.js';
 import {makeChassis} from './case-model.js';
 import {makeTowerCooler} from './cooler-model.js';
 import {makeDetailedGPU} from './gpu-model.js';
@@ -80,9 +83,9 @@ export function batchSolids(group){
  }
 }
 
-function boardTexture(name,aorus=false){
+function boardTexture(p,layout,ports){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const c=canvas.getContext('2d');c.scale(512/1536,512/1800);
- c.fillStyle='#151b19';c.fillRect(0,0,1536,1800);
+ c.fillStyle=p.brand==='ASRock'?'#161518':p.brand==='ASUS'?'#191a20':'#181c20';c.fillRect(0,0,1536,1800);
  let seed=913;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  // Deterministic etched traces, solder-mask weave, silkscreen and test pads.
  for(let i=0;i<2200;i++){c.fillStyle=rand()>.5?'#1b211f':'#121714';c.fillRect(rand()*1536,rand()*1800,1,rand()*18+2);}
@@ -93,13 +96,63 @@ function boardTexture(name,aorus=false){
  }
  c.strokeStyle='#818780';c.lineWidth=2;
  for(let i=0;i<90;i++){const x=35+rand()*1460,y=35+rand()*1730;c.strokeRect(x,y,14+rand()*24,7+rand()*17);c.fillStyle='#b2b6a9';c.font='10px monospace';c.fillText((i%2?'R':'C')+(100+i),x,y-4);}
- if(aorus){
-  // Muted diagonal silkscreen, rather than luminous text floating above the PCB.
-  c.save();c.beginPath();c.rect(55,520,1420,790);c.clip();
-  for(let i=0;i<4;i++){c.strokeStyle=i===0?'#818784':'#555e5d';c.lineWidth=i===0?22:8;c.beginPath();c.moveTo(120+i*48,650);c.lineTo(1270+i*48,1240);c.stroke();}c.restore();
+ const hdv=p.layout==='asrock-hdv',prime=p.id==='prime-b550m-a',aorus=p.id==='b550m-aorus-elite';
+ const gaming=p.id==='b650-gaming-plus-wifi',tuf=p.id==='tuf-b650-plus-wifi',eagle=p.id==='b650-eagle-ax';
+ const stripe=(x,y,x2,y2,w,paint)=>{
+  c.strokeStyle=paint;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();
+ };
+ if(prime||hdv||aorus||eagle||gaming||p.id==='a520m-a-pro'){
+  const bands=prime?[[110,880,1270,-300,16],[50,1570,1670,-20,11],[430,2020,1730,720,7]]:
+   hdv?[[160,-10,835,623,15],[945,796,1680,1450,17],[-250,1190,513,1910,12]]:
+   aorus?[[125,673,1330,1225,5],[109,436,1154,910,3]]:
+   eagle?[[0,320,946,1090,6],[805,1310,1510,1720,9]]:
+   [[0,880,1770,1550,5],[520,2080,1690,860,5]];
+  for(const [x,y,x2,y2,n] of bands){
+   for(let i=0;i<n;i++){
+    const d=i*(prime?21:17),bold=(i%7===0);
+    stripe(x,y+d,x2,y2+d,bold?19:i%3===0?10:4,
+     prime||hdv?(bold?'#d8dadd':'#b1b5b6'):gaming?'#69717b':aorus?'#62656a':'#555e65');
+   }
+  }
+  if(hdv)for(let i=0;i<62;i++){
+   const s=6+rand()*39,x=950+rand()*580,y=1150+rand()*153;
+   c.fillStyle=i%2?'#aaaeb1':'#202326';c.fillRect(x,y,s,s);
+  }
  }
- c.fillStyle='#b9bdb6';c.font='bold 30px Arial';c.fillText(name,90,1010);c.font='17px monospace';
- for(const [label,x,y] of [['PCI_E1',110,1260],['M2_1 · PCIe',175,840],['HD AUDIO',70,1755],['JUSB1',780,1755],['JFP1',1280,1755],['DDR / DUAL CHANNEL',1210,300],['ATX_PWR1',1390,780],['CORE BOOST',360,380],['CPU_PWR1',270,75],['SYS_FAN',1320,1130]])c.fillText(label,x,y);
+ if(tuf||prime||p.id.includes('tomahawk')){
+  const dye=tuf?'#ca9734':prime?'#a78354':'#565f5f';
+  stripe(56,1120,56,1510,8,dye);stripe(56,1510,142,1596,8,dye);stripe(142,1596,142,1800,8,dye);
+  for(let i=0;i<14;i++)stripe(1054+i*25,1387,1092+i*25,1350,8,dye);
+ }
+ // Very small SMD packages are printed once in the solder mask texture.
+ for(let i=0;i<224;i++){
+  const x=37+Math.floor(rand()*29)*51,y=22+Math.floor(rand()*65)*27;
+  c.fillStyle='#998c76';c.fillRect(x,y,24,9);
+  c.fillStyle=i%3?'#333536':'#544b3d';c.fillRect(x+5,y,14,9);
+ }
+ for(let i=0;i<7;i++){
+  const x=54+i*192,y=1510+(i%3)*49;
+  c.fillStyle='#101317';c.fillRect(x,y,76,53);
+  c.fillStyle='#adb0aa';for(let j=0;j<8;j++){c.fillRect(x+j*9+4,y-8,4,8);c.fillRect(x+j*9+4,y+53,4,8);}
+ }
+ const py=y=>(layout.top-y)*1800/layout.h;
+ c.fillStyle='#d2d3cc';c.font='bold 34px Arial';c.fillText(p.short.replace(/ \(rev.+/i,''),168,py(layout.m2.y)+104,801);
+ c.font='18px monospace';
+ const px=z=>(z-BOARD_REAR)*1536/layout.w;
+ c.fillText('PCI_E1',102,py(GPU_TOP+(1-layout.row)*SLOT_PITCH)+42);
+ c.fillText('M2_1',px(layout.m2.connectorZ)+14,py(layout.m2.y)-86);
+ for(const [id,label,dx,dy] of [
+  ['audio','HD AUDIO',-44,-69],['usb2','USB 2.0',-60,-69],['panel',p.brand==='MSI'?'JFP1':'PANEL',-51,-69],
+  ['atx','ATX_PWR',-130,0],['eps','CPU_PWR',-47,74],['cpuFan','CPU_FAN',-44,58],['rearFan','SYS_FAN',-45,49]
+ ]){
+  const [,y,z]=ports[id].position;
+  c.fillText(label,Math.min(1447,Math.max(7,px(z)+dx)),py(y)+dy);
+ }
+ for(const [i,z] of layout.slots.entries())c.fillText('DIMM'+(i+1),px(z)-18,py(layout.dimmY-.750),44);
+ if(hdv){
+  c.save();c.translate(1100,620);c.rotate(-Math.PI/2);c.font='bold 52px Arial';
+  c.fillText('ASRock',0,0);c.font='bold 31px Arial';c.fillText(p.short,0,45);c.restore();
+ }
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;return tex;
 }
 
@@ -153,58 +206,84 @@ export const modelMethods={
   else if(axis==='y'){this.box(g,radius*1.2,.005,.008,x,y+.012,z,0x181b1d);this.box(g,.008,.005,radius*1.2,x,y+.013,z,0x181b1d);}
   else{this.box(g,radius*1.2,.008,.005,x,y,z-.013,0x181b1d);this.box(g,.008,radius*1.2,.005,x,y,z-.012,0x181b1d);}
  },
- headerSocket(g,id,rows,cols,spacing=.049){
-  const port=portsFor(this.currentBuild||{})[id],socket=new THREE.Group();g.add(socket);g=socket;socket.position.set(...port.position);
-  const lower=port.axis==='-y';
+ headerSocket(g,id,rows,cols,spacing=.049,targets=this.mountedPorts||portsFor(this.currentBuild||{})){
+  const port=targets[id],socket=new THREE.Group();g.add(socket);g=socket;socket.position.set(...port.position);
+  const lower=port.axis==='-y',card=port.axis==='x';
+  if(card||id.startsWith('eps'))socket.rotation.x=Math.PI/2;
   if(port.axis==='y'||lower)socket.rotation.z=lower?-Math.PI/2:Math.PI/2;
+  if(lower)socket.rotateX(Math.PI/2);
   if(port.axis==='z')socket.rotation.y=-Math.PI/2;
-  if(lower)spacing=.0254;
-  const [x,y,z]=[0,0,0],w=cols*spacing+(lower?.010:.045),h=rows*spacing+.035;
+  if(lower||['audio','usb2','panel'].includes(id)||/Fan|pump/.test(id))spacing=.0254;
+  if(id==='usb3')spacing=.020;
+  if(id==='usbC')spacing=.013;
+  const [x,y,z]=[0,0,0],fan=/Fan|pump/.test(id),w=cols*spacing+(lower||port.axis==='z'&&id==='usb2'?.010:fan?.014:.045);
+  const h=lower?.084:rows*spacing+.035;
   // Soldered header pedestal reaches the PCB; the housing cannot float above it.
-  if(!port.axis){const back=-.909-port.position[0],front=-.105;this.fixedBox(g,front-back,w,h+.055,(back+front)/2,y,z-.025,black);}
+  if(port.split){
+   if(id==='frontFan'||id==='cpuFan'){
+    this.fixedBox(g,.051,.113,.055,-.1435,-.067,0,black);
+    this.fixedBox(g,.013,.265,.076,-.1115,-.067,0,0x21342f);
+   }
+  }else if(!port.axis||card&&!id.startsWith('gpu')){
+   const back=-.913-port.position[0],front=-.105;
+   if(front>back)this.fixedBox(g,front-back,w,h,(back+front)/2,0,0,black);
+  }
   if(port.axis==='z'){
-   const board=port.position[0]+.915;
+   const board=port.position[0]+.913;
    if(board>h/2)this.fixedBox(g,.10,w,board-h/2,-.05,0,(board+h/2)/2,black);
   }
-  this.fixedBox(g,.13,w,h,x-.04,y,z,black);
+  this.fixedBox(g,lower?.08:.13,w,h,lower?-.015:x-.04,y,z,black);
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
    if(['usb3','usb2','audio','panel'].includes(id)&&row===rows-1&&col===cols-1)continue;
    const py=y+(col-(cols-1)/2)*spacing,pz=z+(row-(rows-1)/2)*spacing;
    const opening=Math.min(.035,spacing*.82);
-   this.fixedBox(g,.008,opening,opening,x+.031,py,pz,0x020404);
-   this.fixedBox(g,.012,.010,.010,x+.038,py,pz,0x8d8660);
+   this.fixedBox(g,.008,opening,opening,x+.022,py,pz,0x020404);
+   this.fixedBox(g,.012,.010,.010,x+.032,py,pz,0x8d8660);
   }
-  this.fixedBox(g,.035,.07,.025,x+.035,y,z+h/2,steel);
+  this.fixedBox(g,.030,.057,.020,x-.005,y,z+(port.axis==='z'||lower?-1:1)*(h/2+.010),steel);
  },
  externalAnchor(g,type,x,y,z=-2.20){const protocol=connectorType(type);if(!protocol)return;const anchor=new THREE.Object3D();anchor.position.set(x,y,z);anchor.userData.externalPort=protocol;g.add(anchor);return anchor;},
- rearPort(g,type,x,y,width=.20,height=.12,color=0x19252d,label=''){
-  this.externalAnchor(g,label||type,x,y);
-  const z=-2.145;
-  if(type==='round'){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(width/2,.014,8,20),material(color,.65,.32));ring.position.set(x,y,z-.022);g.add(ring);
-   const hole=new THREE.Mesh(new THREE.CircleGeometry(width/2-.014,20),material(0x030506));hole.position.set(x,y,z-.023);hole.rotation.y=Math.PI;g.add(hole);
-  }else{
-   this.fixedBox(g,width+.03,height+.03,.045,x,y,z,0x878e8e);this.fixedBox(g,width,height,.05,x,y,z-.015,0x030505);
-   if(type==='usb'){this.fixedBox(g,width*.76,height*.27,.012,x,y-.02,z-.045,color);for(let n=0;n<4;n++)this.fixedBox(g,.012,.014,.01,x-width*.30+n*width*.2,y+.008,z-.048,0xb3a777);}
-   if(type==='lan'){this.fixedBox(g,width*.42,height*.18,.008,x,y-height*.36,z-.045,0x303735);for(let n=0;n<8;n++)this.fixedBox(g,.009,.03,.009,x-width*.32+n*width*.09,y+.012,z-.045,0xbaae79);this.fixedBox(g,.025,.015,.01,x-width*.40,y+height*.37,z-.05,0x8cb55a);}
-   if(type==='video'){this.fixedBox(g,width*.77,height*.24,.009,x,y,z-.045,0x262e31);for(let n=0;n<10;n++)this.fixedBox(g,.007,.015,.008,x-width*.33+n*width*.073,y-.012,z-.047,0xb8aa78);}
-  }
-  if(label)this.text(g,label,Math.min(.213,width+.08),.049,x,y-height/2-.05,z-.06,[0,Math.PI,0],'#a2adae');
+ rearPort(g,type,x,y,width,height,color,label){
+  this.externalAnchor(g,label,x,y);
+  this.fixedBox(g,width+.03,height+.03,.045,x,y,-2.145,0x878e8e);
+  this.fixedBox(g,width,height,.05,x,y,-2.16,0x030505);
+  this.fixedBox(g,width*.77,height*.24,.009,x,y,-2.19,0x262e31);
+  for(let n=0;n<10;n++)this.fixedBox(g,.007,.015,.008,x-width*.33+n*width*.073,y-.012,-2.192,0xb8aa78);
+  this.text(g,label,Math.min(.213,width+.08),.049,x,y-height/2-.05,-2.205,[0,Math.PI,0],'#a2adae');
  },
- makeCase(p){const g=makeChassis.call(this,p);for(const cover of this.slotCovers)batchSolids(cover);batchSolids(g);},
+ makeCase(p){const g=makeChassis.call(this,p);batchSolids(this.slotStack);batchSolids(g);},
  makeMotherboard(p){
   const aorus=p.id==='b550m-aorus-elite',entry=p.slots===2||p.id==='b760m-p-ddr4';
   const pale=['prime-b550m-a','b650-gaming-plus-wifi','pro-b650-p-wifi','b760-p-wifi','b650-eagle-ax'].includes(p.id);
   const dark=/TOMAHAWK|TUF|GAMING EDGE/i.test(p.name),sink=pale?0x9b9fa4:dark?0x22262a:0x343b3e;
   const accent=pale?0xd4d8da:p.id==='tuf-b650-plus-wifi'?0xb69853:dark?0x464c50:0x636b70;
-  const g=new THREE.Group(),bottom=boardBottom(p),height=4.215-bottom,cy=(4.215+bottom)/2,small=p.form==='Micro-ATX';this.fixedBox(g,.055,height,2.42,-.94,cy,-.62,pcb);
-  const surface=new THREE.Mesh(printedPlane(2.42,height),new THREE.MeshStandardMaterial({map:boardTexture((p.brand||'MSI')+' / '+p.short,aorus),roughness:.63,metalness:.20}));surface.rotation.y=Math.PI/2;surface.position.set(-.909,cy,-.62);g.add(surface);
-  this.fixedBox(g,.131,.60,.68,-.85,3.44,-.55,0x242b2c);this.fixedBox(g,.02,.50,.58,-.774,3.44,-.55,0x7d8586);
-  this.fixedBox(g,.01,.425,.475,-.76,3.44,-.55,0x1b2421);this.rod(g,[-.724,3.14,-.88],[-.724,3.69,-.88],.016,0xaab0b1);
-  for(const z of [-1.40,-.05])for(const y of [3.10,3.78]){this.rod(g,[-.913,y,z],[-.738,y,z],.037,0x51595c);this.screw(g,-.73,y,z);}
+  const g=new THREE.Group(),b=boardLayout(p),{bottom,h:height,cy,cz,front,dy,dz}=b,small=p.form==='Micro-ATX';
+  this.mountedPorts=portsFor({...this.currentBuild,motherboard:p.id});
+  this.fixedBox(g,.022,height,b.w,-.924,cy,cz,pcb);
+  const surface=new THREE.Mesh(printedPlane(b.w,height),new THREE.MeshStandardMaterial({map:boardTexture(p,b,this.mountedPorts),roughness:.63,metalness:.20}));surface.rotation.y=Math.PI/2;surface.position.set(-.911,cy,cz);g.add(surface);
+  const c=CPU_CENTER,z0=c.z+dz,y0=c.y+dy;
+  this.fixedBox(g,.021,.55,.55,-.9025,y0,z0,0x242b2c);
+  this.fixedBox(g,.009,.50,.472,-.8875,y0,z0,p.socket==='AM4'?0x343a3b:0x7d8586);
+  this.fixedBox(g,.001,.414,.415,-.883,y0,z0,0x161e20);
+  this.rod(g,[-.864,y0-.248,z0-.254],[-.864,y0+.237,z0-.254],.009,0xaab0b1);
+  const am=p.socket!=='LGA1700';
+  for(const z of [z0-(am?.45:.39),z0+(am?.45:.39)])for(const y of [y0-(am?.27:.39),y0+(am?.27:.39)]){
+   this.rod(g,[-.913,y,z],[-.87,y,z],.031,0x51595c);this.screw(g,-.86,y,z,'x',.024);
+  }
   // VRM MOSFETs, chokes and solid capacitors surrounding the socket.
-  for(let i=0;i<10;i++){const y=2.76+i*.135;this.fixedBox(g,.14,.084,.13,-.844,y,-1.16,0x363e3f);this.fixedBox(g,.022,.065,.085,-.902,y,-.98,0x111416);this.text(g,'R22',.07,.04,-.763,y,-1.16,[0,Math.PI/2,Math.PI/2],'#9ca3a0');}
-  for(let i=0;i<14;i++){const y=2.79+i*.095,cap=this.cylinder(g,.033,.138,-.848,y,-1.31,0x929a96);cap.rotation.z=Math.PI/2;this.fixedBox(g,.006,.004,.044,-.777,y,-1.31,0x343a36);}
+  const coils=b.narrow?6:9,startY=Math.max(2.824,b.m2.y+.213);
+  const coilZ=Math.max(-1.345,z0-.636);
+  for(let i=0;i<coils;i++){
+   const y=startY+i*(3.897-startY)/(coils-1);
+   this.fixedBox(g,.14,.084,.119,-.844,y,coilZ,0x363e3f);
+   this.fixedBox(g,.022,.065,.052,-.902,y,coilZ+.094,0x111416);
+   this.text(g,'R22',.07,.04,-.772,y,coilZ,[0,Math.PI/2,Math.PI/2],'#9ca3a0');
+  }
+  for(let i=0;i<11;i++){
+   const y=startY+i*(3.88-startY)/10,z=z0-.357;
+   const cap=this.cylinder(g,.033,.138,-.848,y,z,0x929a96);cap.rotation.z=Math.PI/2;
+   this.fixedBox(g,.006,.004,.044,-.777,y,z,0x343a36);
+  }
   // Sculpted VRM heatsink fins and I/O cover.
   if(aorus){
    const outline=new THREE.Shape();outline.moveTo(-.23,-.65);outline.lineTo(.14,-.65);outline.lineTo(.23,-.49);outline.lineTo(.23,.64);outline.lineTo(-.15,.64);outline.lineTo(-.23,.48);outline.closePath();
@@ -215,75 +294,104 @@ export const modelMethods={
    for(let i=0;i<2;i++){const stripe=this.box(g,.008,.33,.012,-.665,3.92,-1.69+i*.025,0xa56328);stripe.rotation.x=.25;}
    for(let i=0;i<5;i++)this.fixedBox(g,.075,.10,.10,-.84,4.04,-.99+i*.18,0x3c4243);
   }else if(!entry){
-   this.fixedBox(g,.25,1.44,.32,-.79,3.42,-1.59,sink);
+   const prime=p.id==='prime-b550m-a',short=prime||p.id.includes('vdh'),coverH=short?.83:1.393;
+   const mark=p.id.includes('tomahawk')?'TOMAHAWK':p.id==='tuf-b650-plus-wifi'?'TUF GAMING':p.id.includes('eagle')?'EAGLE':p.id.includes('gaming-edge')?'MPG':p.brand;
+   this.fixedBox(g,short?.167:.25,coverH,.32,short?-.8315:-.79,short?3.60:3.42,-1.59,short?prime?0xc2c5c6:0x1f282d:sink);
+   if(short){
+    for(let i=0;i<8;i++)this.fixedBox(g,.01,.79,.016,-.743,3.60,-1.723+i*.038,prime?0x9ca6ad:0x3c4748);
+    if(prime)for(let i=0;i<3;i++){const trim=this.box(g,.004,.014,.327,-.735,3.581+i*.042,-1.59,0x2b3136);trim.rotation.x=-.64;}
+   }else{
    for(let i=0;i<6;i++)this.fixedBox(g,.025,.022,.31,-.655,2.74+i*.05,-1.59,accent);
    for(const y of [3.1,3.17,3.24]){
     const stripe=this.box(g,.009,.019,.286,-.661,y,-1.59,accent);stripe.rotation.x=.45;
    }
-   this.text(g,p.brand||'MSI',.42,.112,-.661,3.57,-1.59,[0,Math.PI/2,Math.PI/2],pale?'#303235':'#c7cace');
+   this.text(g,mark,mark.length>4?.70:.42,.112,-.661,3.57,-1.59,[0,Math.PI/2,Math.PI/2],pale?'#303235':'#c7cace');
    this.fixedBox(g,.098,.16,.60,-.861,4.05,-.62,sink);
    for(let i=0;i<8;i++)this.fixedBox(g,.083,.012,.59,-.772,3.98+i*.02,-.62,accent);
+   }
   }
-  for(let i=0;i<(p.slots||4);i++){const z=(p.slots===2?.18:0.03)+i*(p.slots===2?.30:.15);this.fixedBox(g,.163,1.34,.073,-.8325,3.43,z,0x0a0d0e);this.fixedBox(g,.008,1.23,.022,-.744,3.43,z,0x736e42);for(const y of [2.76,4.10])this.fixedBox(g,.13,.08,.084,-.82,y,z,0x434d4d);}
-  for(let i=0;i<(small?2:3);i++){const y=GPU_TOP-.055-i*.31;this.fixedBox(g,.139,.079,1.30,-.8435,y,-.72,i===0?0x919c9f:0x242b2a);this.fixedBox(g,.016,.029,1.20,-.764,y,-.72,0x060a08);this.fixedBox(g,.09,.13,.08,-.80,y,-.03,0x7c8787);}
+  for(const z of b.slots){
+   const y=b.dimmY;
+   this.fixedBox(g,.010,1.34,.073,DIMM_SEAT-.005,y,z,0x151819);
+   for(const offset of [-.028,.028])this.fixedBox(g,.084,1.34,.019,DIMM_SEAT+.042,y,z+offset,0x0a0d0e);
+   this.fixedBox(g,.042,.026,.034,DIMM_SEAT+.021,y-.076,z,0x434d4d);
+   for(const yy of [y-.689,y+.689])this.fixedBox(g,.136,.041,.084,DIMM_SEAT+.066,yy,z,0x434d4d);
+  }
+  const slotStart=PCIE_X16.start-.045;
+  for(const [i,row] of [b.row+1,...b.extra].entries()){
+   const y=GPU_TOP-.055+(2-Math.abs(row))*SLOT_PITCH;
+   const end=row<0?slotStart+.255:PCIE_X16.end+.046,mid=(slotStart+end)/2,width=end-slotStart;
+   const rim=i===0?0x919c9f:0x242b2a;
+   if(i===0){
+    this.fixedBox(g,.038,.079,width,-.894,y,mid,0x141819);
+    for(const sign of [-1,1]){
+     this.fixedBox(g,.109,.023,width,-.8205,y+sign*.028,mid,rim);
+     this.fixedBox(g,.109,.033,.026,-.8205,y,mid+sign*(width/2-.013),rim);
+    }
+    this.fixedBox(g,.109,.033,.022,-.8205,y,PCIE_X16.key,0x242b2a);
+   }else{
+    this.fixedBox(g,.139,.079,width,-.8435,y,mid,rim);
+    this.fixedBox(g,.008,.029,width-.05,-.769,y,mid,0x060a08);
+   }
+   if(row>0)this.fixedBox(g,.069,.093,.081,-.814,y,end+.032,0x7c8787);
+  }
   for(const [y,z] of [[bottom+.31,-1.61],[bottom+.31,-.35]]){
    if(small&&z>-.5)continue;
    this.fixedBox(g,.02,.135,.17,-.901,y,z,0x080d0d);
    for(let k=0;k<6;k++)this.fixedBox(g,.013,.011,.027,-.902,y-.055+k*.022,z-.095,0x979e8c);
   }
-  for(let i=0;i<75;i++){const y=bottom+.12+(i%11)*(small?.10:.15),z=-1.71+Math.floor(i/11)*.28;if(y>=2.65||z>-.13||z<-1.62&&y<bottom+.20)continue;this.fixedBox(g,.025,.026,.048,-.9,y,z,0x655f43);this.fixedBox(g,.029,.018,.016,-.896,y,z+.031,0xa6aaa0);}
-  for(const y of [bottom+.14,2.6,4.12])for(const z of [-1.72,.55]){
-   this.rod(g,[TRAY_X+.0175,y,z],[-.9675,y,z],.035,0x938768);
+  for(let i=0;i<12;i++){
+   const y=bottom+.177+(i%6)*.116,z=i<6?-1.803:front-.473;
+   if(z<-1.73||z>.025&&y<1.726){
+    this.fixedBox(g,.021,.029,.047,-.903,y,z,0x726048);
+    for(const sign of [-1,1])this.fixedBox(g,.023,.029,.011,-.902,y,z+sign*.029,0xa6aaa0);
+   }
+  }
+  for(const [y,z] of b.standOffs){
+   this.rod(g,[TRAY_X+.0175,y,z],[-.935,y,z],.035,0x938768);
    this.screw(g,-.906,y,z,'x',.038);
   }
   // Chassis and card ends of the M.2 slot meet the motherboard and the SSD.
-  const m=M2_MOUNT;
-  this.fixedBox(g,.144,.256,.075,-.842,m.y,m.connectorZ-.018,0x242c29);
+  const m=b.m2;
+  const stop=m.connectorZ-.018*m.direction;
+  this.fixedBox(g,.101,.256,.075,-.8625,m.y,stop,0x242c29);
+  this.fixedBox(g,.011,.256,.075,-.7755,m.y,stop,0x242c29);
+  this.fixedBox(g,.031,.256,.046,-.7965,m.y,stop-.0145*m.direction,0x161b19);
   this.rod(g,[-.913,m.y,m.screwZ],[m.x-.0145,m.y,m.screwZ],.029,0xa1946a);
   // Stacked rear I/O housings span the PCB edge to the metal shield.
-  this.fixedBox(g,.38,1.47,.38,-.725,3.42,-1.94,0x535d60);
+  this.fixedBox(g,.38,1.456,.38,-.725,3.427,-1.94,0x535d60);
   if(aorus){
    this.fixedBox(g,.161,.36,.43,-.8355,2.10,.24,0x242a2d);this.fixedBox(g,.022,.30,.36,-.744,2.10,.24,0x363e42);
    this.text(g,'AORUS',.28,.07,-.731,2.10,.24,[0,Math.PI/2,0],'#a6aaa7');
-   // Third expansion slot is physically x1; the other two retain their full length.
-   this.fixedBox(g,.10,.065,.28,-.83,2.22,-1.23,0x202625);this.fixedBox(g,.012,.022,.23,-.774,2.22,-1.23,0x050807);
-   this.fixedBox(g,.085,.06,.13,-.872,1.98,-.24,0x171d1b);this.screw(g,-.905,1.98,-1.04,'x',.025);
+   this.fixedBox(g,.085,.135,.065,-.872,2.172,-.24,0x171d1b);this.screw(g,-.905,2.172,-1.04,'x',.025);
   }else{
-   const y=small?2.135:1.98;
-   this.fixedBox(g,.148,.34,.385,-.838,y,.205,sink);
-   for(let i=0;i<3;i++)this.fixedBox(g,.020,.019,.322,-.756,y-.135+i*.031,.205,accent);
-   this.text(g,p.brand||'MSI',.30,.09,-.76,y+.045,.205,[0,Math.PI/2,0],pale?'#393a3b':'#c0c5c3');
+   const y=b.hdv?2.123:small?2.135:1.98,chipZ=b.narrow?-.473:.205;
+   this.fixedBox(g,.148,.34,.385,-.838,y,chipZ,sink);
+   for(let i=0;i<3;i++)this.fixedBox(g,.020,.019,.322,-.756,y-.135+i*.031,chipZ,accent);
+   this.text(g,p.brand||'MSI',.30,.09,-.76,y+.045,chipZ,[0,Math.PI/2,0],pale?'#393a3b':'#c0c5c3');
   }
-  const cradle=this.cylinder(g,.108,.038,-.894,Math.max(bottom+.15,1.75),-1.35,0x242b2b);cradle.rotation.z=Math.PI/2;
-  const battery=this.cylinder(g,.095,.024,-.864,Math.max(bottom+.15,1.75),-1.35,0xc4c6c2);battery.rotation.z=Math.PI/2;this.text(g,'CR2032',.14,.035,-.842,Math.max(bottom+.15,1.75),-1.35,[0,Math.PI/2,0],'#444b4c');
-  for(let i=0;i<(p.sataPorts??(p.id==='b650'?4:6));i++){const y=aorus?bottom+.12:Math.max(bottom+.18,1.67)+(i%4)*.109,z=aorus?-.90+i*.19:.46+Math.floor(i/4)*.085;this.fixedBox(g,.15,.08,.077,-.84,y,z,0x181f1f);this.fixedBox(g,.008,.043,.058,-.763,y,z,0x050706);}
+  const [cellY,cellZ]=b.hdv?[2.942,-1.368]:aorus?[3.041,.404]:
+    p.id==='prime-b550m-a'?[2.986,-1.292]:p.id==='b760m-p-ddr4'?[3.625,-1.507]:
+    p.id.includes('vdh')?[2.296,-1.612]:b.narrow?[2.163,-1.298]:
+    small?[2.238,-1.601]:b.row===2?[1.555,.088]:p.socket==='AM4'?[2.074,-.948]:
+    p.id.includes('eagle')?[1.493,.402]:[2.159,-1.202];
+  const cradle=this.cylinder(g,.108,.038,-.894,cellY,cellZ,0x242b2b);cradle.rotation.z=Math.PI/2;
+  const battery=this.cylinder(g,.095,.024,-.864,cellY,cellZ,0xc4c6c2);battery.rotation.z=Math.PI/2;this.text(g,'CR2032',.14,.035,-.842,cellY,cellZ,[0,Math.PI/2,0],'#444b4c');
+  for(const [x,y,z] of sataHeaders(p)){
+   this.fixedBox(g,.051,.149,.106,x,y,z-.053,0x181f1f);
+   this.fixedBox(g,.034,.128,.004,x,y,z+.001,0x050706);
+   this.fixedBox(g,.010,.082,.005,x-.005,y,z+.002,0xb39152);
+  }
   for(const [id,rows,cols] of [['atx',2,12],['eps',2,(p.cpuPowerPinCounts?.[0]||8)/2],['cpuFan',1,4],['pump',1,4],['frontFan',1,4],['rearFan',1,4],['usb3',2,10],['usb2',2,5],['audio',2,5],['panel',2,5]])this.headerSocket(g,id,rows,cols,id==='atx'?.038:.042);
   if((p.epsConnectors??(p.id==='b650'?2:1))>1)this.headerSocket(g,'eps2',2,(p.cpuPowerPinCounts?.[1]||8)/2,.042);if(p.usbCHeader)this.headerSocket(g,'usbC',2,10,.02);
-  this.makeRearIO(g,p);batchSolids(g);return g;
+  this.makeRearIO(g,p);this.mountedPorts=null;batchSolids(g);return g;
  },
- makeRearIO(g,p){
-  const panel=new THREE.Group();g.add(panel);g=panel;panel.scale.y=.86;panel.position.y=.65;
-  // Port counts follow the catalog motherboard; placement remains a schematic.
-  this.fixedBox(g,.52,2.06,.038,-.64,3.39,-2.12,0x3a4246);
-  const x=-.64;
-  if(p.ports?.length){
-   const entries=p.ports.filter(port=>typeof port==='object'&&port.location==='rear'),rows=Math.ceil(entries.reduce((n,port)=>n+(port.count||1),0)/2),spacing=Math.min(.20,1.70/Math.max(1,rows-1));let index=0;
-   for(const port of entries)for(let n=0;n<(port.count||1);n++){const xx=x+(index%2-.5)*.24,yy=4.20-Math.floor(index/2)*spacing;index++;const type=/audio|jack|antenna|wifi|ps2/i.test(port.type)?'round':/lan|ethernet|rj45/i.test(port.type)?'lan':/hdmi|display|dp|vga|dvi/i.test(port.type)?'video':'usb';this.rearPort(g,type,xx,yy,type==='round'?.07:port.type==='spdif'?.09:.17,type==='lan'?.13:.065,0x43535e,port.type); }
-   return;
-  }
-  if(p.id==='b550')this.rearPort(g,'round',x,4.21,.13,.13,0x75638f,'PS/2');
-  else this.text(g,'PRO B650-S WIFI',.32,.05,x,4.29,-2.18,[0,Math.PI,0],'#b3bfc0');
-  for(const [i,label] of ['DP','HDMI'].entries())this.rearPort(g,'video',x,4.03-i*.17,.25,.075,0,label);
-  for(let i=0;i<7;i++){const column=i%2,row=Math.floor(i/2),color=p.id==='b650'?(i<4?0x39799c:0xa6403b):(i<4?0x212726:i<6?0x39799c:0xa6403b);this.rearPort(g,'usb',x+(column-.5)*.25,3.62-row*.16,.16,.08,color);}
-  this.rearPort(g,'usb',x+.12,3.14,.115,.052,0x181d21,'USB-C');
-  this.rearPort(g,'lan',x,2.95,.17,.16,0,'LAN');
-  for(let i=0;i<6;i++)this.rearPort(g,'round',x-.11+(i%2)*.22,2.75-Math.floor(i/2)*.12,.074,.074,[0x577ab5,0x353a3d,0x7aad72,0xc9bd97,0xc26d76,0xa58854][i]);
-  if(p.id==='b650')for(const xx of [x-.11,x+.11]){this.rearPort(g,'round',xx,2.36,.060,.06,0xa6965a);this.text(g,'Wi-Fi',.16,.047,xx,2.29,-2.19,[0,Math.PI,0],'#b9b4a1');}
-  this.fixedBox(g,.05,.035,.025,-.44,4.24,-2.17,0x929a9c);this.text(g,'FLASH BIOS',.25,.045,-.61,4.4,-2.17,[0,Math.PI,0],'#b1babb');
- },
+ makeRearIO,
  makeCPU(p){
-  const g=new THREE.Group(),intel=p.brand==='Intel',height=intel?.62:.49;
-  this.box(g,.045,height,.49,-.747,3.44,-.55,intel?0x18524d:0x294234);
+  const c=CPU_CENTER,g=new THREE.Group(),intel=p.brand==='Intel',height=intel?.45:.40;
+  const {dy,dz}=boardLayout(resolve(this.currentBuild||{}).motherboard);
+  g.position.set(0,dy,dz);
+  this.box(g,.023,height,intel?.375:.40,-.8715,3.44,-.55,intel?0x18524d:0x294234);
   if(p.socket==='AM5'){
    const outline=new THREE.Shape();
    for(let i=0;i<4;i++){
@@ -294,83 +402,125 @@ export const modelMethods={
     }
     for(const u of [-.106,.106])for(const v of [.175,.199]){
      const x=u*Math.cos(angle)-v*Math.sin(angle),y=u*Math.sin(angle)+v*Math.cos(angle);
-     this.fixedBox(g,.010,.015,.015,-.720,3.44+y,-.55-x,0xc3b485);
+     this.fixedBox(g,.010,.015,.015,-.857,3.44+y,-.55-x,0xc3b485);
     }
    }
    outline.closePath();
-   const lid=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.027,bevelThickness:.002,bevelSize:.003,bevelSegments:1}),material(0xb9bebe,.4,.27));
-   lid.rotation.y=Math.PI/2;lid.position.set(-.725,3.44,-.55);lid.castShadow=true;lid.receiveShadow=true;g.add(lid);
-  }else this.box(g,.04,height-.065,.405,-.716,3.44,-.55,0xb9bebe,.27);
-  for(const y of [3.44-height/2,3.44+height/2])for(let i=0;i<9;i++)this.box(g,.009,.018,.014,-.721,y,-.74+i*.047,0x9b8c50);
-  this.text(g,p.brand,.19,.060,-.694,3.56,-.55,[0,Math.PI/2,0],'#333b39');this.text(g,p.short,.36,.08,-.694,3.45,-.55,[0,Math.PI/2,0],'#313b3a');this.text(g,p.socket,.27,.028,-.694,3.36,-.55,[0,Math.PI/2,0],'#596361');
+   const lid=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.030,bevelThickness:.002,bevelSize:.003,bevelSegments:1}),material(0xb9bebe,.4,.27));
+   lid.rotation.y=Math.PI/2;lid.scale.set(.84,.84,1);lid.position.set(CPU_CENTER.x-.032,3.44,-.55);lid.castShadow=true;lid.receiveShadow=true;g.add(lid);
+  }else this.box(g,.034,height-.052,intel?.33:.367,CPU_CENTER.x-.017,3.44,-.55,0xb9bebe,.27);
+  for(const y of [3.44-height/2,3.44+height/2])for(let i=0;i<9;i++)this.box(g,.009,.010,.008,-.857,y,-.706+i*.039,0x9b8c50);
+  processorEtch(g,p,[c.x,c.y,c.z]);
+  this.fixedBox(g,.004,.028,.028,-.857,3.44-height/2+.021,-.711,0xc0ad67);
   batchSolids(g);return g;
  },
  makeRAM(p){
-  const g=new THREE.Group(),height=(p.height||34)/100,edge=-.84+height,center=-.84+height/2;
-  const bare=p.heatspreader===false||/^mem-(ntbs|ks|kvr|psd|dgm|au)/.test(p.id);
-  const green=/^mem-(kvr|psd4[48]g)/.test(p.id),white=/-dtwh|wh$/.test(p.id);
+  const g=new THREE.Group(),layout=boardLayout(resolve(this.currentBuild||{}).motherboard),height=dimmHeight(p)/100,edge=DIMM_SEAT+height,center=DIMM_SEAT+height/2,inkX=center+.032;
+  const bare=p.heatspreader===false||p.id.startsWith('patriot-')||/^mem-(ntbs|ks|kvr|psd|dgm|au)/.test(p.id);
+  const green=p.id==='crucial-basic-4-2666'||/^mem-(kvr|psd4[48]g)/.test(p.id),white=/-dtwh|wh$/.test(p.id);
   const silver=/silver/i.test(p.name)||/^(mem-(kf432c16rb|pvs)|viper-steel)/.test(p.id);
   const rgb=/RGB/i.test(p.name)||/-(dtlabr|dclar)/.test(p.id);
-  const brand=p.brand==='Kingston'?'FURY':p.brand==='ADATA'?'XPG':/viper/i.test(p.name)?'VIPER':p.brand;
-  for(let i=0;i<p.modules;i++){const z=p.modules>2?.03+i*.15:.18+i*.30;
-   const board=this.box(g,height,1.29,.045,center,3.43,z,bare?0x1c2323:0x17231c);
+  const type=p.brand==='Kingston'?'fury':p.brand==='ADATA'?'xpg':/viper/i.test(p.name)?'viper':'signature';
+  const width=(p.width||(/^(pv)/i.test(p.sku)?7:8))/100;
+  for(const z of dimmPositions(resolve(this.currentBuild||{}).motherboard,p.modules)){
+   const inset=bare?0:.028;
+   const board=this.box(g,height-.059-inset,1.333,.019,center+.0295-inset/2,3.43,z,bare?0x1c2323:0x17231c);
    if(green)board.material.color.set(0x225838);
-   for(let j=0;j<30;j++)this.box(g,.059,.018,.048,-.83,2.84+j*.038,z,0xb5a661);
+   for(const [start,end] of [[2.793,3.333],[3.375,4.067]]){
+    this.fixedBox(g,.059,end-start,.019,DIMM_SEAT+.0295,(start+end)/2,z,0x273c2c);
+    this.fixedBox(g,.041,end-start-.01,.021,DIMM_SEAT+.028,(start+end)/2,z,0xa48c44);
+   }
    if(bare){
-    for(let j=0;j<8;j++)this.fixedBox(g,.16,.108,.020,center,2.90+j*.151,z+.032,0x0b1010);
-    this.label(g,p,.49,.185,center,3.74,z+.045,[0,0,-Math.PI/2],true);
+    for(let j=0;j<8;j++)this.fixedBox(g,.16,.108,.020,inkX,2.90+j*.151,z+.0195,0x0b1010);
+    this.label(g,p,.49,.165,inkX,3.74,z+.0315,[0,0,-Math.PI/2],true);
    }else{
     const paint=white?0xe2e4e6:silver?0x979e9f:0x22272b,ink=white||silver?'#21282d':'#d9dcde';
-    this.fixedBox(g,height-.055,1.27,.087,center+.019,3.43,z,paint);
-    for(const sign of [-1,1])for(let n=0;n<3;n++){
-     const bar=this.box(g,height*.61,.038,.010,center+.034,3.43+sign*(.39+n*.077),z+.046,white?0xbcc4cc:silver?0x3c4447:0x3c4144);
-     bar.rotation.z=sign*.39;
+    this.fixedBox(g,height-.117,1.27,width,center+.0335,3.43,z,paint);
+    if(rgb)this.lightStrip(g,.034,1.24,width-.009,edge-.017,3.43,z);
+    else if(type==='xpg')this.fixedBox(g,.031,1.231,width-.008,edge-.0155,3.43,z,paint);
+    else {
+     const tabs=type==='viper'?13:type==='signature'?10:8,step=1.228/tabs;
+     for(let j=0;j<tabs;j++)this.fixedBox(g,.031,step*.68,width-.004,edge-.0155,3.43+(j-(tabs-1)/2)*step,z,paint);
     }
-    if(rgb)this.lightStrip(g,.034,1.24,.069,edge-.002,3.43,z);
-    else for(let j=0;j<8;j++)this.fixedBox(g,.031,.090,.079,edge-.004,2.91+j*.147,z,paint);
-    this.text(g,brand,.44,.144,center+.042,3.43,z+.046,[0,0,-Math.PI/2],ink);
-    this.text(g,p.memory,.216,.038,center-.049,3.43,z+.046,[0,0,-Math.PI/2],ink);
+    dimmPrint(g,p,center+.0335,z+width/2+.001,height,{type,ink,base:paint});
    }
-  }batchSolids(g);return g;
+  }
+  g.position.y=layout.dimmY-3.43;batchSolids(g);return g;
  },
  makeGPU(p){const g=makeDetailedGPU.call(this,p);batchSolids(g);return g;},
  makeCooler(p){const g=(p.type==='aio'?makeAIO:makeTowerCooler).call(this,p);batchSolids(g);return g;},
+ makeSATA(p){
+  const g=new THREE.Group(),{x,y,z,length,width,thickness}=SATA_MOUNT;
+  const silver=p.id==='cbr-bs24b-128',shell=silver?0x34383b:0x151b20;
+  const mount=TRAY_X-.0175-(x+thickness/2);
+  this.fixedBox(g,mount,length-.06,width+.055,TRAY_X-.0175-mount/2,y,z,0x353c3e);
+  this.fixedBox(g,thickness,length-.035,width,x,y+.0175,z,shell);
+  this.fixedBox(g,thickness-.008,.034,width-.40,x,y-.482,z+.20,shell);
+  this.label(g,p,.58,.47,x-thickness/2-.002,y+.055,z,[0,-Math.PI/2,0],silver,silver?'#ededec':'#1179b0');
+  for(const dz of [-.30,.30])for(const dy of [-.36,.40]){
+   const bolt=this.cylinder(g,.022,.010,x-thickness/2-.003,y+dy,z+dz,0x939c9e);
+   bolt.rotation.z=Math.PI/2;
+   this.fixedBox(g,.003,.006,.026,x-thickness/2-.009,y+dy,z+dz,0x373c40);
+  }
+  for(const [dz,width,pins] of [[-.137,.132,7],[.065,.205,15]]){
+   const cy=y-length/2+.018;
+   this.fixedBox(g,.046,.039,width,x,cy,z+dz,0x161b1f);
+   this.fixedBox(g,.032,.006,width-.017,x,cy-.018,z+dz,0x0b0c0d);
+   for(let i=0;i<pins;i++)this.fixedBox(g,.013,.008,.007,x,cy-.0205,z+dz+(i-(pins-1)/2)*.012,0xc3aa66);
+  }
+  batchSolids(g);return g;
+ },
  makeStorage(p){
-  const g=new THREE.Group(),m=M2_MOUNT,blue=/^nv[23]|ssd-snv/.test(p.id);
-  const board=this.box(g,.029,.22,m.screwZ-m.connectorZ,m.x,m.y,(m.connectorZ+m.screwZ)/2,0x1d3026);
+  if(p.sata)return this.makeSATA(p);
+  const g=new THREE.Group(),m=boardLayout(resolve(this.currentBuild||{}).motherboard).m2,blue=/^nv[23]|ssd-snv/.test(p.id);
+  const board=this.box(g,.029,.22,Math.abs(m.screwZ-m.connectorZ),m.x,m.y,(m.connectorZ+m.screwZ)/2,0x1d3026);
   board.material.color.set(blue?0x274670:0x1e2224);
-  for(let i=0;i<3;i++)this.box(g,.022,.16,.17,-.771,2.62,-1.15+i*.23,0x121819);
+  for(let i=0;i<3;i++)this.box(g,.022,.16,.17,m.x+.026,m.y,m.connectorZ+(.15+i*.23)*m.direction,0x121819);
   const light=blue||/agammixs(60|70)|sleg-860|smar-980|p320|p300|r3mp30|aleg-960m-1t|agi1t/.test(p.id);
   const tone=/sleg-860/.test(p.id)?'#bdab93':/aleg-710|nx-1tb/.test(p.id)?'#214478':/sleg-900/.test(p.id)?'#504638':null;
   const stripe=/^(980|990)|mz-v9|nv2000|vp4300/.test(p.id)?0xd03e3b:/nv3000|nv7000/.test(p.id)?0x477aaa:
    /^ssd-ap/.test(p.id)?0x4eab62:/hsa4300|aleg-960m-2/.test(p.id)?0xba9852:blue?0x28528b:null;
-  this.label(g,p,.65,.19,-.757,2.62,-.92,[0,Math.PI/2,0],light,tone);
-  if(stripe)this.fixedBox(g,.003,.18,.027,-.755,2.62,-1.219,stripe);
-  for(let i=0;i<9;i++)this.box(g,.035,.012,.035,-.787,2.536+i*.020,-1.301,0xb4a168);
+  this.label(g,p,.65,.19,m.x+.040,m.y,m.connectorZ+.38*m.direction,[0,Math.PI/2,0],light,tone);
+  if(stripe)this.fixedBox(g,.003,.18,.027,m.x+.042,m.y,m.connectorZ+.081*m.direction,stripe);
+  for(let i=0;i<9;i++)this.box(g,.003,.012,.033,m.x+.016,m.y-.084+i*.020,m.connectorZ+.036*m.direction,0xb4a168);
   this.screw(g,m.x+.021,m.y,m.screwZ,'x',.027);batchSolids(g);return g;
  },
  makePSU(p){
-  const g=new THREE.Group(),front=psuFront(p),length=front-PSU_REAR,center=(front+PSU_REAR)/2;this.box(g,1.46,.68,length,.10,.72,center,0x151c20);
-  this.label(g,p,Math.min(1.16,length-.12),.46,.832,.75,center);this.text(g,(p.certification||p.efficiency||'80 PLUS')+' / '+p.watts+' W',.91,.047,.834,.46,center,[0,Math.PI/2,0],'#8a8e78');
+  const g=new THREE.Group(),front=psuFront(p),length=front-PSU_REAR,center=(front+PSU_REAR)/2;
+  const frame=caseLayout(resolve(this.currentBuild||{}).case),cy=psuCenterY(frame);
+  this.box(g,1.5,.86,length,PSU_CENTER_X,cy,center,0x151c20);
+  const fittings=new THREE.Group();fittings.position.set(PSU_CENTER_X-.10,cy-.72,0);g.add(fittings);
+  this.psuFittings(fittings,p,front,length,center);
+  batchSolids(g);return g;
+ },
+ psuFittings(g,p,front,length,center){
+  this.label(g,p,Math.min(1.16,length-.12),.46,.852,.75,center);this.text(g,(p.certification||p.efficiency||'80 PLUS')+' / '+p.watts+' W',.91,.047,.854,.404,center,[0,Math.PI/2,0],'#8a8e78');
   // IEC C14 inlet, rocker switch and rear exhaust grille.
   this.box(g,.36,.24,.055,.48,.72,-2.12,0x343d41);this.box(g,.29,.18,.062,.48,.72,-2.135,0x060a0b);
   for(const [x,y] of [[.40,.68],[.56,.68],[.48,.77]])this.box(g,.018,.051,.072,x,y,-2.154,0xa6aa9d);
   this.box(g,.11,.15,.042,.18,.73,-2.146,0x080c0e);this.text(g,'I  O',.10,.047,.18,.74,-2.174,[0,Math.PI,0],'#d1d6d2');
   for(let i=0;i<11;i++)for(let j=0;j<5;j++)this.box(g,.029,.028,.007,-.57+i*.046,.52+j*.083,PSU_REAR-.007,0x020708);
   for(const x of [-.58,.76])for(const y of [.44,.99])this.screw(g,x,y,PSU_REAR-.009,'z',.026);
-  const radius=.474;
-  this.cylinder(g,radius,.009,.10,.378,center,0x070b0d);
-  for(let i=-12;i<=12;i++){
-   const dz=i*radius/13;
-   this.fixedBox(g,2*Math.sqrt(radius*radius-dz*dz),.013,.018,.10,.370,center+dz,0x343a3d);
+  const radius=Math.min(.642,(p.fanSizeMm||120)*.00474,length/2-.062);
+  const square=p.name.startsWith('DeepCool'),bars=p.name.startsWith('ExeGate')?16:12;
+  if(square)this.fixedBox(g,2*radius,.006,2*radius,.10,.288,center,0x070b0d);
+  else this.cylinder(g,radius,.006,.10,.288,center,0x070b0d);
+  for(let i=-bars;i<=bars;i++){
+   const dz=i*radius/(bars+1);
+   this.fixedBox(g,2*(square?radius:Math.sqrt(radius*radius-dz*dz)),.006,.013,.10,.283,center+dz,0x41494b);
+   if(square)this.fixedBox(g,.013,.005,2*radius,.10+dz,.279,center,0x353c3e);
   }
-  this.cylinder(g,.120,.021,.10,.359,center,p.id==='ai1300p'?0x9a7946:0x20262b);
-  this.text(g,p.brand||p.name.split(' ')[0],.18,.047,.10,.345,center,[Math.PI/2,0,0],'#c4cbcc');
+  this.cylinder(g,.125,.013,.10,.279,center,p.id==='ai1300p'?0x9a7946:0x20262b);
+  this.text(g,p.brand||p.name.split(' ')[0],.19,.059,.10,.2715,center,[Math.PI/2,0,0],square?'#4edccc':'#c4cbcc');
   if(p.modular||p.id==='a850'){
    for(let i=0;i<7;i++){const x=-.42+(i%4)*.30,y=.61+Math.floor(i/4)*.22;this.box(g,.22,.13,.055,x,y,front+.012,0x303a3d);this.box(g,.17,.08,.012,x,y,front+.043,0x020606);for(let j=0;j<4;j++)this.box(g,.017,.012,.015,x-.058+j*.04,y,front+.05,0x998d61);}
    this.text(g,'MB / CPU / PCIe',1.18,.08,.08,.97,front+.052,[0,0,0],'#9caaaa');
    if(p.connector16pin){this.box(g,.18,.073,.036,.50,.84,front+.018,0x080d0e);for(let i=0;i<6;i++)this.box(g,.010,.011,.013,.443+i*.023,.84,front+.046,0xa59966);this.text(g,'16 PIN',.22,.037,.50,.905,front+.047,[0,0,0],'#a8b1aa');}
-  }else{this.box(g,.22,.20,.06,.31,.72,front+.025,0x070b0b);}
-  batchSolids(g);return g;
+  }else{
+   this.box(g,.33,.32,.06,.31,.72,front+.025,0x070b0b);
+   const gland=new THREE.Mesh(new THREE.TorusGeometry(.145,.016,5,20),material(0x272e31,.1,.76));
+   gland.position.set(.31,.72,front+.052);g.add(gland);
+  }
+  batchSolids(g);
  }
 };

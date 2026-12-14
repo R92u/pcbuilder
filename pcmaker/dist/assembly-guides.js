@@ -1,7 +1,7 @@
 import {reducedMotion} from './motion-preference.js';
 import {createComponentOutline} from './component-outline.js';
 import * as THREE from 'three';
-import {CPU_CENTER,GPU_TOP,caseLayout} from './layout.js';
+import {CPU_CENTER,GPU_TOP,caseLayout,boardLayout,DIMM_SEAT,dimmPositions,SATA_MOUNT,PSU_CENTER_X,psuCenterY,gpuLayout} from './layout.js';
 
 const layouts={
  motherboard:[[-.925,2.86,-.62],[.06,2.70,2.42]],
@@ -23,7 +23,7 @@ export function createAssemblyGuides(root,container){
    lines.push(...edges.attributes.position.array);edges.dispose();geometry.dispose();
   };
   box(size);
-  if(key==='ram')box(size,[0,0,.30]);
+  if(key==='ram')box(size,[0,0,.208]);
   if(key==='motherboard'){
    box([.08,.94,.21],[.07,.60,-.91]);
    for(const y of [-.50,-.80])box([.07,.055,.99],[.06,y,-.18]);
@@ -51,8 +51,20 @@ export function createAssemblyGuides(root,container){
   setBuild(value,parts,groups){
    build=value;componentGroups=groups;updateOutline();
    const frame=caseLayout(parts.case,parts.gpu,parts.cooler);
-   meshes.case.position.set((frame.side+frame.back)/2,2.38,frame.centerZ);
-   meshes.case.scale.set(frame.side-frame.back,4.65,frame.depth);
+   const b=boardLayout(parts.motherboard),dimms=dimmPositions(parts.motherboard,2);
+   meshes.case.position.set((frame.side+frame.back)/2,(frame.feet+frame.roof)/2,frame.centerZ);
+   meshes.case.scale.set(frame.side-frame.back,frame.roof-frame.feet,frame.depth);
+   meshes.motherboard.position.set(-.925,b.cy,b.cz);
+   meshes.motherboard.scale.set(1,b.h/2.70,b.w/2.42);
+   for(const key of ['cpu','cooler'])meshes[key].position.set(layouts[key][0][0],CPU_CENTER.y+b.dy,CPU_CENTER.z+b.dz);
+   meshes.ram.position.set(DIMM_SEAT+.19,b.dimmY,dimms[0]);meshes.ram.scale.z=(dimms[1]-dimms[0])/.208;
+   const {x,y,z}=SATA_MOUNT,m=b.m2;
+   meshes.storage.position.set(...(parts.storage?.sata?[x,y,z]:[m.x,m.y,(m.screwZ+m.connectorZ)/2]));
+   meshes.psu.position.set(PSU_CENTER_X,psuCenterY(frame),-1.42);
+   if(parts.gpu){
+    const c=gpuLayout(parts.gpu,parts.motherboard);
+    meshes.gpu.position.set(c.edgeX-c.width/2,c.top-c.thickness/2,(c.rear+c.end)/2);
+   }else meshes.gpu.position.set(layouts.gpu[0][0],gpuLayout({},parts.motherboard).top-.22,layouts.gpu[0][2]);
   },
   select(key,text){selected=key;updateOutline();label.textContent=text||'';label.hidden=!key;},
   frame(time,camera,width,height){

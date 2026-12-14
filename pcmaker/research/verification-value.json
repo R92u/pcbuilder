@@ -1,0 +1,421 @@
+{
+  "items": {
+    "amd-athlon-200ge": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.amd.com/en/support/downloads/drivers.html/processors/athlon/athlon-200-series/amd-athlon-200ge.html",
+        "https://tyva.arsplus.ru/catalog/protsessory/protsessor_amd_athlon_200ge_oem_s_am4_yader_2_potokov_4_3_2ghz_l2_1mb_l3_4_mb_vga_radeon_vega_3_tdp_/"
+      ],
+      "values": {
+        "socket": "AM4",
+        "memory": "DDR4",
+        "cores": 2,
+        "threads": 4,
+        "tdp": 35,
+        "baseGHz": 3.2,
+        "boostGHz": 3.2,
+        "cacheMB": 4,
+        "integratedGraphics": true,
+        "tmax": 95
+      },
+      "assumptions": [
+        "Пиковая мощность для симуляции оценена по классу TDP."
+      ],
+      "limitations": []
+    },
+    "amd-athlon-3000g": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.amd.com/en/support/downloads/drivers.html/processors/athlon/athlon-3000-series/amd-athlon-3000g.html",
+        "https://www.regard.ru/product/343790/processor-amd-athlon-3000g-oem"
+      ],
+      "values": {
+        "socket": "AM4",
+        "memory": "DDR4",
+        "cores": 2,
+        "threads": 4,
+        "tdp": 35,
+        "baseGHz": 3.5,
+        "boostGHz": 3.5,
+        "cacheMB": 4,
+        "integratedGraphics": true,
+        "tmax": 95
+      },
+      "assumptions": [
+        "Пиковая мощность для симуляции оценена по классу TDP."
+      ],
+      "limitations": []
+    },
+    "r3-1200-af": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://mxt.su/komplektuyushhie-dlya-pk/processori/YD1200BBM4KAF",
+        "https://new.reset-shop.ru/product/protsessor-am4-ryzen-3-1200-3-1-ggts-8mb-oem-yd1200bbm4kaf/",
+        "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-1000-series/amd-ryzen-3-1200.html",
+        "https://www.asrock.com/support/cpu.asp?s=AM4&u=650"
+      ],
+      "values": {
+        "socket": "AM4",
+        "memory": "DDR4",
+        "cores": 4,
+        "threads": 4,
+        "tdp": 65,
+        "baseGHz": 3.1,
+        "boostGHz": 3.4,
+        "cacheMB": 8,
+        "integratedGraphics": false,
+        "tmax": 95
+      },
+      "assumptions": [
+        "Пиковая мощность для симуляции оценена по классу TDP."
+      ],
+      "limitations": []
+    },
+    "a320m-hdv-r4": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.asrock.com/mb/AMD/A320M-HDV%20R4.0/index.asp",
+        "https://download.asrock.com/Manual/A320M-HDV%20R4.0.pdf"
+      ],
+      "values": {
+        "socket": "AM4",
+        "chipset": "AMD A320",
+        "memory": "DDR4",
+        "form": "Micro-ATX",
+        "slots": 2,
+        "maxRam": 32,
+        "m2": true,
+        "m2Slots": 1,
+        "sataPorts": 4,
+        "cpuPowerPinCounts": [
+          4
+        ],
+        "usbCHeader": false,
+        "systemFanHeaders": 2,
+        "wifi": false
+      },
+      "assumptions": [],
+      "limitations": [
+        "Поддержка конкретной ревизии процессора зависит от версии BIOS."
+      ]
+    },
+    "b450m-hdv-r4": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.asrock.com/mb/AMD/B450M-HDV%20R4.0/index.asp",
+        "https://download.asrock.com/Manual/B450M-HDV%20R4.0.pdf"
+      ],
+      "values": {
+        "socket": "AM4",
+        "chipset": "AMD B450",
+        "memory": "DDR4",
+        "form": "Micro-ATX",
+        "slots": 2,
+        "maxRam": 64,
+        "m2": true,
+        "m2Slots": 1,
+        "sataPorts": 4,
+        "cpuPowerPinCounts": [
+          4
+        ],
+        "usbCHeader": false,
+        "systemFanHeaders": 2,
+        "wifi": false
+      },
+      "assumptions": [],
+      "limitations": [
+        "Поддержка конкретной ревизии процессора зависит от версии BIOS."
+      ]
+    },
+    "gt610-afox-2gb": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/vga_cards/videokarta_afox_nvidia_geforce_gt_610_ddr3_2gb_af610_2048d3l8/",
+        "https://digitik.ru/catalog/komlektuyushchie/videokarty/2761177/",
+        "https://www.compday.ru/komplektuyuszie/videokarty/620131.htm"
+      ],
+      "values": {
+        "vram": 2,
+        "vramType": "DDR3",
+        "length": 164,
+        "width": 70,
+        "thickness": 22,
+        "connectors": 0,
+        "busBits": 64,
+        "boostMHz": 810
+      },
+      "assumptions": [
+        "Термопорог в симуляции условный."
+      ],
+      "limitations": [
+        "Исполнение кулера и размеры могут отличаться у других ревизий AFOX."
+      ]
+    },
+    "gt710-afox-1gb": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.kns.ru/product/videokarta-afox-nvidia-geforce-gt710-1024mb-af710-1024d3l5/characteristics/",
+        "https://b2b.coxo.ru/product/72799/"
+      ],
+      "values": {
+        "vram": 1,
+        "vramType": "DDR3",
+        "length": 146,
+        "width": 70,
+        "thickness": 20,
+        "connectors": 0,
+        "busBits": 64,
+        "boostMHz": 954
+      },
+      "assumptions": [
+        "Термопорог в симуляции условный."
+      ],
+      "limitations": [
+        "Исполнение кулера и размеры могут отличаться у других ревизий AFOX."
+      ]
+    },
+    "amd-r7-4-2666": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/memory_ram/modul_pamyati_amd_radeon_r7_performance_series_4gb_dimm_ddr4_2666mhz_r744g2606u1s_uo/",
+        "https://pcmarkt.ru/product/pamyat-ddr4-4gb-2666-amd-radeon-r7-performance-r744g2606u1s-uo/"
+      ],
+      "values": {
+        "memory": "DDR4",
+        "capacity": 4,
+        "modules": 1,
+        "speed": 2666,
+        "cl": 16,
+        "voltage": 1.2
+      },
+      "assumptions": [
+        "Для построения модели принят типовой размер полноразмерного DIMM."
+      ],
+      "limitations": []
+    },
+    "crucial-basic-4-2666": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/memory_ram/modul_pamyati_crucial_basics_4_gb_dimm_ddr4_2666_mgts_cb4gu2666/"
+      ],
+      "values": {
+        "memory": "DDR4",
+        "capacity": 4,
+        "modules": 1,
+        "speed": 2666,
+        "cl": 19,
+        "voltage": 1.2
+      },
+      "assumptions": [
+        "Для построения модели принят типовой размер полноразмерного DIMM."
+      ],
+      "limitations": []
+    },
+    "cbr-bs24b-128": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/ssd/disk_ssd_cbr_base_2_5_128_gb_sata_ssd_128gb_2_5_bs24b/properties/"
+      ],
+      "values": {
+        "capacity": 128,
+        "interface": "SATA III",
+        "form": "2,5″",
+        "readMBs": 550,
+        "writeMBs": 500
+      },
+      "assumptions": [
+        "Мощность в симуляции оценочная. Габариты соответствуют типоразмеру накопителя."
+      ],
+      "limitations": []
+    },
+    "netac-sa500-120": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.netac.com/index.php/index/show?catname=indm2ngff&id=152&lang=en",
+        "https://www.kns.ru/product/ssd-disk-netac-sa500-120gb-nt01sa500-120-s3x/"
+      ],
+      "values": {
+        "capacity": 120,
+        "interface": "SATA III",
+        "form": "2,5″",
+        "readMBs": 500,
+        "writeMBs": 400
+      },
+      "assumptions": [
+        "Мощность в симуляции оценочная. Габариты соответствуют типоразмеру накопителя."
+      ],
+      "limitations": []
+    },
+    "kingspec-ne-128": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.kingspec.com/product/m2-nvme-pcie-gen3-ssd-ne-2280mm.html",
+        "https://andpro.ru/catalog/computer_hardware/ssd/disk_ssd_kingspec_ne_128_2280_m_2_2280_128_gb_pcie_3_0_nvme_x4_ne_128_2280/"
+      ],
+      "values": {
+        "capacity": 128,
+        "interface": "M.2 NVMe",
+        "form": "M.2 2280",
+        "readMBs": 1800,
+        "writeMBs": 600
+      },
+      "assumptions": [
+        "Мощность в симуляции оценочная. Габариты соответствуют типоразмеру накопителя."
+      ],
+      "limitations": []
+    },
+    "id-cooling-dk01s": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.idcooling.com/product/detail?id=2"
+      ],
+      "values": {
+        "height": 43,
+        "dimensions": [
+          111,
+          102,
+          43
+        ],
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1200",
+          "LGA1151",
+          "LGA1150",
+          "LGA1155"
+        ],
+        "fanSizeMm": 80,
+        "maxRpm": 2200,
+        "fanAirflowCFM": 28.7
+      },
+      "assumptions": [
+        "Эффективность охлаждения оценена для учебной модели."
+      ],
+      "limitations": [
+        "В отдельных поставках набор креплений отличается."
+      ]
+    },
+    "gamma-archer": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://global.deepcool.com/products/Cooling/cpuaircoolers/2021/14438.shtml"
+      ],
+      "values": {
+        "height": 65.5,
+        "dimensions": [
+          124,
+          121,
+          65.5
+        ],
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1200",
+          "LGA1151",
+          "LGA1150",
+          "LGA1155"
+        ],
+        "fanSizeMm": 120,
+        "maxRpm": 1600,
+        "fanAirflowCFM": 54.25
+      },
+      "assumptions": [
+        "Эффективность охлаждения оценена для учебной модели."
+      ],
+      "limitations": [
+        "В отдельных поставках набор креплений отличается."
+      ]
+    },
+    "exegate-400ppe": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_400ppe_atx_80_plus_400_vt_ex260638rus_pc/"
+      ],
+      "values": {
+        "watts": 400,
+        "form": "ATX",
+        "fanSizeMm": 120,
+        "connectors": 1,
+        "sataConnectors": 5,
+        "epsConnectors": 1
+      },
+      "assumptions": [],
+      "limitations": [
+        "Разъёмы у версии OEM могут отличаться."
+      ]
+    },
+    "exegate-450pph-lt": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_450pph_lt_atx_80_plus_450_vt_ex292150rus/"
+      ],
+      "values": {
+        "watts": 450,
+        "form": "ATX",
+        "fanSizeMm": 120,
+        "connectors": 2,
+        "sataConnectors": 5,
+        "epsConnectors": 1
+      },
+      "assumptions": [],
+      "limitations": [
+        "Разъёмы у версии OEM могут отличаться."
+      ]
+    },
+    "matrexx30": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://global.deepcool.com/products/Cases/2021/11958.shtml"
+      ],
+      "values": {
+        "forms": [
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "dimensions": [
+          405.8,
+          193,
+          378.2
+        ],
+        "gpuLimit": 250,
+        "coolerLimit": 151,
+        "psuLimit": 170,
+        "frontFanCount": 0,
+        "rearFanCount": 1,
+        "expansionSlots": 4,
+        "usbA": 1,
+        "usb2": 1
+      },
+      "assumptions": [],
+      "limitations": []
+    },
+    "zalman-s2-tg": {
+      "checkedAt": "2026-12-14",
+      "sources": [
+        "https://www.zalman.com/US/Product/ProductDetail.do?productSeq=1051"
+      ],
+      "values": {
+        "forms": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "dimensions": [
+          424,
+          196,
+          462
+        ],
+        "gpuLimit": 330,
+        "coolerLimit": 156,
+        "psuLimit": 180,
+        "frontFanCount": 2,
+        "rearFanCount": 1,
+        "expansionSlots": 7,
+        "usbA": 1,
+        "usb2": 2
+      },
+      "assumptions": [],
+      "limitations": []
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import {aioMount} from './aio.js';
 import {coolingAnalysis} from './cooling.js';
+import {graphicsRow} from './board-mounts.js';
+import {gpuSlots} from './layout.js';
 import {categories,resolve} from './catalog.js';
 import {priceTotals} from './money.js';
 import {priceQuality} from './price-quality.js';
@@ -7,12 +9,18 @@ export function compatibility(build) {
  const p=resolve(build), errors=[],warnings=[];
  const add=(code,text,parts)=>errors.push({code,text,parts});
  if(p.cpu&&p.motherboard&&p.cpu.socket!==p.motherboard.socket)add('socket',`Процессору нужен сокет ${p.cpu.socket}, а у платы — ${p.motherboard.socket}.`,['cpu','motherboard']);
+ if(p.cpu?.legacyAM4&&p.motherboard?.socket==='AM4'&&!p.motherboard.legacyAM4)add('cpu-generation','Для этого процессора выбери плату с поддержкой его поколения, например ASRock A320M-HDV R4.0 или B450M-HDV R4.0.',['cpu','motherboard']);
+ if(p.storage?.sata&&p.motherboard?.sataPorts===0)add('sata-port','Нет свободного порта SATA для SSD.',['storage','motherboard']);
+ if(p.storage?.sata&&p.psu?.sataConnectors===0)add('sata-power','SSD нужен кабель питания SATA.',['storage','psu']);
+ if(p.storage&&!p.storage.sata&&p.motherboard?.m2===false)add('m2-port','На этой плате нет подходящего слота M.2.',['storage','motherboard']);
  if(p.ram&&p.motherboard&&p.ram.memory!==p.motherboard.memory)add('memory',`Память ${p.ram.memory} не подходит к слотам ${p.motherboard.memory} на этой плате.`,['ram','motherboard']);
  if(p.ram&&p.cpu&&!([p.cpu.memory].flat()).includes(p.ram.memory))add('cpu-memory',`Контроллер памяти ${p.cpu.short} рассчитан на ${p.cpu.memory}.`,['ram','cpu']);
  if(p.ram&&p.motherboard&&(p.ram.capacity>p.motherboard.maxRam||p.ram.modules>p.motherboard.slots))add('ram-capacity','Превышено число слотов или поддерживаемый объём памяти.',['ram','motherboard']);
  if(p.motherboard&&p.case&&!p.case.forms.includes(p.motherboard.form))add('board-size','Формат платы не поддерживается корпусом.',['motherboard','case']);
  if(p.gpu&&p.case&&p.gpu.length>p.case.gpuLimit)add('gpu-size',`Видеокарта длиной ${p.gpu.length} мм превышает лимит корпуса ${p.case.gpuLimit} мм.`,['gpu','case']);
+ if(p.motherboard&&p.gpu&&p.case?.expansionSlots&&graphicsRow(p.motherboard)+gpuSlots(p.gpu)>p.case.expansionSlots)add('gpu-slots','В корпусе не хватает задних слотов под видеокарту на выбранной плате.',['gpu','motherboard','case']);
  if(p.cooler&&p.cpu&&!p.cooler.sockets.includes(p.cpu.socket))add('cooler-socket','Крепление кулера не подходит к сокету процессора.',['cooler','cpu']);
+ if(p.cooler?.maxTdp&&p.cpu?.tdp>p.cooler.maxTdp)add('cooler-tdp','Кулер рассчитан на '+p.cooler.maxTdp+' Вт, TDP процессора — '+p.cpu.tdp+' Вт.',['cooler','cpu']);
  if(p.cooler&&p.case&&p.cooler.height>p.case.coolerLimit)add('cooler-height','Кулер слишком высокий для корпуса.',['cooler','case']);
  const aio=aioMount(p);
  if(p.cooler?.type==='aio'&&p.case){
@@ -33,7 +41,9 @@ export function compatibility(build) {
  const recommended=Math.ceil(Math.max(peak*1.2,p.gpu?.recommendedPsu||0)/50)*50;
  if(p.psu&&p.cpu&&p.gpu&&p.psu.watts<peak)add('power',`Оценка пиковой мощности ${peak} Вт превышает мощность БП ${p.psu.watts} Вт.`,['psu','cpu','gpu']);
  else if(p.psu&&p.cpu&&p.gpu&&p.psu.watts<recommended)add('power-reserve',`Недостаточный запас питания: для этой сборки рекомендуем от ${recommended} Вт.`,['psu']);
- if(p.motherboard?.biosNote&&p.cpu&&p.cpu.socket===p.motherboard.socket)warnings.push(p.motherboard.biosNote);
+ if(p.psu?.rail12W&&p.gpu&&p.cpu&&p.cpu.peakPower+p.gpu.power>p.psu.rail12W)add('power-12v','Общая нагрузка процессора и видеокарты превышает лимит линии +12 В ('+p.psu.rail12W+' Вт).',['psu','cpu','gpu']);
+ if(p.cpu?.id==='r3-1200-af'&&p.motherboard?.layout==='asrock-hdv')warnings.push('Для Ryzen 3 1200 AF на этой плате нужен BIOS P3.70 или новее.');
+ else if(p.motherboard?.biosNote&&p.cpu&&p.cpu.socket===p.motherboard.socket)warnings.push(p.motherboard.biosNote);
  if(p.ram?.memory==='DDR5'&&p.cpu?.socket==='AM5')warnings.push(`${p.ram.speed} МТ/с — профиль ${p.ram.profile||'EXPO'}. Достижимая скорость зависит от процессора, платы и BIOS.`);
  if(p.case?.usbC&&p.motherboard&&!p.motherboard.usbCHeader)warnings.push('У платы нет внутреннего USB-C: передний USB-C корпуса останется без подключения.');
  if(p.gpu&&p.case&&p.case.gpuLimit-p.gpu.length<10)warnings.push('Очень маленький запас по длине видеокарты. Проверь фактическую посадку и свободное место под кабели.');

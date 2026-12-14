@@ -19,7 +19,33 @@ export const games={
  tlou:{name:'The Last of Us Part I',preset:'Ультра',tip:'Снизь качество текстур и отражений, чтобы сократить расход видеопамяти.'},
  stalker2:{name:'S.T.A.L.K.E.R. 2: Heart of Chornobyl',preset:'Эпические',scaling:'DLSS / FSR Native',tip:'Снизь качество теней и дальность прорисовки.'},
  horizon:{name:'Horizon Forbidden West',preset:'Очень высокие · нативное разрешение',tip:'Уменьши качество облаков и детализацию окружения.'},
- spacemarine:{name:'Warhammer 40,000: Space Marine 2',preset:'Ультра',scaling:'TAA Native',tip:'Снизь качество объёмных эффектов и теней.'}
+ spacemarine:{name:'Warhammer 40,000: Space Marine 2',preset:'Ультра',scaling:'TAA Native',tip:'Снизь качество объёмных эффектов и теней.'},
+ witcher3:{name:'The Witcher 3: Wild Hunt',preset:'Запредельные+ · без HairWorks и RT',tip:'Уменьши дальность видимости растительности и плотность травы.'},
+ atomic:{name:'Atomic Heart',preset:'Атомные',tip:'Снизь качество объёмного освещения и отражений.'},
+ miles:{name:'Marvel’s Spider-Man: Miles Morales',preset:'Очень высокие · AF 16× · без RT',tip:'Уменьши плотность толпы и транспорта, а также дальность детализации.'},
+ re4:{name:'Resident Evil 4',preset:'2023 · максимальные · без RT',tip:'Уменьши объём памяти для текстур и качество теней.'},
+ dyinglight2:{name:'Dying Light 2',preset:'Высокие · без RT',tip:'Снизь качество тумана и теней от солнца.'},
+ uncharted:{name:'UNCHARTED: Legacy of Thieves Collection',preset:'Ультра',tip:'Снизь качество теней и отражений.'},
+ deadspace:{name:'Dead Space',preset:'2023 · ультра · без RT',tip:'Уменьши качество объёмных эффектов и освещения.'},
+ jedi:{name:'Star Wars Jedi: Survivor',preset:'Эпические · без RT',tip:'Уменьши дальность видимости и качество растительности.'},
+ mirage:{name:'Assassin’s Creed Mirage',preset:'Ультравысокие',tip:'Снизь качество облаков и детализацию окружения.'},
+ deadisland2:{name:'Dead Island 2',preset:'Ультра',tip:'Уменьши дальность прорисовки и качество теней.'},
+ cities2:{name:'Cities: Skylines II',preset:'Высокие · без объёмного и глобального освещения, без глубины резкости',tip:'Снизь детализацию объектов и качество теней. В крупных городах проверь скорость симуляции.'},
+ ratchet:{name:'Ratchet & Clank: Rift Apart',preset:'Очень высокие · AF 16× · тени и детализация ультра · без RT',tip:'Снизь детализацию объектов и качество теней.'},
+ satisfactory:{name:'Satisfactory',preset:'Ультра',scaling:'DLSS / FSR Native',tip:'Уменьши дальность прорисовки и качество теней.'},
+ ff16:{name:'Final Fantasy XVI',preset:'Ультра · DLSS / FSR Quality',tip:'Снизь качество теней и детализацию ландшафта.'},
+ arcraiders:{name:'ARC Raiders',preset:'Эпические · без RT',scaling:'DLSS / FSR Native',tip:'Снизь качество освещения и теней.'},
+ battlefield6:{name:'Battlefield 6',preset:'Overkill',scaling:'DLSS / FSR Native',tip:'Перейди на высокие настройки и уменьши качество эффектов.'},
+ kcd2:{name:'Kingdom Come: Deliverance II',preset:'Ультра',scaling:'DLSS / FSR Native',tip:'Снизь детализацию объектов и качество освещения в городах.'},
+ requiem:{name:'Resident Evil Requiem',preset:'Максимальные · пряди волос · без RT · DLSS / FSR Quality',tip:'Отключи детализацию прядей волос и снизь качество текстур.'},
+ shadows:{name:'Assassin’s Creed Shadows',preset:'Высокие · DLSS / FSR Quality',qhdPreset:'Сверхвысокие · DLSS / FSR Quality',tip:'Уменьши качество ландшафта и объёмных облаков.'},
+ tlou2:{name:'The Last of Us Part II Remastered',preset:'Очень высокие · AF 16×',scaling:'DLSS / FSR Native',tip:'Снизь качество текстур окружения и отражений.'},
+ ds2:{name:'Death Stranding 2: On the Beach',preset:'Очень высокие · без RT · DLSS / FSR Quality',tip:'Уменьши качество теней и детализацию местности.'},
+ mafia:{name:'Mafia: The Old Country',preset:'Высокие · DLSS / FSR Quality',qhdPreset:'Эпические · DLSS / FSR Quality',tip:'Уменьши качество глобального освещения и теней.'},
+ borderlands4:{name:'Borderlands 4',preset:'Очень высокие · DLSS / FSR Quality',qhdPreset:'Badass · DLSS / FSR Quality',tip:'Снизь качество отражений и объёмных эффектов.'},
+ f125:{name:'F1 25',preset:'Ультравысокие · без RT и VRS · DLSS / FSR Quality',tip:'Уменьши качество зеркал и отражений на трассе.'},
+ remnant2:{name:'Remnant II',preset:'Ультра · детальные тени',tip:'Отключи детальные тени и уменьши качество эффектов.'},
+ ghostrunner2:{name:'Ghostrunner 2',preset:'Максимальные',tip:'Снизь качество теней и постобработки.'}
 };
 export const targets=[30,60,90,120,144,165,240];
 export const resolutions=[1080,1440];
@@ -27,12 +53,14 @@ export function validGameOptions(options){
  return !!options&&(options.game==='all'||Object.hasOwn(games,options.game))&&resolutions.includes(options.resolution)&&targets.includes(options.target);
 }
 export function gamePreset(game,resolution){
- const {preset,scaling}=games[game];
+ const {preset,scaling,qhdPreset}=games[game];
+ if(resolution===1440&&qhdPreset)return qhdPreset;
  if(game==='fortnite')return preset+(resolution===1080?' Quality':' Balanced');
  return scaling?preset+' · '+(resolution===1080?'DLSS / FSR Quality':scaling):preset;
 }
 
 const cpuProxies={
+ 'r3-1200-af':['r5-3600',.65],
  'r3-3100':['r5-3600',.79],'r3-3300x':['r5-3600',.95],'r3-4100':['r5-3600',.74],
  'r5-3500':['r5-3600',.87],'r5-3500x':['r5-3600',.92],'r5-4500':['r5-3600',.86],
  'r5-5500':['r5-5600',.88],'r5-5600x':['r5-5600',1.03],'r5-5600g':['r5-5600',.88],
@@ -50,22 +78,62 @@ function gpuKey(gpu){
  return chip+(['rtx4060ti','rtx5060ti','rx9060xt'].includes(chip)&&gpu.vram===16?'16gb':'');
 }
 
+const gameIds=Object.keys(games);
+const cards=new WeakMap(),processors=new WeakMap();
+const relativeScale=new Map();
+function fullHDScale(game){
+ if(!relativeScale.has(game)){
+  const pairs=Object.values(gpuResults[game]).filter(row=>row.length===4);
+  const median=[0,1].map(i=>{
+   const ratios=pairs.map(row=>row[i]/row[i+2]).sort((a,b)=>a-b);
+   return Math.min(1.8,Math.max(1,ratios[Math.floor(ratios.length/2)]||1));
+  });
+  relativeScale.set(game,median);
+ }
+ return relativeScale.get(game);
+}
+
 function gpuPair(game,gpu,resolution){
- const key=gpuKey(gpu),table=gpuResults[game],qhd=resolution===1440,offset=qhd?2:0;
+ let cache=cards.get(gpu);
+ if(!cache||cache.id!==gpu.id||cache.vram!==gpu.vram){
+  cache={id:gpu.id,vram:gpu.vram,chip:gpuKey(gpu),1080:Object.create(null),1440:Object.create(null)};
+  cards.set(gpu,cache);
+ }
+ const entries=cache[resolution];
+ if(entries[game]===undefined){
+  const pair=estimateCard(game,cache.chip,cache.vram,resolution);
+  if(resolution===1440&&pair?.inferred){
+   const fhd=gpuPair(game,gpu,1080);
+   if(fhd)pair.values=pair.values.map((n,i)=>Math.min(n,fhd.values[i]));
+  }
+  entries[game]=pair;
+ }
+ return entries[game];
+}
+function estimateCard(game,key,vram,resolution){
+ const table=gpuResults[game],qhd=resolution===1440,offset=qhd?2:0;
  if(key==='gtx1650'){
   const ref=table.gtx1650super;
   if(!ref||qhd)return null;
   return {values:ref.map(n=>n*28.8/33.9),inferred:true};
  }
  if(!rasterIndex[key])return null;
- const smaller=key==='rtx3050'&&gpu.vram===6;
+ const smaller=key==='rtx3050'&&vram===6;
  if(qhd&&!smaller&&qhdOnly[game]?.[key])return {values:qhdOnly[game][key],inferred:false};
  if(!smaller&&table[key]?.[offset])return {values:table[key].slice(offset,offset+2),inferred:false};
 
+ if(!qhd&&!smaller&&qhdOnly[game]?.[key]){
+  const scale=fullHDScale(game);
+  return {values:qhdOnly[game][key].map((n,i)=>n*scale[i]),inferred:true};
+ }
  const index=qhd?1:0,speed=rasterIndex[key][index]*(smaller ? .78 : 1);
- const comparable=Object.keys(table).filter(k=>rasterIndex[k]&&k.startsWith(key.slice(0,2))&&table[k][offset]);
- const diff=k=>Math.abs(Math.log(rasterIndex[k][index]/speed));
- const closest=comparable.sort((a,b)=>diff(a)-diff(b))[0];
+ let closest,distance=Infinity;
+ const prefix=key.slice(0,2);
+ for(const k in table){
+  if(!rasterIndex[k]||!k.startsWith(prefix)||!table[k][offset])continue;
+  const d=Math.abs(Math.log(rasterIndex[k][index]/speed));
+  if(d<distance){distance=d;closest=k;}
+ }
  if(!closest)return null;
  let values;
  if(qhd&&table[key]&&!smaller){
@@ -78,12 +146,31 @@ function gpuPair(game,gpu,resolution){
 }
 
 function cpuPair(game,cpu){
+ let cache=processors.get(cpu);
+ if(!cache||cache.id!==cpu.id){
+  cache={id:cpu.id,results:Object.create(null)};
+  processors.set(cpu,cache);
+ }
+ if(cache.results[game]===undefined)cache.results[game]=estimateProcessor(game,cpu);
+ return cache.results[game];
+}
+const ceilings=new Map();
+function cpuCeiling(game){
+ if(!ceilings.has(game)){
+  const rows=Object.values(gpuResults[game]);
+  const top=gpuResults[game].rtx4090||qhdOnly[game].rtx4090.map((v,i)=>Math.max(v*fullHDScale(game)[i],qhdOnly[game].rtx5090?.[i]||0));
+  ceilings.set(game,[0,1].map(i=>Math.max(top[i],...rows.map(row=>row[i]))));
+ }
+ return ceilings.get(game);
+}
+function estimateProcessor(game,cpu){
  const [id,scale]=cpuProxies[cpu.id]||[cpu.id,1];
  const data=cpuResults[game]||cpuResults.rating,bench=data[id];
  if(!bench)return null;
  if(game==='bg3'||game==='cyberpunk'||game==='starfield')return bench.map(n=>n*scale);
  const ref=data['r9-7950x3d'];
- return bench.map((n,i)=>n/ref[i]*scale*gpuResults[game].rtx4090[i]);
+ const anchor=cpuCeiling(game);
+ return bench.map((n,i)=>n/ref[i]*scale*anchor[i]);
 }
 
 export function estimateGame(parts,game,resolution){
@@ -122,7 +209,11 @@ export function gamingFit(parts,options){
   const fps=estimateGame(parts,game,resolution);
   return fps?{fps,score:gameScore(fps,target)}:null;
  }
- const list=Object.keys(games).map(key=>estimateGame(parts,key,resolution));
- if(list.some(fps=>!fps))return null;
- return {fps:null,score:list.reduce((sum,fps)=>sum+gameScore(fps,target),0)/list.length};
+ let total=0;
+ for(const id of gameIds){
+  const fps=estimateGame(parts,id,resolution);
+  if(!fps)return null;
+  total+=gameScore(fps,target);
+ }
+ return {fps:null,score:total/gameIds.length};
 }

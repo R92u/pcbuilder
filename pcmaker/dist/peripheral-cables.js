@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import {restDepth} from './keyboard-layout.js';
+import {batchFurniture} from './static-batch.js';
 import {resolve} from './catalog.js';
 import {peripheralById} from './peripherals.js';
 import {routeTube,cableCurve,beginCableDrag,cableDragPoint} from './cable-geometry.js';
-import {connectionModes,connectionLabels,connectionError,sanitizeConnections,deviceWaypoints,liftCrossings,supportedPoints,surfaceHeight,routeError,ROUTE_Y,WIRE_RADIUS} from './peripheral-connections.js';
+import {connectionModes,connectionLabels,monitorFootprint,connectionError,sanitizeConnections,deviceWaypoints,liftCrossings,supportedPoints,surfaceHeight,routeError,ROUTE_Y,WIRE_RADIUS} from './peripheral-connections.js';
 
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const plugReach={monitor:.56,keyboard:.46,mouse:.34};
+const plugReach={monitor:.69,keyboard:.51,mouse:.37};
 const names={monitor:'Монитор',keyboard:'Клавиатура',mouse:'Мышь'},storage='pcmaker-peripheral-cables-v1';
 function clear(g){for(const c of [...g.children]){c.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});c.removeFromParent();}}
 function line(group,points,color=0x151b20,radius=.025){
@@ -13,6 +15,39 @@ function line(group,points,color=0x151b20,radius=.025){
  const geometry=routeTube(points,radius,6,.12);
  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.65}));mesh.castShadow=true;group.add(mesh);return mesh;
 }
+function plugs(key,mode,a,b,vertical,side,wirelessMouse){
+ const g=new THREE.Group(),monitor=key==='monitor',dsub=mode==='vga'||mode==='dvi';
+ const body=new THREE.MeshStandardMaterial({color:0x242c32,roughness:.65}),metal=new THREE.MeshStandardMaterial({color:0x8e979d,metalness:.64,roughness:.42});
+ const block=(w,h,d,x,y,z,material=body)=>{
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z);g.add(mesh);
+ };
+ const length=monitor?.215:.144,w=dsub?.256:monitor?.183:.141;
+ const head=(length,h,w,x,m)=>block(length,vertical?w:h,vertical?h:w,x,b[1],b[2],m);
+ head(length,monitor?.092:.074,w,b[0]-length/2);
+ head(.047,.048,w*.86,b[0]+.007,metal);
+ for(let i=0;i<4;i++){
+  const size=.083-.006*i;
+  block(.026,size,size,b[0]-length-.01-i*.024,b[1],b[2]);
+ }
+ if(monitor){
+  block(w,.089,.215,a[0],a[1],a[2]-.107);
+  block(.073,.073,.075,a[0],a[1],a[2]-.244);
+  if(dsub)for(const side of [-1,1])block(.044,.045,.155,a[0]+side*w/2,a[1],a[2]-.102,metal);
+ }else if(key==='keyboard'&&side==='left'){
+  block(.035,.035,.086,a[0]-.009,a[1],a[2],metal);
+  block(.096,.064,.148,a[0]-.071,a[1],a[2]-.033);
+  block(.067,.052,.061,a[0]-.07,a[1],a[2]-.131);
+ }else if(key==='keyboard'||wirelessMouse){
+  const w=wirelessMouse?.089:.108,h=wirelessMouse?.042:.06;
+  block(w*.84,h*.58,.039,a[0],a[1],a[2]-.007,metal);
+  block(w,h,.115,a[0],a[1],a[2]-.078);
+  block(.049,.041,.045,a[0],a[1],a[2]-.146);
+ }
+ batchFurniture(g);
+ return g;
+}
+
 export class PeripheralCables{
  constructor(scene){
   this.scene=scene;this.selected='monitor';this.connections={};this.modes={};this.hidden=false;this.edit=false;
@@ -28,7 +63,7 @@ export class PeripheralCables{
  open(value=true){this.opened=value;this.panel.hidden=!value;this.launch.setAttribute('aria-expanded',String(value));if(!value)this.edit=false;this.renderPanel();this.rebuildMarkers();}
  refresh(){
   if(!this.scene.currentBuild)return;
-  this.endDrag(null,true);this.scene.scene.updateMatrixWorld(true);this.pc=resolve(this.scene.currentBuild||{});this.products={};this.groups={};this.ports=[];
+  this.endDrag(null,true);this.scene.scene.updateMatrixWorld(true);this.routeBounds=null;this.pc=resolve(this.scene.currentBuild||{});this.products={};this.groups={};this.ports=[];
   for(const group of this.scene.peripheralRoot.children){const p=peripheralById[group.userData.productId];if(p&&connectionModes(p).length){this.products[p.category]=p;this.groups[p.category]=group;}}
   for(const part of ['motherboard','gpu']){let index=0;this.scene.parts[part]?.traverse(node=>{if(node.userData.externalPort){const type=node.userData.externalPort;this.ports.push({id:part+':'+index++,part,type,node,name:(part==='gpu'?'Видеокарта':'Плата')+' · '+({usbA:'USB-A',usbC:'USB-C'}[type]||connectionLabels[type])+' №'+index});}});}
   const before=Object.keys(this.connections).length;this.connections=sanitizeConnections(this.connections,this.products,this.ports,this.pc);
@@ -41,11 +76,15 @@ export class PeripheralCables{
  }
  target(port){return port.node.getWorldPosition(new THREE.Vector3());}
  entry(key,a){
-  const rear=key==='monitor'?this.groups.monitor.position.z-this.products.monitor.dimensions[1]*.94/200-.25:a[2]-.30;
+  if(key==='keyboard'&&this.groups[key].userData.cableSide==='left'){
+   const rear=this.groups[key].position.z-this.products[key].dimensions[1]/200;
+   return [a[0]-.083,ROUTE_Y,rear-.217];
+  }
+  const rear=key==='monitor'?this.groups.monitor.position.z-monitorFootprint(this.products.monitor).depth/2-.25:a[2]-.30;
   return [a[0],ROUTE_Y,rear];
  }
- obstacles(){const boxes=[this.footprint()];for(const [key,p] of Object.entries(this.products)){const g=this.groups[key],w=key==='monitor'?Math.min(p.dimensions[0]/100*.48,p.stand==='l'?2.45:3.15):p.dimensions[0]/100,d=p.dimensions[1]/100*(key==='monitor'?.94:1);boxes.push({minX:g.position.x-w/2-.04,maxX:g.position.x+w/2+.04,minZ:g.position.z-d/2-.04,maxZ:g.position.z+d/2+.04});}return boxes;}
- footprint(){const b=new THREE.Box3().setFromObject(this.scene.caseGroup);return {minX:b.min.x-.06,maxX:b.max.x+.06,minZ:b.min.z-.06,maxZ:b.max.z+.06};}
+ obstacles(){const boxes=[this.footprint()];for(const [key,p] of Object.entries(this.products)){const g=this.groups[key],w=key==='monitor'?monitorFootprint(p).width:p.dimensions[0]/100,d=p.dimensions[1]/100;boxes.push({minX:g.position.x-w/2-.04,maxX:g.position.x+w/2+.04,minZ:g.position.z-d/2-.04,maxZ:g.position.z+d/2+restDepth(p)+.04});}return boxes;}
+ footprint(){if(this.routeBounds)return this.routeBounds;const b=new THREE.Box3().setFromObject(this.scene.caseGroup);return this.routeBounds={minX:b.min.x-.06,maxX:b.max.x+.06,minZ:b.min.z-.06,maxZ:b.max.z+.06};}
  route(key,c,installed=[]){
   const a=this.source(key,c.mode).toArray(),target=this.ports.find(p=>p.id===c.port);if(!target)return [];
   const b=this.target(target).toArray(),outside=b[0]-plugReach[key];
@@ -56,24 +95,47 @@ export class PeripheralCables{
   if(!points?.length||routeError([entry,...points,exit],obstacles))points=deviceWaypoints(key,entry,exit,obstacles);
   if(!points)return [];
   c.points=points;
-  const lead=[a[0],a[1],key==='monitor'?entry[2]:a[2]-.15];
+  const monitor=key==='monitor',left=key==='keyboard'&&this.groups[key].userData.cableSide==='left';
+  const lead=left?[[a[0]-.069,a[1],a[2]],[a[0]-.069,a[1],a[2]-.184]]:
+   [[a[0],a[1],monitor?Math.max(a[2]-.39,entry[2]+.16):a[2]-(key==='mouse'&&this.products[key].wired?.113:.175)]];
   const bed=liftCrossings(supportedPoints([entry,...points,exit],this.scene.matLayout),installed);
   installed.push(bed);
-  return [a,lead,...bed,[outside,b[1],b[2]],b];
+  const relief=monitor&&a[1]>ROUTE_Y+.45?
+   [[entry[0],a[1]-.21,entry[2]+.116],[entry[0],ROUTE_Y+.23,entry[2]+.025]]:[];
+  const length=monitor?.366:.295,drop=Math.max(0,Math.min(.11,b[1]-ROUTE_Y-.18));
+  return [a,...lead,...relief,...bed,[outside,b[1]-drop,b[2]],[b[0]-length,b[1],b[2]],b];
  }
  draw(){
   this.scene.invalidateShadows();
-  clear(this.wires);this.wires.visible=!this.hidden;
-  const installed=[];this.paths={};
+  this.wires.visible=!this.hidden;
+  const installed=[],old=this.built||{};this.built={};this.paths={};
   for(const [key,c] of Object.entries(this.connections)){
    if(c.mode==='bluetooth')continue;
    const target=this.ports.find(p=>p.id===c.port);if(!target)continue;
-   if(c.mode!=='receiver'){
-    const path=this.route(key,c,installed);
-    this.paths[key]=path;
-    line(this.wires,path,this.edit&&key===this.selected?0xb9c5cb:0x182025);
+   const b=this.target(target).toArray(),editing=this.edit&&key===this.selected;
+   const path=c.mode==='receiver'?null:this.route(key,c,installed);
+   if(path&&!path.length){
+    this.message='Кабель заблокирован. Выбери другой разъём или измени путь.';
+    delete this.connections[key];continue;
    }
-   const pos=this.target(target),plug=new THREE.Mesh(new THREE.BoxGeometry(c.mode==='receiver'?.18:.13,.075,.13),new THREE.MeshStandardMaterial({color:0x232d33,roughness:.6}));plug.position.copy(pos).add(new THREE.Vector3(c.mode==='receiver'?-.09:-.065,0,0));this.wires.add(plug);
+   if(path)this.paths[key]=path;
+   const vertical=!!target.node.userData.vertical;
+   const signature=JSON.stringify([b,path,c.mode,editing,vertical,this.products[key].id]);
+   if(old[key]?.signature===signature){this.built[key]=old[key];continue;}
+   let mesh;
+   if(path){
+    mesh=plugs(key,c.mode,path[0],b,vertical,this.groups[key].userData.cableSide,key==='mouse'&&!this.products[key].wired);
+    line(mesh,path,editing?0xb9c5cb:0x182025, key==='monitor'?.025:.018);
+   }else{
+    mesh=new THREE.Mesh(new THREE.BoxGeometry(.145,.065,.131),new THREE.MeshStandardMaterial({color:0x232d33,roughness:.6}));
+    if(vertical)mesh.rotation.x=Math.PI/2;
+    mesh.position.set(b[0]-.0725,b[1],b[2]);
+   }
+   this.wires.add(mesh);this.built[key]={signature,mesh};
+  }
+  for(const [key,record] of Object.entries(old))if(this.built[key]!==record){
+   record.mesh.removeFromParent();
+   record.mesh.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
   }
   this.groups?.monitor?.traverse(o=>{if(o.userData.monitorDisplay)o.material.color.set(this.connections.monitor?0xffffff:0x172127);});
  }
@@ -158,7 +220,7 @@ export class PeripheralCables{
   else if(!cancel&&d.moved){const target=ev?this.nearest(ev):null;if(target)this.connect(d.key,target.id);else this.say('Подключение отменено: отпусти штекер над подходящим разъёмом.');}
   this.renderPanel();this.rebuildMarkers();
  }
- update(){if(!this.markers)return;const signature=Object.values(this.connections).filter(c=>c.port).map(c=>{const p=this.ports.find(t=>t.id===c.port);return p?this.target(p).toArray().map(v=>v.toFixed(4)).join(','):'';}).join(';');if(signature!==this.endpointSignature){this.endpointSignature=signature;this.draw();}const r=this.scene.viewportWidth?{width:this.scene.viewportWidth,height:this.scene.viewportHeight}:this.scene.container.getBoundingClientRect();
+ update(){if(!this.markers)return;if(this.scene.transitions?.length||this.endpointSignature){const signature=Object.values(this.connections).filter(c=>c.port).map(c=>{const p=this.ports.find(t=>t.id===c.port);return p?this.target(p).toArray().map(v=>v.toFixed(4)).join(','):'';}).join(';');if(signature!==this.endpointSignature){this.endpointSignature=signature;this.draw();}if(!this.scene.transitions?.length)this.endpointSignature=null;}const r=this.scene.viewportWidth?{width:this.scene.viewportWidth,height:this.scene.viewportHeight}:this.scene.container.getBoundingClientRect();
   const hide=this.scene.fanEditing||this.scene.dragging;
   for(const m of this.markers){
    if(hide||(m.port&&(this.edit||(!this.opened&&!this.drag)))||(m.kind==='external-source'&&this.edit)){

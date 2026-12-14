@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,demoBuild,byId,sanitizeBuild} from '../dist/catalog.js';
-import {fanMounts,fanBasis,fanLead,fanBranchRoute,fanHub,fanWalls,defaultFanLayout,sanitizeFanLayout,placementError,mountsOverlap,encodeFans,decodeFans} from '../dist/fan-layout.js';
+import {fanMounts,fanBasis,fanLead,fanBranchRoute,fanHub,fanWalls,defaultFanLayout,sanitizeFanLayout,rememberFanPlan,placementError,mountsOverlap,encodeFans,decodeFans} from '../dist/fan-layout.js';
 import {caseLayout,gpuLayout,coolerLayout,CPU_CENTER} from '../dist/layout.js';
 import {thermalTargets,compatibility} from '../dist/engine.js';
 import {cablesFor,wiringMissing,cleanConnections} from '../dist/wiring.js';
 import {cableCurve} from '../dist/cable-geometry.js';
+import {airStreams,advanceStreams} from '../dist/air-streams.js';
 import {TubeGeometry} from '../dist/vendor/three.module.js';
 import {fanMountRails,fanGeometryKey,CASE_FAN_DEPTH} from '../dist/fan-layout.js';
 const cases=catalog.case,buildFor=p=>({...demoBuild,case:p.id});
@@ -33,9 +34,11 @@ test('Every case fan screw is supported by a rail attached to the chassis, in bo
 test('Retail shells keep their photographed proportions through part changes',()=>{
  for(const chassis of catalog.case){
   const dimensions=chassis.dimensions;
-  const [length,,height]=Array.isArray(dimensions)?dimensions:[dimensions.length,dimensions.width,dimensions.height];
+  const [length,width,height]=Array.isArray(dimensions)?dimensions:[dimensions.length,dimensions.width,dimensions.height];
   const frame=caseLayout(chassis);
-  assert.ok(Math.abs((frame.depth+.21)/4.66-length/height)<.001,chassis.id);
+  assert.ok(Math.abs((frame.depth+.255)*100-length)<.01,chassis.id);
+  assert.ok(Math.abs((frame.roof-frame.feet)*100-height)<.01,chassis.id);
+  assert.ok(Math.abs((frame.side-frame.back+.05)*100-width)<.01,chassis.id);
   assert.deepEqual(caseLayout(chassis,byId[demoBuild.gpu],byId[demoBuild.cooler]),frame);
  }
  const before={...demoBuild,case:'cc560'},after={...before,cooler:'aio-le360-v2'};
@@ -97,4 +100,54 @@ test('Cooling responds to added fans, RPM and direction balance without nonfinit
  const build=buildFor(cases[1]),layout=defaultFanLayout(build),base={load:'stress',ambient:22,front:60,rear:60,cpuFan:60};
  const balanced=thermalTargets(build,{...base,fanLayout:layout}),allIn=thermalTargets(build,{...base,fanLayout:layout.map(f=>({...f,direction:'in'}))}),none=thermalTargets(build,{...base,fanLayout:[]}),stopped=thermalTargets(build,{...base,front:0,rear:0,fanLayout:layout});
  assert.ok(balanced.case<allIn.case);assert.ok(allIn.case<none.case);assert.equal(none.flow,0);assert.equal(stopped.flow,0);assert.ok(Number.isFinite(none.cpu));
+});
+test('Removing a radiator restores hidden fans without losing edits to visible fans',()=>{
+ for(const item of catalog.case){
+  const air={...demoBuild,case:item.id},water={...air,cooler:'aio-le360-v2'};
+  const previous=defaultFanLayout(air);
+  const next=sanitizeFanLayout(water,previous);
+  for(const entry of next)entry.direction='in';
+  const after=rememberFanPlan(water,previous,next);
+  assert.deepEqual(sanitizeFanLayout(water,after),next,item.id);
+  assert.deepEqual(sanitizeFanLayout(air,after).map(f=>f.slot).sort(),previous.map(f=>f.slot).sort(),item.id);
+  assert.equal(rememberFanPlan(air,previous,next),next);
+  const slots=defaultFanLayout(water);
+  const first=rememberFanPlan(water,undefined,slots);
+  assert.deepEqual(first.map(f=>f.slot).sort(),previous.map(f=>f.slot).sort(),item.id);
+ }
+});
+
+test('GPU airflow follows every active mount and its reversible fan axis',()=>{
+ for(const part of cases){
+  const build=buildFor(part),slots=fanMounts(build);
+  assert.equal(airStreams(slots,[]),null);
+  for(const direction of ['in','out']){
+   const particle=airStreams(slots,slots.map(s=>({slot:s.id,direction})));
+   assert.ok(particle?.geometry.isInstancedBufferGeometry);
+   assert.ok(particle.material.forceSinglePass&&!particle.material.depthTest&&!particle.material.depthWrite);
+   const {mount,axis,radial,seed,exhaust}=particle.geometry.attributes;
+   const perFan=mount.count/slots.length;
+   assert.ok(perFan>=16&&perFan<=48);
+   for(let i=0;i<mount.count;i++){
+    const slot=slots[Math.floor(i/perFan)],normal=slot.normal;
+    const dot=(a,v)=>a.getX(i)*v[0]+a.getY(i)*v[1]+a.getZ(i)*v[2];
+    assert.ok(slot.position.every((x,j)=>Math.abs(x-mount.array[i*3+j])<1e-5));
+    assert.equal(dot(axis,normal),direction==='in'?-1:1);
+    assert.equal(exhaust.getX(i),direction==='in'?0:1);
+    const r=Math.hypot(radial.getX(i),radial.getY(i),radial.getZ(i))/slot.size;
+    assert.ok(r>.13&&r<.4&&Math.abs(dot(radial,normal))<1e-6);
+    assert.ok(Number.isInteger(seed.getY(i)*64));
+   }
+   const {travel}=particle.material.uniforms;
+   const intake=direction==='in';
+   assert.equal(advanceStreams(particle,{front:80,rear:0},1,720),intake);
+   assert.equal(travel.value.x>0,intake);assert.equal(travel.value.y,0);
+   assert.equal(advanceStreams(particle,{front:0,rear:50},1,720),!intake);
+   assert.equal(travel.value.y>0,!intake);
+   const end=travel.value.clone();
+   assert.equal(advanceStreams(particle,{front:0,rear:0},1,720),false);
+   assert.deepEqual(travel.value,end);
+   particle.geometry.dispose();particle.material.dispose();
+  }
+ }
 });

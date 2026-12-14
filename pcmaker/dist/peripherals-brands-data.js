@@ -693,9 +693,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      60.0,
-      130.0,
-      42.0
+      75,
+      130,
+      42.5
     ],
     "source": "https://www.kns.ru/product/mish-razer-basilisk-v3-rz01-04000100-r3m1/characteristics/",
     "specs": {
@@ -723,15 +723,15 @@ export const brandPeripherals = [
       "Влагозащита": "нет",
       "Пылезащита": "нет",
       "Вес (нетто)": "0.10 кг",
-      "Размеры (ШxВxГ)": "6x4.2x13 см",
+      "Размеры (ШxВxГ)": "75 × 42.5 × 130 мм",
       "Срок гарантии": "1 год",
-      "Источник характеристик": "Карточка магазина KNS",
+      "Источник характеристик": "Razer, карточка магазина KNS",
       "Габариты 3D": "Ширина × глубина × высота, мм",
-      "Проверено": "2026-11-03"
+      "Проверено": "2026-12-14"
     },
     "offers": {
       "ru": {
-        "price": 5922.0,
+        "price": 5922,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -744,9 +744,9 @@ export const brandPeripherals = [
     "thumbRest": true,
     "sideButtons": 3,
     "description": "Проводная · 26000 dpi",
-    "verifiedAt": "2026-11-03",
+    "verifiedAt": "2026-12-14",
     "photoCredit": "KNS / Razer",
-    "specsSource": "https://www.kns.ru/product/mish-razer-basilisk-v3-rz01-04000100-r3m1/characteristics/"
+    "specsSource": "https://www.razer.com/eu-en/p/RZ01-04000100-R3M1"
   },
   {
     "id": "razer-rz01-04910100-r3m1",
@@ -759,9 +759,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      63.0,
-      127.0,
-      39.0
+      63.9,
+      127.1,
+      39.9
     ],
     "source": "https://www.kns.ru/product/mish-razer-viper-v3-hyperspeed-rz01-04910100-r3m1/characteristics/",
     "specs": {
@@ -772,13 +772,13 @@ export const brandPeripherals = [
       "Назначение": "ПК",
       "Тип беспроводной связи": "Радиоканал",
       "Радиус действия беспроводной связи": "10 м",
-      "Интерфейс подключения": "USB",
+      "Интерфейс подключения": "USB-приёмник HyperSpeed 2,4 ГГц",
       "Тип": "Оптическая",
-      "Дизайн": "Для правой и левой руки",
+      "Дизайн": "Симметричная для правой руки",
       "Колесо прокрутки": "есть",
-      "Беспроводная связь": "нет",
-      "Количество клавиш": "8",
-      "Количество программируемых клавиш": "8",
+      "Беспроводная связь": "есть",
+      "Количество клавиш": "6",
+      "Количество программируемых клавиш": "6",
       "Разрешение оптического сенсора": "30000 dpi",
       "Поддержка разрешений": "400/800/1600/3200/6400/30000 dpi",
       "Источник питания мыши": "1xAA",
@@ -790,17 +790,17 @@ export const brandPeripherals = [
       "Шифрование данных": "нет",
       "Влагозащита": "нет",
       "Пылезащита": "нет",
-      "Вес (нетто)": "0.059 кг",
-      "Размеры (ШxВxГ)": "12.7x6.3x3.9 см",
+      "Вес (нетто)": "82 г с батарейкой, 59 г без батарейки",
+      "Размеры (ШxВxГ)": "63.9 × 39.9 × 127.1 мм",
       "Размеры (брутто, см)": "24x16x9",
       "Срок гарантии": "1 год",
-      "Источник характеристик": "Карточка магазина KNS",
+      "Источник характеристик": "Razer, карточка магазина KNS",
       "Габариты 3D": "Ширина × глубина × высота, мм",
-      "Проверено": "2026-11-03"
+      "Проверено": "2026-12-14"
     },
     "offers": {
       "ru": {
-        "price": 6888.0,
+        "price": 6888,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -808,14 +808,17 @@ export const brandPeripherals = [
         "url": "https://www.kns.ru/product/mish-razer-viper-v3-hyperspeed-rz01-04910100-r3m1/"
       }
     },
-    "wired": true,
+    "wired": false,
     "rgb": false,
     "thumbRest": false,
     "sideButtons": 2,
-    "description": " · 30000 dpi",
-    "verifiedAt": "2026-11-03",
+    "description": "Радиоканал 2,4 ГГц · 30000 dpi",
+    "verifiedAt": "2026-12-14",
     "photoCredit": "KNS / Razer",
-    "specsSource": "https://www.kns.ru/product/mish-razer-viper-v3-hyperspeed-rz01-04910100-r3m1/characteristics/"
+    "specsSource": "https://www.razer.com/gaming-mice/razer-viper-v3-hyperspeed?page=tech-specs",
+    "connectionModes": [
+      "receiver"
+    ]
   },
   {
     "id": "razer-rz01-04640100-r3m1",
@@ -895,9 +898,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      62.0,
-      127.0,
-      43.0
+      61.7,
+      127,
+      42.7
     ],
     "source": "https://www.kns.ru/product/mish-razer-deathadder-v2-x-hyperspeed-rz01-04130100-r3c1/characteristics/",
     "specs": {
@@ -927,16 +930,16 @@ export const brandPeripherals = [
       "Влагозащита": "нет",
       "Пылезащита": "нет",
       "Вес (нетто)": "0.086 кг",
-      "Размеры (ШxВxГ)": "127x62x43 мм",
+      "Размеры (ШxВxГ)": "61.7 × 42.7 × 127 мм",
       "Размеры (брутто, см)": "16x12x5",
       "Срок гарантии": "1 год",
-      "Источник характеристик": "Карточка магазина KNS",
+      "Источник характеристик": "Razer, карточка магазина KNS",
       "Габариты 3D": "Ширина × глубина × высота, мм",
-      "Проверено": "2026-11-03"
+      "Проверено": "2026-12-14"
     },
     "offers": {
       "ru": {
-        "price": 5816.0,
+        "price": 5816,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -948,10 +951,10 @@ export const brandPeripherals = [
     "rgb": false,
     "thumbRest": true,
     "sideButtons": 2,
-    "description": " · 14000 dpi",
-    "verifiedAt": "2026-11-03",
+    "description": "Радиоканал / Bluetooth · 14000 dpi",
+    "verifiedAt": "2026-12-14",
     "photoCredit": "KNS / Razer",
-    "specsSource": "https://www.kns.ru/product/mish-razer-deathadder-v2-x-hyperspeed-rz01-04130100-r3c1/characteristics/"
+    "specsSource": "https://mysupport.razer.com/app/answers/detail/a_id/5754"
   },
   {
     "id": "razer-rz01-04630200-r3a1",
@@ -964,9 +967,9 @@ export const brandPeripherals = [
       "white"
     ],
     "dimensions": [
-      68.0,
-      128.0,
-      44.0
+      68,
+      128,
+      44
     ],
     "source": "https://www.kns.ru/product/mish-razer-deathadder-v3-pro-rz01-04630200-r3a1/characteristics/",
     "specs": {
@@ -1004,7 +1007,7 @@ export const brandPeripherals = [
     },
     "offers": {
       "ru": {
-        "price": 13039.0,
+        "price": 13039,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -1016,7 +1019,7 @@ export const brandPeripherals = [
     "rgb": false,
     "thumbRest": true,
     "sideButtons": 2,
-    "description": " · 30000 dpi",
+    "description": "Радиоканал / USB · 30000 dpi",
     "verifiedAt": "2026-11-03",
     "photoCredit": "KNS / Razer",
     "specsSource": "https://www.kns.ru/product/mish-razer-deathadder-v3-pro-rz01-04630200-r3a1/characteristics/"
@@ -1100,9 +1103,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      73.0,
-      126.0,
-      43.0
+      73,
+      127,
+      43
     ],
     "source": "https://www.kns.ru/product/mish-razer-deathadder-essential-rz01-03850100-r3c1/characteristics/",
     "specs": {
@@ -1127,15 +1130,15 @@ export const brandPeripherals = [
       "Шифрование данных": "нет",
       "Влагозащита": "нет",
       "Пылезащита": "нет",
-      "Размеры (ШxВxГ)": "73x43x126 мм",
+      "Размеры (ШxВxГ)": "73 × 43 × 127 мм",
       "Срок гарантии": "1 год",
-      "Источник характеристик": "Карточка магазина KNS",
+      "Источник характеристик": "Razer, карточка магазина KNS",
       "Габариты 3D": "Ширина × глубина × высота, мм",
-      "Проверено": "2026-11-03"
+      "Проверено": "2026-12-14"
     },
     "offers": {
       "ru": {
-        "price": 2503.0,
+        "price": 2503,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -1148,9 +1151,9 @@ export const brandPeripherals = [
     "thumbRest": true,
     "sideButtons": 2,
     "description": "Проводная · 6400 dpi",
-    "verifiedAt": "2026-11-03",
+    "verifiedAt": "2026-12-14",
     "photoCredit": "KNS / Razer",
-    "specsSource": "https://www.kns.ru/product/mish-razer-deathadder-essential-rz01-03850100-r3c1/characteristics/"
+    "specsSource": "https://dl.razerzone.com/master-guides/RazerSynapse3/DeathAdderEssential-00000110-en.pdf"
   },
   {
     "id": "razer-rz01-04620100-r3g1",
@@ -1163,9 +1166,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      75.0,
-      130.0,
-      43.0
+      75,
+      130,
+      43
     ],
     "source": "https://www.kns.ru/product/mish-razer-basilisk-v3-pro-rz01-04620100-r3g1/characteristics/",
     "specs": {
@@ -1205,7 +1208,7 @@ export const brandPeripherals = [
     },
     "offers": {
       "ru": {
-        "price": 15861.0,
+        "price": 15861,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -1217,7 +1220,7 @@ export const brandPeripherals = [
     "rgb": true,
     "thumbRest": true,
     "sideButtons": 3,
-    "description": " · 30000 dpi",
+    "description": "Радиоканал / USB / Bluetooth · 30000 dpi",
     "verifiedAt": "2026-11-03",
     "photoCredit": "KNS / Razer",
     "specsSource": "https://www.kns.ru/product/mish-razer-basilisk-v3-pro-rz01-04620100-r3g1/characteristics/"
@@ -1233,9 +1236,9 @@ export const brandPeripherals = [
       "black"
     ],
     "dimensions": [
-      60.0,
-      108.0,
-      38.0
+      60,
+      108,
+      38
     ],
     "source": "https://www.kns.ru/product/mish-razer-orochi-v2-rz01-03730100-r3a1/characteristics/",
     "specs": {
@@ -1273,7 +1276,7 @@ export const brandPeripherals = [
     },
     "offers": {
       "ru": {
-        "price": 5415.0,
+        "price": 5415,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -1285,7 +1288,7 @@ export const brandPeripherals = [
     "rgb": false,
     "thumbRest": false,
     "sideButtons": 2,
-    "description": " · 18000 dpi",
+    "description": "Радиоканал / Bluetooth · 18000 dpi",
     "verifiedAt": "2026-11-03",
     "photoCredit": "KNS / Razer",
     "specsSource": "https://www.kns.ru/product/mish-razer-orochi-v2-rz01-03730100-r3a1/characteristics/"
@@ -1301,9 +1304,9 @@ export const brandPeripherals = [
       "white"
     ],
     "dimensions": [
-      63.0,
-      126.0,
-      43.0
+      73,
+      127,
+      43
     ],
     "source": "https://www.kns.ru/product/mish-razer-deathadder-essential-rz01-03850200-r3c1/characteristics/",
     "specs": {
@@ -1332,16 +1335,16 @@ export const brandPeripherals = [
       "Влагозащита": "нет",
       "Пылезащита": "нет",
       "Вес (нетто)": "0.093 кг",
-      "Размеры (ШxВxГ)": "126x63x43 мм",
+      "Размеры (ШxВxГ)": "73 × 43 × 127 мм",
       "Размеры (брутто, см)": "16x12x5",
       "Срок гарантии": "1 год",
-      "Источник характеристик": "Карточка магазина KNS",
+      "Источник характеристик": "Razer, карточка магазина KNS",
       "Габариты 3D": "Ширина × глубина × высота, мм",
-      "Проверено": "2026-11-03"
+      "Проверено": "2026-12-14"
     },
     "offers": {
       "ru": {
-        "price": 2307.0,
+        "price": 2307,
         "date": "2026-11-03",
         "store": "KNS",
         "kind": "store",
@@ -1354,9 +1357,9 @@ export const brandPeripherals = [
     "thumbRest": true,
     "sideButtons": 2,
     "description": "Проводная · 6400 dpi",
-    "verifiedAt": "2026-11-03",
+    "verifiedAt": "2026-12-14",
     "photoCredit": "KNS / Razer",
-    "specsSource": "https://www.kns.ru/product/mish-razer-deathadder-essential-rz01-03850200-r3c1/characteristics/"
+    "specsSource": "https://dl.razerzone.com/master-guides/RazerSynapse3/DeathAdderEssential-00000110-en.pdf"
   },
   {
     "id": "logitech-g213-rgb-gaming-keyboard",

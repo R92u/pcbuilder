@@ -1,7 +1,7 @@
 // Exact catalog variants: VENTUS, PULSE, ordinary Pop Air and H7 Flow do not
 // inherit lighting from their RGB/GAMING variants. CC560 V2 has fixed LED fans.
 export const lightingSources={
- rtx3090:'https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3090-trinity',
+ rtx3090:'https://cdn.nexths.it/scheda_prodotto/pdf/zt-a30900d-10p.pdf#page=1',
  cc560:'https://www.deepcool.com/products/Cases/fulltowercases/CC560-V2-Mid-Tower-Airflow-Case/2023/17782.shtml',
  'ch560-white':'https://pl.deepcool.com/products/Cases/CH560-WH-New-Generation-of-Airflow-Case/2023/17124.shtml'
 };

@@ -6,7 +6,7 @@ import {estimatePrice,estimateDateFor,gpuRanks} from './budget-data.js';
 import {isVerified} from './verification.js';
 import {priceQuality} from './price-quality.js?v=prices-20261104';
 
-export const purposes={game:{name:'Игры',description:'Приоритет видеокарте и сбалансированному процессору.',ram:16,storage:1000},study:{name:'Учёба',description:'Процессор, память и SSD. Без переплаты за мощную видеокарту.',ram:16,storage:500},video:{name:'Монтаж',description:'Больше ресурсов процессору, от 32 ГБ памяти и 1 ТБ SSD.',ram:32,storage:1000}};
+export const purposes={office:{name:'Офис',description:'Документы и почта. От 4 ГБ памяти и 120 ГБ на SSD.',ram:4,storage:120},game:{name:'Игры',description:'Приоритет видеокарте и сбалансированному процессору.',ram:16,storage:1000},study:{name:'Учёба',description:'Процессор, память и SSD. Без переплаты за мощную видеокарту.',ram:16,storage:500},video:{name:'Монтаж',description:'Больше ресурсов процессору, от 32 ГБ памяти и 1 ТБ SSD.',ram:32,storage:1000}};
 const kopecks=n=>Math.round(n*100);
 export function budgetPrice(part,category,prices={},allowEstimates=true,currency='RUB',now=Date.now()){
  const offer=prices[part.id];
@@ -36,14 +36,14 @@ function cpuScore(p,purpose){
 export function buildScore(parts,purpose){
  const gpu=gpuRanks[parts.gpu.id]||.5,cpu=cpuScore(parts.cpu,purpose),ram=Math.min(parts.ram.capacity,purpose==='video'?64:32)/16,ssd=Math.min(parts.storage.capacity,purpose==='video'?4000:purpose==='game'?2000:1000)/1000;
  const weights=purpose==='game'?[.27,.58,.10,.05]:purpose==='video'?[.46,.25,.20,.09]:[.62,.02,.27,.09];
- return [cpu,purpose==='study'?Math.min(gpu,1):gpu,ram,ssd].reduce((s,n,i)=>s+weights[i]*Math.log(n),0);
+ return [cpu,purpose==='office'?Math.min(gpu,.03):purpose==='study'?Math.min(gpu,1):gpu,ram,ssd].reduce((s,n,i)=>s+weights[i]*Math.log(n),0);
 }
 
 export function autoBuild({budget,purpose='game',gaming=null,allowEstimates=true,prices={},currency='RUB',now=Date.now()}){
  const region=regionFromCurrency(currency);if(!['RUB','BYN'].includes(currency)||!Number.isFinite(budget)||budget<region.minBudget||budget>region.maxBudget)return {status:'invalid',message:'Укажи бюджет от '+region.minBudget+' до '+region.maxBudget+' '+region.symbol+'.'};
  if(purpose!=='game')gaming=null;
  if(gaming!==null&&!validGameOptions(gaming))return {status:'invalid',message:'Проверь игру, разрешение и целевой FPS.'};
- if(!purposes[purpose])return {status:'invalid',message:'Выбери назначение компьютера.'};
+ if(!Object.hasOwn(purposes,purpose))return {status:'invalid',message:'Выбери назначение компьютера.'};
  const cost=new Map(),lists={};
  for(const [key] of categories){lists[key]=catalog[key].filter(p=>{if(!isVerified(p))return false;const q=budgetPrice(p,key,prices,allowEstimates,currency,now);if(q)cost.set(p.id,q.planned);return !!q;}).sort((a,b)=>cost.get(a.id)-cost.get(b.id));}
  const absent=categories.filter(([key])=>!lists[key].length).map(([,name])=>name);
@@ -54,7 +54,7 @@ export function autoBuild({budget,purpose='game',gaming=null,allowEstimates=true
  const boardCache=new Map(),coolerCache=new Map(),psuCache=new Map();
  const first=(cache,key,list,predicate)=>{if(!cache.has(key))cache.set(key,list.find(predicate)||null);return cache.get(key);};
  const valid=build=>!compatibility(build).errors.length;
- const minEfficiency=cpu=>cpu.peakPower>210?1.55:cpu.peakPower>170?1.4:cpu.peakPower>120?1.1:.95;
+ const minEfficiency=cpu=>cpu.tdp<=35?.72:cpu.tdp<=65&&cpu.peakPower<=90?.88:cpu.peakPower>210?1.55:cpu.peakPower>170?1.4:cpu.peakPower>120?1.1:.95;
  const performanceCache=new Map();
  function performance(cpu,gpu,ram){
   const key=[cpu.id,gpu.id,ram.modules].join(':');
@@ -66,11 +66,13 @@ export function autoBuild({budget,purpose='game',gaming=null,allowEstimates=true
  let best=null,minimum=null,minimumStable=null,checked=0;
  const limit=kopecks(budget);
  for(const cpu of lists.cpu)for(const ram of rams)for(const box of lists.case){
+  if((purpose==='game'||purpose==='video')&&cpu.cores<4)continue;
   const key=[cpu.id,ram.id,box.id].join(':'),base={cpu:cpu.id,ram:ram.id,case:box.id};
   const board=first(boardCache,key,lists.motherboard,p=>valid({...base,motherboard:p.id}));if(!board)continue;base.motherboard=board.id;
   const cooler=first(coolerCache,key,lists.cooler,p=>p.efficiency>=minEfficiency(cpu)&&valid({...base,cooler:p.id}));if(!cooler)continue;base.cooler=cooler.id;
   const baseCost=Object.values(base).reduce((s,id)=>s+cost.get(id),0);
   for(const gpu of lists.gpu){
+   if((purpose==='game'||purpose==='video')&&gpu.vram<4)continue;
    const forecast=gaming?performance(cpu,gpu,ram):null;
    if(gaming&&!forecast)continue;
    if(!valid({...base,gpu:gpu.id}))continue;

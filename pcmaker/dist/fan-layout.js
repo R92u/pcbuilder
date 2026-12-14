@@ -20,8 +20,8 @@ export function fanMountRails(frame,slots){
    const position=[...slot.position],size=[.08,.08,.08];
    position[axis]=(inner+end)/2;size[axis]=Math.abs(end-inner);
    position[cross]+=side*slot.size*.447;
-   position[along]=localBracket?slot.position[along]:along===1?2.48:frame.centerZ;
-   size[along]=localBracket?slot.size:along===1?4.20:frame.depth+.10;
+   position[along]=localBracket?slot.position[along]:along===1?(frame.ceiling+frame.floor)/2:frame.centerZ;
+   size[along]=localBracket?slot.size:along===1?frame.ceiling-frame.floor-.02:frame.depth+.10;
    const key=[slot.wall,...position,...size].join(':');rails.set(key,{wall:slot.wall,position,size});
   }
  }
@@ -37,7 +37,7 @@ export function fanMounts(build){
  const add=(wall,position,size,i,railSeat)=>{const slot={id:wall+'-'+(i+1),wall,position,size,normal:normals[wall],label:fanWalls[wall]+' · '+(i+1)};if(railSeat!==undefined)slot.railSeat=railSeat;if(!radiatorConflict(slot,a))slots.push(slot);};
  if(!p.case?.concept){
   for(let i=0;i<(p.case?.leftFanCount||0);i++)add('left',[TRAY_X+.145,2.10+i*1.22,f.front-.77],1.20,i,TRAY_X);
-  f.fanYs.forEach((y,i)=>add('front',[0,y,f.fanZ],f.fanSize,i));add('rear',[.31,3.93,-1.99],1.03,0);return slots;
+  f.fanYs.forEach((y,i)=>add('front',[0,y,f.fanZ],f.fanSize,i));add('rear',[f.rearFanX,f.rearFanY,-1.99],1.2,0);return slots;
  }
  const size=f.fanSize,x=f.side-size/2-.07,ys=f.fanYs;
  const zs=[f.rear+.26+size/2,f.centerZ-.18,f.front-.84-size/2];
@@ -63,7 +63,10 @@ export function mountsOverlap(a,b){
  return a.position.every((v,i)=>Math.abs(v-b.position[i])<((a.normal[i]?.24:a.size)+(b.normal[i]?.24:b.size))/2-.003);
 }
 export function placementError(build,layout,id,slotId){
- const slots=fanMounts(build),target=slots.find(s=>s.id===slotId);
+ return mountError(fanMounts(build),layout,id,slotId);
+}
+function mountError(slots,layout,id,slotId){
+ const target=slots.find(s=>s.id===slotId);
  if(!target)return 'В этом корпусе нет такого крепления.';
  for(const other of layout){if(other.id===id)continue;const slot=slots.find(s=>s.id===other.slot);if(!slot)continue;
   if(slot.id===slotId)return 'Это крепление уже занято.';
@@ -79,12 +82,28 @@ export function defaultFanLayout(build){
 }
 export function sanitizeFanLayout(build,input){
  if(!Array.isArray(input))return defaultFanLayout(build);
- const result=[];
+ const result=[],slots=fanMounts(build);
  for(const item of input.slice(0,18)){
   if(!item||!/^fan([1-9]|1[0-8])$/.test(item.id)||result.some(f=>f.id===item.id)||!['in','out'].includes(item.direction))continue;
-  if(!placementError(build,result,item.id,item.slot))result.push({id:item.id,slot:item.slot,direction:item.direction});
+  if(!mountError(slots,result,item.id,item.slot))result.push({id:item.id,slot:item.slot,direction:item.direction});
  }
  return result;
+}
+// The radiator temporarily occupies some mounts. Keep the saved fan plan for
+// these mounts so switching back to air cooling does not delete the fans.
+export function rememberFanPlan(build,previous,active){
+ if(resolve(build).cooler?.type!=='aio')return active;
+ const clear={...build,cooler:null};
+ const unmounted=sanitizeFanLayout(clear,previous);
+ const available=new Set(fanMounts(build).map(slot=>slot.id));
+ const next=sanitizeFanLayout(build,active);
+ for(const fan of unmounted){
+  if(available.has(fan.slot))continue;
+  let id=fan.id;
+  for(let n=1;next.some(f=>f.id===id);n++)id='fan'+n;
+  next.push({...fan,id});
+ }
+ return sanitizeFanLayout(clear,next);
 }
 export function fanHub(build,direction){
  const p=resolve(build),f=caseLayout(p.case||{},p.gpu,p.cooler);
@@ -106,7 +125,7 @@ export function fanBranchRoute(build,fan){
   route.push([inner,hub[1],hub[2]],hub);return route;
  }
  if(slot.wall==='front'||slot.wall==='rear'){
-  const sign=slot.normal[2],edgeX=slot.position[0]+Math.sign(source[0]-slot.position[0])*(slot.size*.5+.035);
+  const sign=slot.normal[2],edgeX=Math.min(frame.side-.022,slot.position[0]+Math.sign(source[0]-slot.position[0])*(slot.size*.5+.019));
   const serviceZ=slot.position[2]-sign*.18,wireX=hub[0]+.022;
   const route=[source,[edgeX,source[1],source[2]],[edgeX,source[1],serviceZ]];
   // A rear fan borders the I/O shield. Pass above the shield before moving

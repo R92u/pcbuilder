@@ -1,5 +1,20 @@
 // ANSI key positions in key units, then scaled into the manufacturer's case.
 // Compact arrow clusters have their own bottom row; they are not a side column.
+// The stated chassis depth excludes the detachable wrist cushion in the retail photos.
+export function restDepth(p){
+ if(p.category!=='keyboard')return 0;
+ if(/^Razer Ornata V3/.test(p.name))return .808;
+ if(/^Razer (BlackWidow V4 |Huntsman V2 )/.test(p.name)&&!p.name.includes('V4 X'))return .90;
+ if(/^ASUS ROG Strix Scope II X/.test(p.name))return .754;
+ return 0;
+}
+export function keyboardDeck(p){
+ const media=/g915-|pro-x-tkl-|g213-/.test(p.id),roller=media&&!p.id.includes('g213')||/BlackWidow|DeathStalker/.test(p.name);
+ const controls=media||/g515-|logitech-pro-mechanical|hyperx-alloy-core|corsair-gaming-k55/.test(p.id);
+ const pad=controls?.224:roller?.121:p.id==='logitech-k120'?.154:p.format==='75%'?.14:.055;
+ return {pad,media,roller,controls,macroStrip:p.id.includes('g915-x-mechanical')};
+}
+
 export function keyboardLayout(p){
  const full=p.keys>=100,tkl=p.format==='TKL',compact=['65%','75%'].includes(p.format),fn=full||tkl||p.format==='75%',shiva=p.id==='shiva';
  const letters=s=>[...s].map(l=>[l,1]);
@@ -44,8 +59,19 @@ export function keyboardLayout(p){
    x:((37+(k.x+k.w/2)*71)/1386-.5)*w,z:((36+(k.z+k.d/2)*71)/538-.5)*d,
    w:k.w*71/1386*w-.012,d:k.d*71/538*d-.012}));
  }
- const extra=p.keys-units.length;if(extra>0)for(let i=0;i<extra;i++)add(['Vol−','Vol+','Mute','Play'][i%4],i*1.2,-.8,1,.55,true);
+ const deck=keyboardDeck(p);
+ const extra=p.keys-units.length;
+ if(extra>0&&full&&extra<=5)for(let i=0;i<extra;i++)add(['Vol−','Vol+','Mute','Play','Lock'][i],19+i*4/extra,0,Math.min(1,4/extra),.82,true);
+ else if(extra>0)for(let i=0;i<extra;i++)add(['Vol−','Vol+','Mute','Play'][i%4],i*1.2,-.8,1,.55,true);
  const [w,d]=p.dimensions.map(n=>n/100),minZ=Math.min(...units.map(k=>k.z)),maxX=Math.max(...units.map(k=>k.x+k.w)),maxZ=Math.max(...units.map(k=>k.z+k.d));
- const padX=shiva?.13:.065,padZ=p.format==='75%'?.14:.055,depth=shiva||p.wristRest?d*.66:d-padZ*2;
- return units.map(k=>({...k,x:-w/2+padX+(k.x+k.w/2)*(w-padX*2)/maxX,z:-d/2+padZ+(k.z-minZ+k.d/2)*depth/(maxZ-minZ),w:k.w*(w-padX*2)/maxX-.018,d:k.d*depth/(maxZ-minZ)-.018}));
+ if(p.id==='akko-tokyo-r2-3108'){
+  return units.map(k=>{
+   const cx=(9+(k.x+k.w/2)*28.83)/681,cy=(12.7+(k.z+k.d/2)*29.48)/217;
+   return {...k,x:(cx-.5)*w,z:(cy-.5)*d,w:k.w*28.83*w/681-.012,d:k.d*29.48*d/217-.012,
+    photoX:cx,photoY:cy,photoW:(k.w*28.83-5)/681,photoD:(k.d*29.48-5)/217};
+  });
+ }
+ const padX=shiva?.13:p.id==='logitech-k120'?.117:.065,padZ=deck.pad,depth=shiva||p.wristRest?d*.71-padZ-.05:d-padZ-Math.min(padZ,.117);
+ const strip=deck.macroStrip?.238:0;
+ return units.map(k=>({...k,x:-w/2+padX+strip+(k.x+k.w/2)*(w-padX*2-strip)/maxX,z:-d/2+padZ+(k.z-minZ+k.d/2)*depth/(maxZ-minZ),w:k.w*(w-padX*2-strip)/maxX-.018,d:k.d*depth/(maxZ-minZ)-.018}));
 }

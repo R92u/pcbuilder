@@ -389,7 +389,7 @@
         }
       ],
       "boardConnector": "PCIe 4.0 x16 edge connector",
-      "source": "https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3090-trinity",
+      "source": "https://cdn.nexths.it/scheda_prodotto/pdf/zt-a30900d-10p.pdf#page=1",
       "notes": [
         "ZOTAC Trinity имеет 2×8-pin, а не 12-pin как некоторые Founders Edition.",
         "Прямой запрос официальной страницы сейчас возвращает 468, спецификация прочитана в индексе официальной страницы; те же данные были найдены ранее.",

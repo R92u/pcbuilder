@@ -153,7 +153,7 @@ export const catalogEntry={
       "detail": "2 ядер / 2 потоков · LGA1700 · DDR4 / DDR5 · встроенная графика",
       "notes": "OEM: кулер приобретается отдельно. Поддержку процессора и нужную версию BIOS проверяют по списку CPU конкретной платы. Тип памяти определяется материнской платой.",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/96163/intel-celeron-processor-g6900-4m-cache-3-40-ghz/specifications.html"
       ],
       "maxRam": 128,
       "officialMemoryMaxMTs": {
@@ -185,7 +185,7 @@ export const catalogEntry={
       "detail": "2 ядер / 4 потоков · LGA1700 · DDR4 / DDR5 · встроенная графика",
       "notes": "OEM: кулер приобретается отдельно. Поддержку процессора и нужную версию BIOS проверяют по списку CPU конкретной платы. Тип памяти определяется материнской платой.",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/219435/intel-pentium-gold-g7400-processor-6m-cache-3-70-ghz/specifications.html"
       ],
       "maxRam": 128,
       "officialMemoryMaxMTs": {
@@ -217,7 +217,7 @@ export const catalogEntry={
       "detail": "4 ядер / 8 потоков · LGA1700 · DDR4 / DDR5 · встроенная графика",
       "notes": "OEM: кулер приобретается отдельно. Поддержку процессора и нужную версию BIOS проверяют по списку CPU конкретной платы. Тип памяти определяется материнской платой.",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/134584/intel-core-i312100-processor-12m-cache-up-to-4-30-ghz/specifications.html"
       ],
       "maxRam": 128,
       "officialMemoryMaxMTs": {
@@ -428,7 +428,7 @@ export const catalogEntry={
       "detail": "2 ГБ GDDR5 · 165 мм · пассивное охлаждение",
       "notes": "Питание только через слот PCIe. Для офисных задач и нетребовательных игр. Температурный предел 90 °C — условный параметр учебной модели. Мощность в симуляции взята как ориентир для графического чипа, не измерение этой платы.",
       "sources": [
-        "https://www.asus.com/ru/motherboards-components/graphics-cards/asus/gt730-sl-2gd5-brk/techspec/"
+        "https://www.asus.com/us/motherboards-components/graphics-cards/asus/gt730-sl-2gd5-brk/techspec/"
       ],
       "powerAssumed": true,
       "slotCount": 2
@@ -551,7 +551,7 @@ export const catalogEntry={
       "detail": "2 ГБ GDDR5 · 170 мм · пассивное охлаждение",
       "notes": "Питание только через слот PCIe. Для офисных задач и нетребовательных игр. Температурный предел 90 °C — условный параметр учебной модели. Мощность в симуляции взята как ориентир для графического чипа, не измерение этой платы.",
       "sources": [
-        "https://www.asus.com/ru/motherboards-components/graphics-cards/asus/gt710-sl-2gd5-brk-evo/techspec/"
+        "https://www.asus.com/ie/motherboards-components/graphics-cards/asus/gt710-sl-2gd5-brk-evo/techspec/"
       ],
       "powerAssumed": true,
       "slotCount": 2

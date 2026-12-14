@@ -1,3 +1,4 @@
+import {valuePeripherals} from './peripherals-value.js';
 import {colorPeripherals} from './peripherals-color.js';
 import {gamingChairs} from './peripherals-chairs.js';
 import {peripheralOfferUpdates} from './foreign-prices.js';
@@ -29,6 +30,7 @@ export const peripherals=[
  {id:'g502',category:'mouse',name:'Logitech G502 HERO',sku:'910-005470',color:'Чёрный',colors:['black'],dimensions:[75,132,40],wired:true,rgb:true,description:'Праворукая · HERO 25K · 11 кнопок',specs:{'Подключение':'Проводное, USB','Сенсор':'HERO 25K, оптический','Разрешение':'100–25600 DPI (с актуальной прошивкой)','Частота опроса':'1000 Гц / 1 мс','Кнопки':'11 программируемых','Максимальное ускорение':'>40 g','Скорость':'>400 IPS','Подсветка':'LIGHTSYNC RGB','Масса без кабеля':'121 г','Регулировка массы':'5 грузиков по 3,6 г, до +18 г','Кабель':'2,1 м','Память':'До 5 профилей','Колесо':'Два режима, свободная прокрутка','ПО':'Logitech G HUB','Форма':'Для правой руки, упор под большой палец'},source:'https://www.logitechg.com/en-us/shop/p/g502-hero-gaming-mouse.910-005469',offers:{ru:{price:2999,date,store:'М.Видео',kind:'store',availability:'unknown',url:'https://www.mvideo.ru/products/50174882'}}}
 ];
 peripherals.push(...extraPeripherals,...brandPeripherals,...additionalKeyboards,...lunacyKeyboards,...lunacyMice,...gamingChairs,...colorPeripherals);
+peripherals.push(...valuePeripherals);
 for(const p of peripherals)p.offers={...p.offers,...peripheralOfferUpdates[p.id]};
 export const peripheralById=Object.fromEntries(peripherals.map(p=>[p.id,p]));
 export const offersForPeripheral=p=>updatedOffers(p.id,p.offers);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-13T19:16:45.639Z",
+  "checkedAt": "2026-12-13T22:44:18.183Z",
   "items": {
     "ru": {
       "980": {
@@ -3939,6 +3939,290 @@
         "kind": "store",
         "availability": "unknown",
         "url": "https://www.mvideo.ru/products/400508430",
+        "verification": "reviewed-source"
+      },
+      "amd-athlon-200ge": {
+        "price": 2466,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Арсенал+",
+        "kind": "store",
+        "availability": "unknown",
+        "url": "https://tyva.arsplus.ru/catalog/protsessory/protsessor_amd_athlon_200ge_oem_s_am4_yader_2_potokov_4_3_2ghz_l2_1mb_l3_4_mb_vga_radeon_vega_3_tdp_/",
+        "note": "Предложение для Республики Тыва. Наличие зависит от склада.",
+        "verification": "reviewed-source"
+      },
+      "amd-athlon-3000g": {
+        "price": 3480,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Регард",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.regard.ru/product/343790/processor-amd-athlon-3000g-oem",
+        "verification": "reviewed-source"
+      },
+      "r3-1200-af": {
+        "price": 2899,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Мах. Тес.",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://mxt.su/komplektuyushhie-dlya-pk/processori/YD1200BBM4KAF",
+        "verification": "reviewed-source"
+      },
+      "a320m-hdv-r4": {
+        "price": 3460,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "HTPC-Home",
+        "kind": "store",
+        "availability": "out-of-stock",
+        "url": "https://htpc-home.ru/materinskaya-plata-asrock-a320m-hdv-r40-microatx-/",
+        "note": "Последняя цена, товара нет в наличии.",
+        "verification": "reviewed-source"
+      },
+      "b450m-hdv-r4": {
+        "price": 7400.79,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "OneCom",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://onecom.ru/catalog/?ELEMENT_ID=329228&SECTION_ID=64645",
+        "note": "Цена при безналичном расчёте.",
+        "verification": "reviewed-source"
+      },
+      "gt610-afox-2gb": {
+        "price": 3863,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "CompDay",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.compday.ru/komplektuyuszie/videokarty/620131.htm",
+        "note": "Обычная цена, без скидки.",
+        "verification": "reviewed-source"
+      },
+      "gt710-afox-1gb": {
+        "price": 4446,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/videokarta-afox-nvidia-geforce-gt710-1024mb-af710-1024d3l5/",
+        "verification": "reviewed-source"
+      },
+      "amd-r7-4-2666": {
+        "price": 2899,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "PCMarkt",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://pcmarkt.ru/product/pamyat-ddr4-4gb-2666-amd-radeon-r7-performance-r744g2606u1s-uo/",
+        "verification": "reviewed-source"
+      },
+      "crucial-basic-4-2666": {
+        "price": 4067,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "ANDPRO",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://andpro.ru/catalog/computer_hardware/memory_ram/modul_pamyati_crucial_basics_4_gb_dimm_ddr4_2666_mgts_cb4gu2666/",
+        "verification": "reviewed-source"
+      },
+      "cbr-bs24b-128": {
+        "price": 2097,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "ANDPRO",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://andpro.ru/catalog/computer_hardware/ssd/disk_ssd_cbr_base_2_5_128_gb_sata_ssd_128gb_2_5_bs24b/properties/",
+        "verification": "reviewed-source"
+      },
+      "netac-sa500-120": {
+        "price": 2451,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/ssd-disk-netac-sa500-120gb-nt01sa500-120-s3x/",
+        "verification": "reviewed-source"
+      },
+      "kingspec-ne-128": {
+        "price": 3055,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "XCOM-SHOP",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.xcom-shop.ru/kingspec_ne-128_940431.html",
+        "verification": "reviewed-source"
+      },
+      "id-cooling-dk01s": {
+        "price": 403,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "ANDPRO",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://andpro.ru/catalog/computer_hardware/cpu_cooling/kuler_id_cooling_dk_01s_dk_01s/",
+        "verification": "reviewed-source"
+      },
+      "gamma-archer": {
+        "price": 623,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/kuler-deepcool-gamma-archer/",
+        "verification": "reviewed-source"
+      },
+      "exegate-400ppe": {
+        "price": 1891,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "ANDPRO",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_400ppe_atx_80_plus_400_vt_ex260638rus_pc/",
+        "verification": "reviewed-source"
+      },
+      "exegate-450pph-lt": {
+        "price": 2443,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "ANDPRO",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_450pph_lt_atx_80_plus_450_vt_ex292150rus/",
+        "verification": "reviewed-source"
+      },
+      "matrexx30": {
+        "price": 3430,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "OLDI",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.oldi.ru/catalog/element/01030184/",
+        "verification": "reviewed-source"
+      },
+      "zalman-s2-tg": {
+        "price": 3870,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "FreeCom",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.freecom.ru/catalog/komplektuyushchie/korpusa_1/19181/",
+        "verification": "reviewed-source"
+      },
+      "exegate-ev2207a": {
+        "price": 5485,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/monitor-exegate-prosmart-ev2207a/",
+        "verification": "reviewed-source"
+      },
+      "xiaomi-a22i": {
+        "price": 7978,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/monitor-xiaomi-monitor-a22i-ela5230eu/",
+        "verification": "reviewed-source"
+      },
+      "logitech-k120": {
+        "price": 914,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/klaviatura-logitech-920-002522/",
+        "verification": "reviewed-source"
+      },
+      "defender-hb190": {
+        "price": 349,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Hello54",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://hello54.ru/catalog/klaviatura-defender-element-hb-190-membrannaya-usb-black.html",
+        "verification": "reviewed-source"
+      },
+      "logitech-b100": {
+        "price": 599,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "KNS",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.kns.ru/product/mish-logitech-910-003357/",
+        "verification": "reviewed-source"
+      },
+      "a4tech-op620d": {
+        "price": 710,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Регард",
+        "kind": "store",
+        "availability": "in-stock",
+        "url": "https://www.regard.ru/product/136907/mys-a4tech-op-620d-black",
+        "verification": "reviewed-source"
+      },
+      "defender-oracle": {
+        "price": 9193,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Defender",
+        "kind": "manufacturer",
+        "availability": "in-stock",
+        "url": "https://defender.ru/catalog/gaming-chairs/12929",
+        "verification": "reviewed-source"
+      },
+      "defender-companion": {
+        "price": 10732,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Defender",
+        "kind": "manufacturer",
+        "availability": "in-stock",
+        "url": "https://defender.ru/catalog/gaming-chairs-5/12448",
+        "verification": "reviewed-source"
+      },
+      "defender-black-one": {
+        "price": 95,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Defender",
+        "kind": "manufacturer",
+        "availability": "in-stock",
+        "url": "https://defender.ru/product/black-one",
+        "verification": "reviewed-source"
+      },
+      "defender-black-xxl": {
+        "price": 389,
+        "currency": "RUB",
+        "date": "2026-12-14",
+        "store": "Defender",
+        "kind": "manufacturer",
+        "availability": "in-stock",
+        "url": "https://defender.ru/product/black-xxl",
         "verification": "reviewed-source"
       }
     },
@@ -10707,6 +10991,174 @@
             "requestAttempts": 0
           }
         ]
+      },
+      "amd-athlon-200ge": {
+        "attemptedAt": "2026-12-13T22:44:18.182Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://tyva.arsplus.ru/catalog/protsessory/protsessor_amd_athlon_200ge_oem_s_am4_yader_2_potokov_4_3_2ghz_l2_1mb_l3_4_mb_vga_radeon_vega_3_tdp_/"
+      },
+      "amd-athlon-3000g": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.regard.ru/product/343790/processor-amd-athlon-3000g-oem"
+      },
+      "r3-1200-af": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://mxt.su/komplektuyushhie-dlya-pk/processori/YD1200BBM4KAF"
+      },
+      "a320m-hdv-r4": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://htpc-home.ru/materinskaya-plata-asrock-a320m-hdv-r40-microatx-/"
+      },
+      "b450m-hdv-r4": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://onecom.ru/catalog/?ELEMENT_ID=329228&SECTION_ID=64645"
+      },
+      "gt610-afox-2gb": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.compday.ru/komplektuyuszie/videokarty/620131.htm"
+      },
+      "gt710-afox-1gb": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/videokarta-afox-nvidia-geforce-gt710-1024mb-af710-1024d3l5/"
+      },
+      "amd-r7-4-2666": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://pcmarkt.ru/product/pamyat-ddr4-4gb-2666-amd-radeon-r7-performance-r744g2606u1s-uo/"
+      },
+      "crucial-basic-4-2666": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://andpro.ru/catalog/computer_hardware/memory_ram/modul_pamyati_crucial_basics_4_gb_dimm_ddr4_2666_mgts_cb4gu2666/"
+      },
+      "cbr-bs24b-128": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://andpro.ru/catalog/computer_hardware/ssd/disk_ssd_cbr_base_2_5_128_gb_sata_ssd_128gb_2_5_bs24b/properties/"
+      },
+      "netac-sa500-120": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/ssd-disk-netac-sa500-120gb-nt01sa500-120-s3x/"
+      },
+      "kingspec-ne-128": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.xcom-shop.ru/kingspec_ne-128_940431.html"
+      },
+      "id-cooling-dk01s": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://andpro.ru/catalog/computer_hardware/cpu_cooling/kuler_id_cooling_dk_01s_dk_01s/"
+      },
+      "gamma-archer": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/kuler-deepcool-gamma-archer/"
+      },
+      "exegate-400ppe": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_400ppe_atx_80_plus_400_vt_ex260638rus_pc/"
+      },
+      "exegate-450pph-lt": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://andpro.ru/catalog/computer_hardware/bloki_pitaniya/blok_pitaniya_dlya_kompyutera_exegate_450pph_lt_atx_80_plus_450_vt_ex292150rus/"
+      },
+      "matrexx30": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.oldi.ru/catalog/element/01030184/"
+      },
+      "zalman-s2-tg": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.freecom.ru/catalog/komplektuyushchie/korpusa_1/19181/"
+      },
+      "exegate-ev2207a": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/monitor-exegate-prosmart-ev2207a/"
+      },
+      "xiaomi-a22i": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/monitor-xiaomi-monitor-a22i-ela5230eu/"
+      },
+      "logitech-k120": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/klaviatura-logitech-920-002522/"
+      },
+      "defender-hb190": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://hello54.ru/catalog/klaviatura-defender-element-hb-190-membrannaya-usb-black.html"
+      },
+      "logitech-b100": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.kns.ru/product/mish-logitech-910-003357/"
+      },
+      "a4tech-op620d": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://www.regard.ru/product/136907/mys-a4tech-op-620d-black"
+      },
+      "defender-oracle": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://defender.ru/catalog/gaming-chairs/12929"
+      },
+      "defender-companion": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://defender.ru/catalog/gaming-chairs-5/12448"
+      },
+      "defender-black-one": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://defender.ru/product/black-one"
+      },
+      "defender-black-xxl": {
+        "attemptedAt": "2026-12-13T22:41:53.248Z",
+        "status": "updated",
+        "reason": null,
+        "url": "https://defender.ru/product/black-xxl"
       }
     },
     "by": {

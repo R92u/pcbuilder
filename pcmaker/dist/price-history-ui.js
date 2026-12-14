@@ -24,7 +24,7 @@ export function createPriceHistory({getBuild,getRegion,getPrices,beforeOpen}){
  document.body.append(dialog);
  const content=dialog.querySelector('[data-history-content]'),partSelect=dialog.querySelector('[data-history-part]'),currencySelect=dialog.querySelector('[data-history-currency]');
  let history=null,loadError=false,parts=[],sellable=[],groups={},region='ru',kind='total',seriesRegion='ru',days=30,now=Date.now(),request=0,selectedDate=null,series=null;
- let chartWidth=840;
+ let chartWidth=840,pending;
  const totalMode=()=>kind==='total';
  const currentIDs=()=>totalMode()?groups[seriesRegion]||[]:[kind];
  const nameOf=id=>byId[id]?.name||id;
@@ -58,8 +58,11 @@ export function createPriceHistory({getBuild,getRegion,getPrices,beforeOpen}){
   const token=++request;loadError=false;history=null;content.setAttribute('aria-busy','true');
   content.innerHTML='<div class="price-history-empty" role="status"><h3>Загружаем историю цен…</h3><p>Только сохранённые проверки магазинов.</p></div>';
   try{
-   const data=await fetchPriceData('price-history.json');
-   if(token!==request)return;history=normalizePriceHistory(data,{now});
+   const ids=sellable.map(p=>p.product.id);
+   if(ids.length)pending??=fetchPriceData('price-history.json').finally(()=>{pending=null;});
+   const data=ids.length?await pending:null;
+   if(token!==request)return;
+   history=normalizePriceHistory(data,{now,ids});
   }catch{if(token!==request)return;loadError=true;}
   if(token===request){content.setAttribute('aria-busy','false');render();}
  }

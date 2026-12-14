@@ -1,50 +1,35 @@
 import * as THREE from './vendor/three.module.js';
 
-// Artwork is sampled from the official top view, separately on each sculpted
-// key. No transparent sheet bridges the gaps; RGB never tints printed artwork.
-function capGeometry(){
- const positions=[],uv=[],indices=[],n=32;
- for(const [s,y] of [[.48,0],[.49,.12],[.44,.83],[.39,1]])for(let i=0;i<n;i++){
-  const corner=Math.floor(i/8),a=corner*Math.PI/2+i%8/7*Math.PI/2,r=.14;
-  positions.push(Math.cos(a)*r+(corner===0||corner===3?1:-1)*(s-r),y,Math.sin(a)*r+(corner<2?1:-1)*(s-r));uv.push(0,0);
- }
- for(let j=0;j<3;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;indices.push(a,a+n,b,b,a+n,b+n);}
- const center=positions.length/3;positions.push(0,.975,0);uv.push(0,0);
- for(let i=0;i<n;i++)indices.push(center,3*n+(i+1)%n,3*n+i);
- const bottom=positions.length/3;positions.push(0,0,0);uv.push(0,0);
- for(let i=0;i<n;i++)indices.push(bottom,i,(i+1)%n);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
-}
+import {keyRim,keycapGeometry,homingBars} from './keycap.js';
 
 export function createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLayout,keyboardLightColor,sanitizeKeyboardLighting}){
- const g=new THREE.Group(),[w,d,h]=p.dimensions.map(n=>n/100),iskra=p.printStyle==='iskra',layout=keyboardLayout(p),deck=h*.46,capH=h*.36;
+ const g=new THREE.Group(),[w,d,h]=p.dimensions.map(n=>n/100),iskra=p.printStyle==='iskra',layout=keyboardLayout(p),deck=h*.46,capH=h-deck-.022-(.5-Math.min(...layout.map(k=>k.z))/d)*h*.08;
  g.name='keyboard-'+p.id;g.userData.keyboardId=p.id;
  const body=iskra?'#b62230':'#d8dcdd',dark=iskra?'#111217':'#34363a';
  slab(g,w,d,deck,0,body,.045);
  for(let i=0;i<4;i++)slab(g,w+.005,d+.005,.006,.027+i*.026,iskra?'#571b24':'#989fa3',.045);
  slab(g,w-.075,d-.065,.022,deck-.018,dark,.035);
- const caps=new THREE.InstancedMesh(capGeometry(),mat('#ffffff'),layout.length);caps.name='keycaps';caps.castShadow=true;caps.receiveShadow=true;g.add(caps);
+ const caps=new THREE.InstancedMesh(keycapGeometry(),mat('#ffffff'),layout.length);caps.name='keycaps';caps.castShadow=true;caps.receiveShadow=true;g.add(caps);
  const wells=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),layout.length);wells.name='key-light-wells';g.add(wells);
  const switches=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(dark),layout.length);switches.name='key-switches';g.add(switches);
- const printPos=[],printUV=[],transforms=[],o=new THREE.Object3D(),v=new THREE.Vector3(),n=32;
+ const printPos=[],printUV=[],transforms=[],o=new THREE.Object3D(),v=new THREE.Vector3(),rim=keyRim(.441,.022);
  const addPrint=(x,y,z,k,m)=>{v.set(x,y,z).applyMatrix4(m);printPos.push(v.x,v.y,v.z);
   // Long caps have a fixed-size rim in the source photo, not a proportional
   // margin. Fit the whole spacebar/Enter artwork inside the sculpted top.
   const keyUnits=k.photoW*1386/71,extent=.5-.12/keyUnits;
-  printUV.push(k.photoX+x/.39*extent*k.photoW,1-k.photoY-z*k.photoD);};
+  printUV.push(k.photoX+x/.441*extent*k.photoW,1-k.photoY-z/.441*.395*k.photoD);};
  layout.forEach((k,i)=>{
   const accented=k.modifier||['F5','F6','F7','F8','Prt','Ins','Home','PgUp','Del','End','PgDn','↑','←','↓','→'].includes(k.legend),white=['Esc','Enter','Space'].includes(k.legend);
   const color=iskra?(white?'#dedee0':accented?'#be2535':'#17191c'):'#e1e4e4';
   o.position.set(k.x,deck+.018+(.5-k.z/d)*h*.08,k.z);o.rotation.set((k.row-2)*.015,0,0);o.scale.set(k.w,capH,k.d);o.updateMatrix();caps.setMatrixAt(i,o.matrix);caps.setColorAt(i,new THREE.Color(color));transforms.push(o.matrix.clone());
-  const m=o.matrix.clone();
-  for(let j=0;j<n;j++){
-   addPrint(0,.980,0,k,m);
-   for(const ii of [(j+1)%n,j]){const c=Math.floor(ii/8),a=c*Math.PI/2+ii%8/7*Math.PI/2;addPrint(Math.cos(a)*.14+(c===0||c===3?1:-1)*.25,1.005,Math.sin(a)*.14+(c<2?1:-1)*.25,k,m);}
+  for(let j=1;j<rim.length-1;j++){
+   for(const at of [0,j+1,j])addPrint(rim[at][0],1.002,rim[at][1],k,o.matrix);
   }
   const rise=o.position.y-deck;
   o.rotation.set(0,0,0);o.position.y=deck+rise/2;o.scale.set(k.w*.41,rise+.002,k.d*.46);o.updateMatrix();switches.setMatrixAt(i,o.matrix);
   o.position.y=deck+rise-.005;o.scale.set(k.w*.98,.011,k.d*.98);o.updateMatrix();wells.setMatrixAt(i,o.matrix);
  });
+ homingBars(g,layout,transforms);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(printPos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(printUV,2));geo.computeVertexNormals();
  const art=withTexture?new THREE.TextureLoader().load(new URL('./assets/peripherals/lunacy-'+(iskra?'iskra':'moonlight')+'-print.webp',import.meta.url).href,onLoad):null;
  if(art){art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=8;}
@@ -69,6 +54,12 @@ export function createLunacyKeyboard(p,{withTexture,onLoad},{slab,mat,keyboardLa
  for(const [x,width,name] of [[-w*.34,.09,'usb-c'],[-w*.23,.14,'usb-hub']]){const port=new THREE.Mesh(new THREE.BoxGeometry(width,.035,.012),mat('#101418'));port.position.set(x,deck*.65,-d/2);port.name=name;g.add(port);}
  g.userData.cableStart=[-w*.34,deck*.65,-d/2-.008];
  g.userData.keyLayout=layout;g.userData.keyTransforms=transforms;
- g.userData.updateLighting=(settings,time=0)=>{wells.visible=settings.mode!=='off';layout.forEach((k,i)=>wells.setColorAt(i,settings.mode==='photo'?new THREE.Color(iskra?'#ff4b57':'#b9dcff'):keyboardLightColor(p,k,time,settings)));wells.instanceColor.needsUpdate=true;};
+ const light=new THREE.Color(),photo=new THREE.Color(iskra?'#ff4b57':'#b9dcff'),profile={w,d};
+ g.userData.updateLighting=(settings,time=0)=>{
+  wells.visible=settings.mode!=='off';
+  if(!wells.visible)return;
+  for(let i=0;i<layout.length;i++)wells.setColorAt(i,settings.mode==='photo'?photo:keyboardLightColor(p,layout[i],time,settings,light,profile));
+  wells.instanceColor.needsUpdate=true;
+ };
  g.userData.updateLighting(sanitizeKeyboardLighting());return g;
 }

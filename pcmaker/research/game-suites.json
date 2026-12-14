@@ -1,0 +1,262 @@
+{
+  "witcher3": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "The Witcher 3 – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "The Witcher 3 – 2.560 × 1.440"
+    }
+  },
+  "atomic": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Atomic Heart – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Atomic Heart – 2.560 × 1.440"
+    }
+  },
+  "miles": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Spider-Man Miles Morales – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Spider-Man Miles Morales – 2.560 × 1.440"
+    }
+  },
+  "re4": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Resident Evil 4 – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Resident Evil 4 – 2.560 × 1.440"
+    }
+  },
+  "dyinglight2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Dying Light 2 – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Dying Light 2 – 2.560 × 1.440"
+    }
+  },
+  "uncharted": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Uncharted – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Uncharted – 2.560 × 1.440"
+    }
+  },
+  "deadspace": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Dead Space – 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/grafikkarten-2023-nvidia-geforce-amd-radeon-test.84175/seite-2",
+      "chart": "Dead Space – 2.560 × 1.440"
+    }
+  },
+  "jedi": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Star Wars: Jedi Survivor, 1.920 × 1.080 – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Star Wars: Jedi Survivor, 2.560 × 1.440 – Rasterizer"
+    }
+  },
+  "mirage": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Assassin's Creed Mirage, 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Assassin's Creed Mirage, 2.560 × 1.440"
+    }
+  },
+  "deadisland2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Dead Island 2, 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Dead Island 2, 2.560 × 1.440"
+    }
+  },
+  "cities2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Cities: Skylines 2, 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Cities: Skylines 2, 2.560 × 1.440"
+    }
+  },
+  "ratchet": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Ratchet & Clank: Rift Apart, 1.920 × 1.080 – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Ratchet & Clank: Rift Apart, 2.560 × 1.440 – Rasterizer"
+    }
+  },
+  "satisfactory": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2025.90695/seite-5",
+      "chart": "Satisfactory, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2025.90695/seite-5",
+      "chart": "Satisfactory, 2.560 × 1.440, DLSS/FSR Native"
+    }
+  },
+  "ff16": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2025.90695/seite-3",
+      "chart": "Final Fantasy XVI, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2025.90695/seite-3",
+      "chart": "Final Fantasy XVI, 2.560 × 1.440, DLSS/FSR Quality"
+    }
+  },
+  "arcraiders": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-3",
+      "chart": "ARC Raiders, 1.920 × 1.080, DLSS/FSR Quality – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-3",
+      "chart": "ARC Raiders, 2.560 × 1.440, DLSS/FSR Native – Rasterizer"
+    }
+  },
+  "battlefield6": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-4",
+      "chart": "Battlefield 6, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4",
+      "chart": "Battlefield 6, 2.560 × 1.440, DLSS/FSR Native"
+    }
+  },
+  "kcd2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6",
+      "chart": "Kingdom Come: Deliverance 2, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6",
+      "chart": "Kingdom Come: Deliverance 2, 2.560 × 1.440, DLSS/FSR Native"
+    }
+  },
+  "requiem": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-7",
+      "chart": "Resident Evil Requiem, 1.920 × 1.080, DLSS/FSR Quality – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-7",
+      "chart": "Resident Evil Requiem, 2.560 × 1.440, DLSS/FSR Quality – Rasterizer"
+    }
+  },
+  "shadows": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-3",
+      "chart": "Assassin's Creed Shadows, 1.920 × 1.080, DLSS/FSR Quality – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-3",
+      "chart": "Assassin's Creed Shadows, 2.560 × 1.440, DLSS/FSR Quality – Rasterizer"
+    }
+  },
+  "tlou2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-8",
+      "chart": "The Last of Us Part II, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8",
+      "chart": "The Last of Us Part II, 2.560 × 1.440, DLSS/FSR Native"
+    }
+  },
+  "ds2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5",
+      "chart": "Death Stranding 2, 1.920 × 1.080, DLSS/FSR Quality – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5",
+      "chart": "Death Stranding 2, 2.560 × 1.440, DLSS/FSR Quality – Rasterizer"
+    }
+  },
+  "mafia": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6",
+      "chart": "Mafia: The Old Country, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6",
+      "chart": "Mafia: The Old Country, 2.560 × 1.440, DLSS/FSR Quality"
+    }
+  },
+  "borderlands4": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-4",
+      "chart": "Borderlands 4, 1.920 × 1.080, DLSS/FSR Quality"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4",
+      "chart": "Borderlands 4, 2.560 × 1.440, DLSS/FSR Quality"
+    }
+  },
+  "f125": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5",
+      "chart": "F1 25, 1.920 × 1.080, DLSS/FSR Quality – Rasterizer"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5",
+      "chart": "F1 25, 2.560 × 1.440, DLSS/FSR Quality – Rasterizer"
+    }
+  },
+  "remnant2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Remnant 2, 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Remnant 2, 2.560 × 1.440"
+    }
+  },
+  "ghostrunner2": {
+    "1080": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Ghostrunner 2, 1.920 × 1.080"
+    },
+    "1440": {
+      "source": "https://www.computerbase.de/artikel/grafikkarten/gaming-grafikkarten-2024-geforce-radeon-arc-test.86426/seite-3",
+      "chart": "Ghostrunner 2, 2.560 × 1.440"
+    }
+  }
+}

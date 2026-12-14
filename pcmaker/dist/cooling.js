@@ -32,7 +32,7 @@ export function coolingAnalysis(build,settings={}){
  }
  const hot=[];
  if(p.cpu)hot.push([0,CPU_CENTER.y,CPU_CENTER.z]);
- if(p.gpu){const g=gpuLayout(p.gpu);hot.push([.2,g.bottom-.10,(g.rear+g.end)/2]);}
+ if(p.gpu){const g=gpuLayout(p.gpu,p.motherboard);hot.push([.2,g.bottom-.10,(g.rear+g.end)/2]);}
  let pairs=0,quality=0,bypass=0,coverage=0;
  for(const a of intake)for(const b of exhaust){
   const weight=a.weight*b.weight,span=Math.hypot(...a.position.map((v,i)=>v-b.position[i]));

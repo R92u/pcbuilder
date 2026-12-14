@@ -95,7 +95,7 @@
     "g6900": {
       "checkedAt": "2026-11-17",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/96163/intel-celeron-processor-g6900-4m-cache-3-40-ghz/specifications.html"
       ],
       "values": {
         "socket": "LGA1700",
@@ -121,7 +121,7 @@
     "g7400": {
       "checkedAt": "2026-11-17",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/219435/intel-pentium-gold-g7400-processor-6m-cache-3-70-ghz/specifications.html"
       ],
       "values": {
         "socket": "LGA1700",
@@ -147,7 +147,7 @@
     "i3-12100": {
       "checkedAt": "2026-11-17",
       "sources": [
-        "https://cdrdv2-public.intel.com/754040/CPM-21-02_12thGen_QuickRefGuide_P2_v2.pdf"
+        "https://www.intel.com/content/www/us/en/products/sku/134584/intel-core-i312100-processor-12m-cache-up-to-4-30-ghz/specifications.html"
       ],
       "values": {
         "socket": "LGA1700",
@@ -293,7 +293,7 @@
     "gt730-asus-sl": {
       "checkedAt": "2026-11-17",
       "sources": [
-        "https://www.asus.com/ru/motherboards-components/graphics-cards/asus/gt730-sl-2gd5-brk/techspec/"
+        "https://www.asus.com/us/motherboards-components/graphics-cards/asus/gt730-sl-2gd5-brk/techspec/"
       ],
       "values": {
         "vram": 2,
@@ -381,7 +381,7 @@
     "gt710-asus-evo": {
       "checkedAt": "2026-11-17",
       "sources": [
-        "https://www.asus.com/ru/motherboards-components/graphics-cards/asus/gt710-sl-2gd5-brk-evo/techspec/"
+        "https://www.asus.com/ie/motherboards-components/graphics-cards/asus/gt710-sl-2gd5-brk-evo/techspec/"
       ],
       "values": {
         "vram": 2,

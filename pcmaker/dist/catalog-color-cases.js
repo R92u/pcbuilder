@@ -113,7 +113,7 @@ export const colorCases = [
     color: "green",
     paint: "#a5b393",
     detail: "Matcha Green · Панорамное стекло · 2×120 мм ARGB сбоку + 1×120 мм сзади",
-    sources: ["https://ru.thermaltake.com/view-270-tg-argb-plus-matcha-green-mid-tower-chassis.html"]
+    sources: ["https://thermaltakeusa.com/products/view-270-plus-tg-argb-matcha-green-mid-tower-chassis-ca-1y7-00mewn-01"]
   },
   {
     ...view270,

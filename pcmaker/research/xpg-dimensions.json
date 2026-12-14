@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-12-14",
+  "units": "mm",
+  "models": {
+    "mem-ax4u32008g16a-dtwhd35g": {
+      "sku": "AX4U32008G16A-DTWHD35G",
+      "height": 36,
+      "width": 6.6,
+      "source": "https://www.xpg.com/bb/xpg/dram-modules-spectrix-d35g-rgb-ddr4?tab=spec"
+    },
+    "mem-ax4u32008g16a-dtwhd35": {
+      "sku": "AX4U32008G16A-DTWHD35",
+      "height": 34,
+      "width": 5.9,
+      "source": "https://www.xpg.com/us/xpg/dram-modules-gammix-d35-ddr4?tab=spec"
+    },
+    "mem-ax5u6000c3016g-dtlabbk": {
+      "sku": "AX5U6000C3016G-DTLABBK",
+      "height": 33.8,
+      "width": 7.8,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-ddr5?tab=spec"
+    },
+    "mem-ax5u6000c3016g-dtlabrbk": {
+      "sku": "AX5U6000C3016G-DTLABRBK",
+      "height": 40,
+      "width": 7.86,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-rgb-ddr5?tab=spec"
+    },
+    "mem-ax5u6400c3216g-dclarwh": {
+      "sku": "AX5U6400C3216G-DCLARWH",
+      "height": 43.56,
+      "width": 8,
+      "source": "https://www.xpg.com/en/xpg/dram-modules-lancer-rgb-ddr5?tab=spec"
+    },
+    "mem-ax5u5600c468g-dtlabbk": {
+      "sku": "AX5U5600C468G-DTLABBK",
+      "height": 33.8,
+      "width": 7.8,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-ddr5?tab=spec"
+    },
+    "mem-ax5u5600c4616g-dtlabwh": {
+      "sku": "AX5U5600C4616G-DTLABWH",
+      "height": 33.8,
+      "width": 7.8,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-ddr5?tab=spec"
+    },
+    "mem-ax5u6400c3216g-dtlabbk": {
+      "sku": "AX5U6400C3216G-DTLABBK",
+      "height": 33.8,
+      "width": 7.8,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-ddr5?tab=spec"
+    },
+    "mem-ax5u6000c3616g-dtlabrbk": {
+      "sku": "AX5U6000C3616G-DTLABRBK",
+      "height": 40,
+      "width": 7.86,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-rgb-ddr5?tab=spec"
+    },
+    "mem-ax4u32008g16a-sbkd35": {
+      "sku": "AX4U32008G16A-SBKD35",
+      "height": 34,
+      "width": 5.9,
+      "source": "https://www.xpg.com/us/xpg/dram-modules-gammix-d35-ddr4?tab=spec"
+    },
+    "mem-ax5u6400c3216g-dtlabrwh": {
+      "sku": "AX5U6400C3216G-DTLABRWH",
+      "height": 40,
+      "width": 7.86,
+      "source": "https://www.xpg.com/index.php/lb/xpg/dram-modules-lancer-blade-rgb-ddr5?tab=spec"
+    }
+  }
+}

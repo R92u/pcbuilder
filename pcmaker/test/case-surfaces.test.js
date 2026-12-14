@@ -98,3 +98,36 @@ test('CC560 reflected light follows the front fans and the off switch',()=>{
  scene.setFanLayout(scene.fanLayout.filter(f=>f.slot==='rear-1'));
  assert.equal(reflections(),undefined);
 });
+
+test('shared fan housings follow only the grabbed fan and return exactly on cancel',async()=>{
+ const {PerspectiveCamera}=await import(threeURL);
+ for(const part of catalog.case){
+  const {scene}=chassis(part);
+  Object.assign(scene,{invalidateShadows(){},renderFanMarkers(){},makeCaseFlows(){},controls:{},
+   camera:new PerspectiveCamera(38,1,.1,80),fanMarkers:[],container:{getBoundingClientRect:()=>({left:0,top:0,width:500,height:500})}});
+  scene.camera.position.set(6,5,8);scene.camera.lookAt(0,2,0);scene.camera.updateMatrixWorld();
+  scene.root.rotation.y=.72;scene.root.scale.setScalar(.76);
+  scene.setFanLayout();
+  const shells=scene.caseFans.children.filter(m=>m.userData.fanIds);
+  if(part.id==='cc560')assert.ok(shells.length>=3);
+  const old=shells.map(m=>m.instanceMatrix.array.slice());
+  for(const spec of scene.fanLayout){
+   const f=scene.caseFanMeshes.get(spec.id),origin=f.position.clone();
+   const btn={setPointerCapture(){},hasPointerCapture(){return false;},classList:{add(){}}};
+   scene.bindFanDrag(btn,spec);
+   const p={pointerId:6,button:0,clientX:223,clientY:157,stopPropagation(){},preventDefault(){}};
+   btn.onpointerdown(p);btn.onpointermove(p);
+   assert.ok(origin.distanceTo(f.position)<1e-6,'grabbing an edge should not shift the hub');
+   btn.onpointermove({...p,clientX:278,clientY:219});
+   const delta=f.position.clone().sub(origin);assert.ok(delta.length()>.1);
+   shells.forEach(({instanceMatrix,userData},n)=>{
+    for(const [i,id] of userData.fanIds.entries()){
+     const shift=new Vector3().fromArray(instanceMatrix.array,i*16+12).sub(new Vector3().fromArray(old[n],i*16+12));
+     if(id===spec.id)assert.ok(shift.distanceTo(delta)<1e-6);else assert.equal(shift.lengthSq(),0);
+    }
+   });
+   btn.onpointercancel(p);assert.deepEqual(f.position,origin);
+   shells.forEach((m,n)=>assert.deepEqual(m.instanceMatrix.array,old[n]));
+  }
+ }
+});

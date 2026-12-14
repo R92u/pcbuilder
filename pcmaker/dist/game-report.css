@@ -9,7 +9,7 @@
 .autobuild-dialog .budget-header{padding:17px 24px}
 .autobuild-dialog .budget-presets{margin-bottom:18px}
 .autobuild-dialog .budget-purpose{display:flex;gap:6px;flex-wrap:wrap}
-.autobuild-dialog .budget-purpose button{justify-content:center;flex:1;gap:5px;font-size:12px;padding:10px 6px}
+.autobuild-dialog .budget-purpose button{justify-content:center;flex:1 0 42%;gap:5px;font-size:12px;padding:10px 6px}
 .autobuild-dialog .budget-purpose svg{width:15px;height:15px}
 .autobuild-dialog :is(.budget-input,.budget-presets button,.budget-purpose button,.budget-total,.budget-product){
  background:var(--fps-glass);border:var(--fps-border);color:#f4f4f4;border-radius:12px

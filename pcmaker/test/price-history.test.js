@@ -8,6 +8,22 @@ const quote=(overrides={})=>({date:'2026-11-13',price:10000,currency:'RUB',store
 const entry=(id='cpu',offer=quote(),region='ru')=>({id,region,offer});
 const history=entries=>mergePriceObservations(undefined,entries,options);
 
+test('Chart selection normalizes only the current build in every region',()=>{
+ const snapshot=history([entry(),entry('ram'),entry('cpu',quote({currency:'BYN'}),'by'),entry('cpu',quote({currency:'USD'}),'usd')]);
+ const full=normalizePriceHistory(snapshot,options);
+ Object.defineProperty(snapshot.items.ru,'other',{enumerable:true,get(){throw Error('unselected row read');}});
+ const cpu=normalizePriceHistory(snapshot,{now,ids:['cpu','cpu','__proto__']});
+ for(const region of ['ru','by','usd']){
+  assert.deepEqual(cpu.items[region],{cpu:full.items[region].cpu});
+  for(const days of [7,30,90]){
+   const range={region,days,now};
+   assert.deepEqual(componentPriceSeries(snapshot,'cpu',range),componentPriceSeries(full,'cpu',range));
+   assert.deepEqual(buildPriceSeries(snapshot,['cpu','ram'],range),buildPriceSeries(full,['cpu','ram'],range));
+  }
+ }
+ assert.deepEqual(normalizePriceHistory(snapshot,{ids:[]}),normalizePriceHistory(null));
+});
+
 test('Observation days use Moscow time, not the UTC day or client timezone',()=>{
  assert.equal(historyToday('2026-11-13T20:59:59Z'),'2026-11-13');
  assert.equal(historyToday('2026-11-13T21:00:00Z'),'2026-11-14');

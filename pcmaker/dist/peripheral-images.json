@@ -628,5 +628,55 @@
     "image": "assets/peripherals/akko-tokyo-r2-3108.webp",
     "sourcePage": "https://en.akkogear.com/product/world-tour-tokyo-r2-3108v2-mechancial-keyboard/",
     "sourceImage": "https://en.akkogear.com/wp-content/uploads/2020/05/R2bC.jpg"
+  },
+  "exegate-ev2207a": {
+    "image": "assets/peripherals/exegate-ev2207a.webp",
+    "sourcePage": "https://www.kns.ru/product/monitor-exegate-prosmart-ev2207a/",
+    "sourceImage": "https://www.kns.ru/linkpics/exegate-prosmart-ev2207a_kod_889968.jpg"
+  },
+  "xiaomi-a22i": {
+    "image": "assets/peripherals/xiaomi-a22i.webp",
+    "sourcePage": "https://www.kns.ru/product/monitor-xiaomi-monitor-a22i-ela5230eu/",
+    "sourceImage": "https://www.kns.ru/linkpics/xiaomi-monitor-a22i-ela5230eu_kod_842153-v1.jpg"
+  },
+  "logitech-k120": {
+    "image": "assets/peripherals/logitech-k120.webp",
+    "sourcePage": "https://andpro.ru/catalog/peripherals/keyboards/klaviatura_logitech_k120_provodnaya_chyernyy_920_002522/",
+    "sourceImage": "https://andpro.ru/upload/resize_cache/iblock/e42/qusabnrgutzwq5wea0zkth10mkcpr4l8/800_800_1/62ac2f1a_02e0_11e6_80c8_001e67d1aaeb_caef7c2b_03d4_11ef_8148_001e67d1aaea.jpg"
+  },
+  "defender-hb190": {
+    "image": "assets/peripherals/defender-hb190.webp",
+    "sourcePage": "https://hello54.ru/catalog/klaviatura-defender-element-hb-190-membrannaya-usb-black.html",
+    "sourceImage": "https://hello54.ru/upload/resize_cache/iblock/ed3/yf8zb3ehpodf2qh5yrn8r5z9ma37p1mt/530_530_1/202853_1.jpg"
+  },
+  "logitech-b100": {
+    "image": "assets/peripherals/logitech-b100.webp",
+    "sourcePage": "https://www.kns.ru/product/mish-logitech-910-003357/",
+    "sourceImage": "https://www.kns.ru/linkpics/logitech-b100-black-910-003357-0.jpg"
+  },
+  "a4tech-op620d": {
+    "image": "assets/peripherals/a4tech-op620d.webp",
+    "sourcePage": "https://www.regard.ru/product/136907/mys-a4tech-op-620d-black",
+    "sourceImage": "https://www.regard.ru/api/photo/goods/326620.jpg"
+  },
+  "defender-oracle": {
+    "image": "assets/peripherals/defender-oracle.webp",
+    "sourcePage": "https://defender.ru/catalog/gaming-chairs/12929",
+    "sourceImage": "https://img.defender.ru/public/r/800x800/products/12929/1d959df5.webp"
+  },
+  "defender-companion": {
+    "image": "assets/peripherals/defender-companion.webp",
+    "sourcePage": "https://defender.ru/catalog/gaming-chairs-5/12448",
+    "sourceImage": "https://img.defender.ru/public/r/800x800/products/12448/83deca9b.webp"
+  },
+  "defender-black-one": {
+    "image": "assets/peripherals/defender-black-one.webp",
+    "sourcePage": "https://defender.ru/product/black-one",
+    "sourceImage": "https://img.defender.ru/public/r/800x800/products/10201/955187fa.webp"
+  },
+  "defender-black-xxl": {
+    "image": "assets/peripherals/defender-black-xxl.webp",
+    "sourcePage": "https://defender.ru/product/black-xxl",
+    "sourceImage": "https://img.defender.ru/public/r/800x800/products/6027/e73ec3ce.webp"
   }
 }

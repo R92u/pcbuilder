@@ -22,7 +22,7 @@ test('Every mouse has a closed, outward-facing shell without degenerate triangle
   assert.ok(size.x<=p.dimensions[0]/100&&size.x>p.dimensions[0]/140,p.id+' width');
   assert.ok(Math.abs(size.z-p.dimensions[1]/100)<1e-6,p.id+' length');
   assert.ok(bounds.min.y>=0&&bounds.max.y<=p.dimensions[2]/100*1.03,p.id+' height');
-  const buttons=model.children.filter(o=>o.name==='side-button');assert.equal(buttons.length,p.sideButtons||(p.id==='g502'?3:2));
+  const buttons=model.children.filter(o=>o.name==='side-button');assert.equal(buttons.length,p.sideButtons??(p.id==='g502'?3:2));
   let triangles=0;model.traverse(o=>{if(o.geometry)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});
   assert.ok(triangles<12000,p.id+' stays within the mesh budget');
   assert.equal(!!model.userData.cableStart,!!p.wired||!!model.getObjectByName('usb-c-port'),p.id+' cable attachment');

@@ -46,10 +46,11 @@ function normalizeRows(rows,region,today){
  }
  return [...unique.values()].sort((a,b)=>a.offer.date.localeCompare(b.offer.date)||a.position-b.position).map(row=>row.offer);
 }
-export function normalizePriceHistory(data,{now=Date.now()}={}){
- const result=empty(),today=historyToday(now);if(data?.schemaVersion!==1||!today)return result;
- for(const region of Object.keys(historyCurrencies))for(const id of Object.keys(data.items?.[region]||{}).sort()){
-  if(!validId(id)||!Array.isArray(data.items[region][id]))continue;
+export function normalizePriceHistory(data,{now=Date.now(),ids}={}){
+ const result=empty(),today=historyToday(now);if(data?.schemaVersion!==1||!data.items||!today)return result;
+ const selected=Array.isArray(ids)?[...new Set(ids.filter(validId))].sort():null;
+ for(const region of Object.keys(historyCurrencies))for(const id of selected??Object.keys(data.items[region]||{}).sort()){
+  if(!validId(id)||!Object.hasOwn(data.items[region]||{},id)||!Array.isArray(data.items[region][id]))continue;
   const rows=normalizeRows(data.items[region][id],region,today);if(rows.length)result.items[region][id]=rows;
  }
  return result;
@@ -79,7 +80,7 @@ function dailyRows(history,id,region){
  return [...daily.values()];
 }
 export function componentPriceSeries(history,id,options={}){
- const {now,...range}=windowFor(options),data=normalizePriceHistory(history,{now}),all=dailyRows(data,id,range.region);
+ const {now,...range}=windowFor(options),data=normalizePriceHistory(history,{now,ids:[id]}),all=dailyRows(data,id,range.region);
  const rows=all.filter(p=>p.date>=range.startDate&&p.date<=range.endDate);
  const points=rows.map((offer,index)=>{
   const previous=rows[index-1],sourceKey=priceSourceKey(offer),sourceChanged=!!previous&&sourceKey!==priceSourceKey(previous);
@@ -88,7 +89,7 @@ export function componentPriceSeries(history,id,options={}){
  return {id,...range,points,availableCount:points.length,allTimeCount:all.length};
 }
 export function buildPriceSeries(history,ids,options={}){
- const {now,...range}=windowFor(options),data=normalizePriceHistory(history,{now}),members=[...new Set((Array.isArray(ids)?ids:[]).filter(validId))];
+ const {now,...range}=windowFor(options),members=[...new Set((Array.isArray(ids)?ids:[]).filter(validId))],data=normalizePriceHistory(history,{now,ids:members});
  const rows=new Map(members.map(id=>[id,new Map(dailyRows(data,id,range.region).map(row=>[row.date,row]))]));
  const allDates=[...new Set([...rows.values()].flatMap(map=>[...map.keys()]))].sort(),dates=allDates.filter(date=>date>=range.startDate&&date<=range.endDate);
  const points=dates.map(date=>{

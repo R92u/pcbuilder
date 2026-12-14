@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import {cableSources} from './wiring.js';
-import {previewTube,beginCableDrag,cableDragPoint,cablePreviewPoints} from './cable-geometry.js';
+import {plugSet,plugRotation} from './cable-plugs.js';
+import {cableSources,portsFor} from './wiring.js';
+import {previewTube,beginCableDrag,cableDragPoint,cablePreviewPoints,selectHarness} from './cable-geometry.js';
 
 // Pointer Events work with a mouse, pen or touch. Orbiting is suspended only
 // while a plug is held. A drag starts at the cable's physical source socket.
@@ -24,8 +25,11 @@ export const interactionMethods={
    if(!this.fanEditing||ev.button!==0||!this.caseFans)return;
    const r=canvas.getBoundingClientRect();this.raycaster.setFromCamera(new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1),this.camera);
    for(const hit of this.raycaster.intersectObject(this.caseFans,true)){
-    let node=hit.object;while(node&&!node.userData.fanId)node=node.parent;
-    if(node){const marker=this.fanMarkers.find(m=>m.spec?.id===node.userData.fanId);if(marker){marker.button.onpointerdown(ev);ev.stopImmediatePropagation();}break;}
+    let node=hit.object;
+    const owner=node.userData.fanIds?.[hit.instanceId];
+    while(!owner&&node&&!node.userData.fanId)node=node.parent;
+    const id=owner??node?.userData.fanId;
+    if(id){const marker=this.fanMarkers.find(m=>m.spec?.id===id);if(marker){marker.button.onpointerdown(ev);ev.stopImmediatePropagation();}break;}
    }
   },true);
   canvas.addEventListener('contextmenu' ,ev=>ev.preventDefault());
@@ -37,7 +41,7 @@ export const interactionMethods={
  },
  clearLooseCable(){
   this.looseDirty=false;this.endCableDrag(null,true);
-  if(this.looseCable){this.looseCable.removeFromParent();this.looseCable.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});this.looseCable=null;}
+  if(this.looseCable){this.looseCable.removeFromParent();this.looseCable.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.material?.dispose();});this.looseCable=null;this.plug=null;}
   this.plugHandle?.remove();this.plugHandle=null;this.sourceMarker?.remove();this.sourceMarker=null;this.looseSpec=null;
  },
  createCableSources(available,active){
@@ -73,7 +77,7 @@ export const interactionMethods={
   const cable=source.cables.find(c=>c.id===this.selectedCable)||source.cables[0];
   this.sourcePosition=source.position.clone();this.looseSpec=cable;this.looseEnd=this.sourcePosition.clone();
   this.looseCable=new THREE.Group();this.root.add(this.looseCable);
-  this.plug=this.box(this.looseCable,.24,.16,.21,0,0,0,0x242a2c);this.plug.userData.ignoreInspect=true;
+  this.looseTargets=portsFor(this.currentBuild);
   this.looseTube=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0x1a2226,roughness:.72,metalness:.1}));this.looseCable.add(this.looseTube);
   this.plugHandle=document.createElement('div');this.plugHandle.className='plug-handle held drag-preview';this.plugHandle.textContent='▥';this.plugHandle.setAttribute('aria-hidden','true');this.markerLayer.append(this.plugHandle);
   this.sourceMarker=document.createElement('div');this.sourceMarker.className='cable-source';this.sourceMarker.textContent='Источник · '+source.from;this.markerLayer.append(this.sourceMarker);
@@ -84,10 +88,19 @@ export const interactionMethods={
   this.syncDraggedWires();this.drawLooseCable();this.updateMarkers();
  },
  syncDraggedWires(){
-  for(const group of this.wires?.children||[]){
-   if(!group.userData.cableId)continue;
-   const visible=group.userData.cableId!==this.dragging?.cableId;
-   if(group.visible!==visible){group.visible=visible;this.invalidateShadows();}
+  const held=this.dragging?.cableId;
+  if(this.heldCable!==held){
+   this.heldCable=held;
+   this.plugs?.hidePlug(held??null);
+   if(this.sleeve)selectHarness(this.sleeve.geometry,held??(this.showPorts?this.selectedCable:null),!!held);
+   if(held){
+    if(this.plug){
+     this.plug.removeFromParent();this.plug.dispose();this.plug.geometry.dispose();this.plug.material.dispose();
+    }
+    this.plug=plugSet([this.looseSpec]);this.plug.userData.ignoreInspect=true;
+    this.looseCable.add(this.plug);
+   }
+   this.invalidateShadows();
   }
   this.projectionDirty=true;
  },
@@ -111,7 +124,11 @@ export const interactionMethods={
   const guide=new THREE.Vector3(),old=this.looseTube.geometry;
   this.looseTube.geometry=previewTube(points,radius,guide,old);
   if(old!==this.looseTube.geometry)old.dispose();
-  this.plug.position.copy(this.looseEnd);this.plug.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),guide.sub(this.looseEnd).normalize());this.updatePlugHandle();
+  this.plug.position.copy(this.looseEnd);
+  const id=this.looseSpec.id;
+  if(this.dragging.snapped)this.plug.quaternion.copy(plugRotation(id,this.looseTargets[id].axis));
+  else this.plug.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),guide.sub(this.looseEnd).normalize());
+  this.updatePlugHandle();
  },
  updatePlugHandle(){
   if(this.sourceMarker){const source=this.root.localToWorld(this.sourcePosition.clone()).project(this.camera);this.sourceMarker.style.left=(source.x*.5+.5)*(this.viewportWidth??this.container.clientWidth)+'px';this.sourceMarker.style.top=(-source.y*.5+.5)*(this.viewportHeight??this.container.clientHeight)+'px';this.sourceMarker.hidden=!!this.plugHandle&&!this.dragging||source.z>1||source.z< -1||Math.abs(source.x)>1||Math.abs(source.y)>1;}

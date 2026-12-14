@@ -27,6 +27,8 @@ const reference={
 };
 // Left and right edges measured at equal distances down the housing.
 function contours(p){
+ if(p.id==='logitech-b100')return [[18,11,7,5,3,2,1,0,1,2,5,9,16],[82,89,93,95,97,98,99,100,99,98,95,91,84]];
+ if(p.id==='a4tech-op620d')return [[15,8,4,3,4,5,5,4,2,0,1,4,11],[85,92,96,97,96,95,95,96,98,100,99,96,89]];
  if(p.name.includes('G502'))return [[20,16,14,12,10,8,2,1,1,5,15,21,28],[89,93,96,97,97,97,97,98,99,99,98,94,86]];
  if(p.name.includes('Basilisk'))return [[31,20,18,16,15,6,2,1,1,2,9,17,26],[92,95,97,98,98,98,98,99,100,100,98,95,88]];
  if(p.name.includes('DeathAdder'))return [[6,3,4,5,5,6,7,6,5,3,3,6,13],[92,96,96,95,95,96,97,98,99,100,97,92,83]];
@@ -73,17 +75,18 @@ export function mouseSurface(profile,v,angle){
   // A continuous thumb ledge, rather than an intersecting extruded plate.
   x-=w*.085*Math.exp(-(((v+.02)/.52)**2))*Math.max(0,-c)**7;
  }
- const crown=h*.86*Math.pow(Math.max(0,1-v*v),.48)*(.89+.18*v);
+ const crown=h*.968*Math.pow(Math.max(0,1-v*v),.48)*(.89+.18*v);
  const tilt=ergonomic?1-.08*c:1;
  const y=base+(s>=0?crown*Math.pow(s,.72)*tilt:-base*.92*Math.min(1,-s*1.22)*Math.min(1,(1-Math.abs(v))*3.5));
  return new THREE.Vector3(x,y,v*d/2);
 }
 function surfaceGeometry(profile){
- const rows=64,around=64,positions=[],uv=[],index=[];
+ const rows=48,around=36,positions=[],uv=[],index=[];
  // Single vertices at either end avoid stacks of degenerate pole triangles.
  positions.push(0,profile.h*.12,-profile.d/2);uv.push(.5,1);
  for(let row=1;row<rows;row++)for(let j=0;j<around;j++){
-  const pt=mouseSurface(profile,-1+2*row/rows,j/around*Math.PI*2);
+  const a=j<=24?j*Math.PI/24:Math.PI+(j-24)*Math.PI/12;
+  const pt=mouseSurface(profile,Math.sin((row/rows-.5)*Math.PI),a);
   positions.push(...pt.toArray());uv.push(pt.x/profile.w+.5,.5-pt.z/profile.d);
  }
  const end=positions.length/3;positions.push(0,profile.h*.12,profile.d/2);uv.push(.5,0);
@@ -147,9 +150,12 @@ function texture(p,f,onLoad){
  const xy=(x,v)=>[(x+.5)*512,(v+1)*256];
  function path(points,color,width){ctx.beginPath();points.forEach(([x,v],i)=>{const pt=xy(x,v);i?ctx.lineTo(...pt):ctx.moveTo(...pt);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
  // U-shaped independent click buttons; no overlapping meshes or floating labels.
- const seamV=f.angular?-.02:-.12;
+ const seamV=p.office?-.055:f.angular?-.02:-.12;
  const outline=[[-.39,-.91],[-.40,-.65],[-.38,-.25],[-.35,seamV-.015],[-.2,seamV],[0,seamV+.012],[.2,seamV],[.35,seamV-.015],[.38,-.25],[.40,-.65],[.39,-.91]];
- path(outline,seam,3.2);path([[0,-1],[0,seamV+.012]],seam,2.5);
+ if(p.office){
+  path(p.id==='logitech-b100'?[[0,-.96],[0,-.24]]:[[-.46,-.08],[-.25,.04],[0,.1],[.25,.04],[.46,-.08]],'#0c0d0e',3);
+ }else path(outline,seam,3.2);
+ path([[0,-1],[0,p.id==='logitech-b100'?-.24:seamV+.012]],seam,2.5);
  if(f.angular){path([[-.34,.04],[-.10,.17],[.28,.04]],'#11181b',9);path([[-.34,.45],[-.12,.58],[-.04,.9]],'#151c20',3);}
  // The wheel sits in this recessed aperture, partly inside the shell.
  ctx.fillStyle='#11171b';ctx.beginPath();ctx.roundRect(232,80,48,92,13);ctx.fill();
@@ -163,7 +169,7 @@ function texture(p,f,onLoad){
    for(let i=0;i<sides;i++){const a=(i/sides)*Math.PI*2-Math.PI/2;const xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle='#11181c';ctx.fill();ctx.strokeStyle='#6a74796b';ctx.lineWidth=1.5;ctx.stroke();
   }
  }
- ctx.fillStyle=f.light?'#939b9b':p.rgb?'#9ebcc5':'#7f8a90';ctx.textAlign='center';ctx.font=p.id==='g502'?'bold 47px Arial':'500 17px Arial';ctx.fillText(p.brand==='Logitech'||p.id==='g502'?'G':(p.brand||'REDRAGON').toUpperCase(),256,408);
+ ctx.fillStyle=f.light?'#939b9b':p.rgb?'#9ebcc5':'#7f8a90';ctx.textAlign='center';ctx.font=p.id==='g502'?'bold 47px Arial':'500 17px Arial';ctx.fillText(p.office?p.id==='logitech-b100'?'logitech':'A4TECH':p.brand==='Logitech'||p.id==='g502'?'G':(p.brand||'REDRAGON').toUpperCase(),256,408);
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
  if(reference[p.id]){
   const image=new Image(),[x,y,w,h]=reference[p.id];
@@ -179,10 +185,10 @@ function texture(p,f,onLoad){
  return map;
 }
 function buttonPatch(f,v,angle,length,span){
- const positions=[],uv=[],index=[],n=8;
+ const positions=[],uv=[],index=[],n=5;
  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
   const u=i/n,t=j/n,a=angle+(t-.5)*span,pt=mouseSurface(f,v+(u-.5)*length,a);
-  const lift=.002+.009*Math.sin(Math.PI*u)*Math.sin(Math.PI*t);
+  const lift=.0015+.011*Math.sin(Math.PI*u)*Math.sin(Math.PI*t);
   pt.addScaledVector(new THREE.Vector3(Math.cos(a),Math.sin(a),0),lift);
   positions.push(...pt.toArray());uv.push(u,t);
  }
@@ -215,26 +221,39 @@ export function createMouseModel(p,{withTexture=true,onLoad}={}){
   const many=sideCount>3,angle=many?2.28+Math.floor(i/4)*.22:2.83,v=many?-.48+(i%4)*.18:-.30+i*.25;
   const button=new THREE.Mesh(buttonPatch(f,v,angle,many?.15:.21,many?.17:.23),buttonFinish);button.name='side-button';group.add(button);
  }
+ if(p.id==='a4tech-op620d'){
+  const double=new THREE.Mesh(buttonPatch(f,-.49,1.81,.215,.165),new THREE.MeshStandardMaterial({color:'#676d71',roughness:.48}));
+  double.name='double-click';group.add(double);
+ }
  // Rubber wheel, axle across the mouse; only the upper arc projects above the shell.
  const wheelV=f.angular?-.57:f.iskra?-.59:p.id.includes('atlantis')?-.68:p.id==='gainer'?-.59:-.51;
  const wheelZ=wheelV*f.d/2,radius=f.d*.063,axle=mouseSurface(f,wheelV,Math.PI/2),axleY=axle.y-radius*.63;
  const wheelX=f.angular||p.name.includes('Basilisk')||p.id==='gainer'?axle.x:0;
  const wheelColor=p.appearance?.wheel||(f.iskra?'#bd2732':p.id==='trident'?'#9acb47':p.id==='griffin'?'#7bdef1':f.light?'#dce0de':null);
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,f.w*.105,32),wheelColor?new THREE.MeshStandardMaterial({color:wheelColor,roughness:.65}):dark);wheel.name='scroll-wheel';wheel.rotation.z=Math.PI/2;wheel.position.set(wheelX,axleY,wheelZ);group.add(wheel);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,f.w*.105,24),wheelColor?new THREE.MeshStandardMaterial({color:wheelColor,roughness:.65}):dark);wheel.name='scroll-wheel';wheel.rotation.z=Math.PI/2;wheel.position.set(wheelX,axleY,wheelZ);group.add(wheel);
  const ribs=new THREE.InstancedMesh(new THREE.BoxGeometry(f.w*.107,.006,.009),new THREE.MeshStandardMaterial({color:f.iskra?'#101113':f.metal?'#202020':f.light?'#9ba4a5':'#697378',roughness:.75}),24),t=new THREE.Object3D();
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;t.position.set(wheelX,axleY+Math.cos(a)*radius,wheelZ+Math.sin(a)*radius);t.rotation.x=a;t.updateMatrix();ribs.setMatrixAt(i,t.matrix);}ribs.name='wheel-tread';group.add(ribs);
  if(p.wired){
   const boot=new THREE.Mesh(new THREE.CylinderGeometry(.023,.028,.11,12),dark);boot.rotation.x=Math.PI/2;boot.position.set(0,f.h*.12,-f.d/2+.01);boot.name='cable-boot';group.add(boot);group.userData.cableStart=[0,f.h*.12,-f.d/2-.04];
  }
- if(f.iskra){
-  const padMat=new THREE.MeshStandardMaterial({color:'#101114',roughness:.8});
-  for(const [x,z,w,d] of [[0,-.40,.37,.10],[-.17,.34,.11,.23],[.17,.34,.11,.23],[0,.43,.13,.10]]){
-   const pad=new THREE.Mesh(new THREE.BoxGeometry(w,.008,d),padMat);pad.name='ptfe-skate';pad.position.set(x,.002,z);group.add(pad);
-  }
-  const sensor=new THREE.Mesh(new THREE.CylinderGeometry(.037,.037,.012,24),padMat);sensor.name='optical-sensor';sensor.position.set(0,.005,.025);group.add(sensor);
+ const padMat=new THREE.MeshStandardMaterial({color:f.iskra?'#101114':f.light?'#aeafa9':'#414649',roughness:.36});
+ const foot=(name,geometry,material,x,y,z)=>{
+  const o=new THREE.Mesh(geometry,material);o.name=name;o.position.set(x,y,z);group.add(o);return o;
+ };
+ for(const x of [-1,1])for(const z of [-1,1]){
+  const skate=foot('ptfe-skate',new THREE.CylinderGeometry(1,1,.009,14),padMat,x*f.w*.185,.0015,z*f.d*.251);
+  skate.scale.set(f.w*.116,1,f.d*.066);
  }
+ foot('optical-sensor',new THREE.CylinderGeometry(.052,.052,.009,16),dark,0,.002,.025);
+ foot('sensor-lens',new THREE.CylinderGeometry(.023,.024,.004,12),new THREE.MeshStandardMaterial({color:0x476777,roughness:.19,metalness:.37}),0,-.00095,.025);
+ for(const x of [-1,1])foot('wheel-trim',new THREE.CylinderGeometry(radius*1.012,radius*1.012,.006,24),dark,wheelX+x*f.w*.049,axleY,wheelZ).rotation.z=Math.PI/2;
+ if(p.wired)for(let i=0;i<3;i++)foot('flex-rib',new THREE.CylinderGeometry(.029,.029,.006,10),dark,0,f.h*.12,-f.d/2+.001-i*.013).rotation.x=Math.PI/2;
  if(!p.wired&&connectionModes(p).includes('usb')){
   const port=new THREE.Mesh(new THREE.BoxGeometry(.10,.028,.036),dark);port.name='usb-c-port';port.position.set(0,f.h*.12,-f.d/2);group.add(port);group.userData.cableStart=port.position.toArray();
+  foot('usb-c-contact',new THREE.BoxGeometry(.061,.005,.009),padMat,0,f.h*.12,-f.d/2-.014);
  }
+ shellGeometry.computeBoundingBox();
+ const bounds=shellGeometry.boundingBox;
+ group.scale.x=f.w/(bounds.max.x-bounds.min.x);
  group.userData.mouseProfile=f;return group;
 }

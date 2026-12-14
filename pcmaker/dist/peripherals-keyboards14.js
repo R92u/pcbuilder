@@ -953,10 +953,11 @@ export const additionalKeyboards = [
     "rgb": true,
     "legendLanguage": "en",
     "shineThrough": false,
+    "accentKeys": {"Esc":"#c7c9c8","Enter":"#c7c9c8","Space":"#555758"},
     "appearance": {
       "body": "#191b1c",
-      "keys": "#bfc0bd",
-      "modifiers": "#333738"
+      "keys": "#4c4e50",
+      "modifiers": "#292b2e"
     },
     "specs": {
       "Производитель": "Akko",
@@ -1022,10 +1023,11 @@ export const additionalKeyboards = [
     "rgb": true,
     "legendLanguage": "en",
     "shineThrough": false,
+    "accentKeys": {"Esc":"#d4ad4b","Enter":"#d4ad4b","Space":"#505254"},
     "appearance": {
       "body": "#191b1c",
-      "keys": "#25282a",
-      "modifiers": "#bca65e"
+      "keys": "#44464b",
+      "modifiers": "#212226"
     },
     "specs": {
       "Производитель": "Akko",

@@ -9,10 +9,10 @@ test('new wired and tri-mode keyboards retain their actual connection choices',(
  for(const p of additionalKeyboards)assert.deepEqual(connectionModes(p),p.wired?['usb']:['usb','receiver','bluetooth'],p.id);
 });
 
-test('each brand has ten mice and ten keyboards, independently filterable',()=>{
+test('launch brands each have at least ten mice and ten keyboards, independently filterable',()=>{
  for(const brand of ['Razer','Logitech','Redragon'])for(const category of ['keyboard','mouse']){
   const list=filterProducts(peripherals,{category,brand,sort:'brand',min:'',max:''},{},{});
-  assert.equal(list.length,10,brand+' '+category);
+  assert.equal(list.length,brand==='Logitech'?11:10,brand+' '+category);
   assert.ok(list.every(p=>manufacturer(p)===brand&&p.category===category));
  }
 });

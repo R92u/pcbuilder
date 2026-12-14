@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Vector3} from '../dist/vendor/three.module.js';
 import {cableCurve,strandPoints,routeTube} from '../dist/cable-geometry.js';
 import {catalog,byId,demoBuild} from '../dist/catalog.js';
-import {caseLayout,coolerLayout,gpuLayout,psuFront,boardBottom,TRAY_X,TRAY_HOLES,REAR_OPENINGS,gpuSlots} from '../dist/layout.js';
+import {caseLayout,coolerLayout,gpuLayout,psuFront,boardBottom,TRAY_X,trayOpenings,REAR_OPENINGS,BRACKET_TOP,SLOT_PITCH,slotCenter,gpuSlots,GPU_PASS,PSU_CENTER_X,psuCenterY} from '../dist/layout.js';
 import {portsFor,cablesFor} from '../dist/wiring.js';
 import {compatibility} from '../dist/engine.js';
 import {componentSpecs} from '../dist/inspector.js';
@@ -14,8 +14,8 @@ test('Every retail model has an attributed photo; concepts are separate',()=>{
  for(const p of Object.values(catalog).flat().filter(p=>!p.concept))assert.ok(productImages[p.id]?.image&&productImages[p.id]?.sourcePage,p.id);
  assert.equal(catalog.case.filter(p=>!p.concept&&p.color==='white').length,2);
 });
-test('Installed intake fans clear each other, floor and roof in all six cases',()=>{
- for(const p of catalog.case){const l=caseLayout(p);for(const y of l.fanYs){assert.ok(y-l.fanSize/2>.34,p.id);assert.ok(y+l.fanSize/2<4.58,p.id);}for(let i=1;i<l.fanYs.length;i++)assert.ok(l.fanYs[i]-l.fanYs[i-1]>=l.fanSize-.001,p.id);}
+test('Installed intake fans clear each other, floor and roof in all retail cases',()=>{
+ for(const p of catalog.case){const l=caseLayout(p);for(const y of l.fanYs){assert.ok(y-l.fanSize/2>l.floor,p.id);assert.ok(y+l.fanSize/2<l.ceiling,p.id);}for(let i=1;i<l.fanYs.length;i++)assert.ok(l.fanYs[i]-l.fanYs[i-1]>=l.fanSize-.001,p.id);}
 });
 test('Supported GPUs clear the intake; tower fans do not intersect fin blocks',()=>{
  for(const c of catalog.case)for(const g of catalog.gpu)if(g.length<=c.gpuLimit)assert.ok(gpuLayout(g).end<caseLayout(c,g).fanZ-.13,`${c.id}/${g.id}`);
@@ -24,9 +24,9 @@ test('Supported GPUs clear the intake; tower fans do not intersect fin blocks',(
 test('GPU cable curves pass through the shroud opening and below tower coolers',()=>{
  for(const g of catalog.gpu){const b={...demoBuild,gpu:g.id,case:'h7-flow'},cables=cablesFor(b).filter(c=>c.id.startsWith('gpu'));
   for(const cable of cables){const points=curve(cable.points).getPoints(350);assert.ok(Math.max(...points.map(p=>p.y))<2.73,g.id);
-   const crossing=points.reduce((best,p)=>Math.abs(p.y-1.14)<Math.abs(best.y-1.14)?p:best);const half=(cable.strands-1)*cable.radius*2.15/2+cable.radius;
-   assert.ok(crossing.x-half>.315&&crossing.x+half<.925&&crossing.z>.20&&crossing.z<.90,g.id);
-   assert.deepEqual(cable.points.at(-1),portsFor(b)[cable.id].position);assert.equal(portsFor(b)[cable.id].axis,'y');
+   const seam=caseLayout(byId[b.case]).shroudY,crossing=points.reduce((best,p)=>Math.abs(p.y-seam)<Math.abs(best.y-seam)?p:best);const half=(cable.strands-1)*cable.radius*2.15/2+cable.radius;
+   assert.ok(Math.abs(crossing.x-GPU_PASS.x)+half<GPU_PASS.w/2&&Math.abs(crossing.z-GPU_PASS.z)+cable.radius<GPU_PASS.d/2,g.id);
+   assert.deepEqual(cable.points.at(-1),portsFor(b)[cable.id].position);assert.equal(portsFor(b)[cable.id].axis,'x');
   }
  }
 });
@@ -47,16 +47,17 @@ test('Unknown case PSU limit is a warning; socket-dependent RAM clearance is res
 
 test('All rendered wire strands stay inside the back panel and cross real tray apertures',()=>{
  const builds=catalog.case.flatMap(c=>[byId['rtx4060'],byId['rx7900xtx-pulse']].map(g=>({...demoBuild,case:c.id,gpu:g.id})));
+ for(const c of catalog.case)for(const m of ['a320m-hdv-r4','a520m-a-pro','b760m-p-ddr4'])builds.push({...demoBuild,case:c.id,storage:'cbr-bs24b-128',motherboard:m});
  for(const key of ['psu','motherboard','cooler','gpu'])for(const p of catalog[key])builds.push({...demoBuild,case:'h7-flow',[key]:p.id});
  for(const build of builds){
-  const c=byId[build.case],gpu=byId[build.gpu],frame=caseLayout(c,gpu),holes=[...TRAY_HOLES,{y:4.44,z:frame.ioZ,h:.18,w:.20}];
+  const c=byId[build.case],gpu=byId[build.gpu],frame=caseLayout(c,gpu),holes=trayOpenings(frame);
   for(const cable of cablesFor(build))for(let i=0;i<cable.strands;i++){
    const geometry=routeTube(strandPoints(cable,i),cable.radius),v=geometry.attributes.position;
    for(let n=0;n<v.count;n++){
     const x=v.getX(n),y=v.getY(n),z=v.getZ(n),message=c.id+'/'+cable.id+' at '+[x,y,z].map(v=>v.toFixed(3));
     assert.ok(x>frame.back+.035/2+.004,message+' pierces side panel');
-    assert.ok(y>.36&&y<4.68,message+' floor/roof');
-    if(Math.abs(x-TRAY_X)<.025&&y>=1.30&&y<=4.55&&z>=frame.rear+.10&&z<=frame.front-.27){
+    assert.ok(y>frame.floor&&y<frame.roof&&x<frame.side,message+' floor/roof');
+    if(Math.abs(x-TRAY_X)<.025&&y>=frame.trayFloor&&y<=frame.ceiling-.03&&z>=frame.rear+.10&&z<=frame.front-.27){
      assert.ok(holes.some(h=>Math.abs(y-h.y)<h.h/2&&Math.abs(z-h.z)<h.w/2),message+' solid tray');
     }
    }
@@ -66,26 +67,34 @@ test('All rendered wire strands stay inside the back panel and cross real tray a
 });
 test('Rear slot stack has continuous coverage for every GPU bracket thickness',()=>{
  const h=REAR_OPENINGS.slots,top=h.y+h.h/2,bottom=h.y-h.h/2;
- assert.equal(top,2.47);assert.ok(Math.abs(bottom-1.21)<1e-9);
- for(const gpu of catalog.gpu){const count=gpuSlots(gpu),bracketBottom=2.47-count*.18;assert.ok(count>=1&&count<=7);if(count<7)assert.ok(Math.abs((2.38-count*.18+.09)-bracketBottom)<1e-9,gpu.id);}
+ assert.equal(SLOT_PITCH,.2032);
+ assert.ok(Math.abs(top-(BRACKET_TOP+SLOT_PITCH))<1e-9&&Math.abs(bottom-(BRACKET_TOP-6*SLOT_PITCH))<1e-9);
+ assert.ok(Math.abs(slotCenter(0)-SLOT_PITCH/2-BRACKET_TOP)<1e-9);
+ for(const gpu of catalog.gpu){
+  const count=gpuSlots(gpu),bracketBottom=BRACKET_TOP-count*SLOT_PITCH;
+  assert.ok(count>=1&&count<=6);
+  assert.ok(Math.abs(slotCenter(1+count)+SLOT_PITCH/2-bracketBottom)<1e-9,gpu.id);
+ }
 });
 test('Each cable begins at its own physical component connector',()=>{
  const cables=cablesFor({...demoBuild,case:'ch560-white'});
  for(const cable of cables)assert.ok(cable.points[0].every(Number.isFinite));
  const positions=['atx','cpuFan','frontFan','rearFan','usb3','panel'].map(id=>cables.find(c=>c.id===id).points[0].join(','));
  assert.equal(new Set(positions).size,positions.length);
- for(const psu of catalog.psu.filter(p=>!p.modular&&p.id!=='a850'))for(const c of cablesFor({...demoBuild,psu:psu.id}).filter(c=>c.from==='Блок питания'))assert.deepEqual(c.points[0].slice(0,2),[.31,.72]);
+ for(const psu of catalog.psu.filter(p=>!p.modular&&p.id!=='a850'))for(const c of cablesFor({...demoBuild,psu:psu.id}).filter(c=>c.from==='Блок питания'))assert.deepEqual(c.points[0].slice(0,2),[.31+PSU_CENTER_X-.10,psuCenterY(caseLayout(byId[demoBuild.case]))]);
 });
 
 test('Right-angle bottom headers and plugs clear thick GPU coolers on mATX boards',()=>{
  for(const board of catalog.motherboard.filter(p=>p.form==='Micro-ATX'))for(const gpu of catalog.gpu){
   const ports=portsFor({...demoBuild,motherboard:board.id,gpu:gpu.id});
   for(const id of ['audio','panel','usb2']){
-   assert.equal(ports[id].axis,'-y');
-   const l=gpuLayout(gpu),scale=l.width/1.60,finBack=-.665*scale-.84*(1-scale);
-   const plugBelow=ports[id].position[1]-.075+.045<l.bottom,plugBehind=ports[id].position[0]+.17/2<finBack;
+   const sideways=board.layout==='asrock-hdv'&&id==='usb2';
+   assert.equal(ports[id].axis,sideways?'z':'-y');
+   const l=gpuLayout(gpu,board),scale=l.width/1.60,finBack=gpu.modelStyle==='compact-budget'?-.8:-.8+.036*scale;
+   const [x,y]=ports[id].position;
+   const plugBelow=y-.026<l.bottom,plugBehind=x+.078/2<finBack;
    assert.ok(plugBelow||plugBehind,board.id+'/'+gpu.id+' plug');
-   assert.ok(ports[id].position[1]+.105<l.bottom||ports[id].position[0]+.255/2<finBack,board.id+'/'+gpu.id+' housing');
+   assert.ok(y+(sideways?.0685:.055)<l.bottom||x+(sideways?.043:.042)<finBack,board.id+'/'+gpu.id+' housing');
   }
  }
 });

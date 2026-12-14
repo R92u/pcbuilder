@@ -2,20 +2,24 @@ import {reducedMotion} from './motion-preference.js';
 import {AdaptiveGraphics,readGraphicsMode,renderRatio} from './graphics.js';
 export {renderProfile,renderRatio} from './graphics.js';
 
-import {packMarkings,updateDetail,printedPlane} from './surface-details.js';
+import {packMarkings,updateDetail,printedPlane,printTexture} from './surface-details.js';
+import {paintLabel} from './hardware-print.js';
 import {CableFlight} from './cable-flight.js';
 import {createAssemblyGuides,contactShadow} from './assembly-guides.js';
 import * as THREE from 'three';
 import {CameraControls} from './camera-controls.js';
 import {categories,resolve} from './catalog.js';
-import {modelMethods} from './model.js';
+import {modelMethods,batchSolids} from './model.js';
 import {portsFor,cablesFor} from './wiring.js';
 import {hardwareFinish} from './surfaces.js';
-import {caseLayout,gpuSlots,coolerLayout,CPU_CENTER} from './layout.js';
-import {routeTube,cableCurve,harnessGeometry,cableCombs} from './cable-geometry.js';
+import {fitSlotCovers} from './case-model.js';
+import {caseLayout,gpuOffset,coolerLead} from './layout.js';
+import {plugSet} from './cable-plugs.js';
+import {routeTube,cableCurve,installedHarness,selectHarness} from './cable-geometry.js';
 import {fanSceneMethods} from './fan-scene.js?v=world-coordinates';
 import {lightingSceneMethods} from './lighting-scene.js';
 import {interactionMethods} from './interaction.js?v=world-coordinates';
+import {fanDuct} from './fan-geometry.js';
 import {CASE_FAN_DEPTH} from './fan-layout.js';
 
 import {geometryReady} from './geometry-kernel.js';
@@ -43,7 +47,7 @@ export function createCaseRoot(){
 
 export class PCScene {
  constructor(container){
-  this.container=container;this.parts={};this.fans=[];this.flowParticles=[];this.transitions=[];this.hideGlass=false;this.hideRearPanel=false;this.hideCooler=false;this.airflow=false;this.running=false;this.settings={front:60,rear:60,cpuFan:60};this.last=0;
+  this.container=container;this.parts={};this.fans=[];this.flowMesh=null;this.transitions=[];this.hideGlass=false;this.hideRearPanel=false;this.hideCooler=false;this.airflow=false;this.running=false;this.settings={front:60,rear:60,cpuFan:60};this.last=0;
   this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   this.graphics=new AdaptiveGraphics(navigator.deviceMemory,navigator.hardwareConcurrency,this.renderer.capabilities.maxTextureSize,readGraphicsMode());
   this.profile=this.graphics.profile;
@@ -80,7 +84,7 @@ export class PCScene {
   this.contact=contactShadow();this.root.add(this.contact);this.guides=createAssemblyGuides(this.root,container);
   this.makeCase(resolve({case:'cc560'}).case);packMarkings(this.caseGroup);batchDetails(this.caseGroup);
   this.caseGroup.userData.signature='cc560:air';
-  this.makeFlows();this.initInteraction();
+  this.initInteraction();
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(container);this.resize();this.applyResize();this.reset();
   this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.onContextLost?.();});
   this.frame=this.frame.bind(this);
@@ -133,31 +137,23 @@ export class PCScene {
   this.onProfileChange?.(this.profile);
  }
  box(g,w,h,d,x,y,z,color=C.metal,rough=.5){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,.4));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;}
- cylinder(g,r,h,x,y,z,color=C.edge){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(color,.38,.4));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
+ cylinder(g,r,h,x,y,z,color=C.edge){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,r<=.04?12:r<=.085?18:24),mat(color,.38,.4));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
  text(g,text,w,h,x,y,z,rotation=[0,0,0],color='#87908f',bg=null,lit=false){
-  // Flush, light-reactive silkscreen / laser etching, never a luminous billboard.
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=Math.max(32,Math.min(512,Math.round(512*h/w)));const c=canvas.getContext('2d');
-  if(bg){c.fillStyle=bg;c.fillRect(0,0,512,canvas.height);}
-  const tint=new THREE.Color(color);if(!lit&&tint.getHSL({}).l>.53)tint.multiplyScalar(.63);
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+tint.getHexString();c.font=`600 ${Math.min(canvas.height*.55,512/(String(text).length*.61))}px Arial`;c.fillText(text,256,canvas.height/2);
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
-  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.64,metalness:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide}));
-  if(!lit){mesh.userData.marking=JSON.stringify([text,canvas.height,color,bg]);mesh.userData.detail=h<.10;}
+  const height=Math.max(32,Math.min(512,Math.round(512*h/w))),id=JSON.stringify(['text',text,height,color,bg,lit]);
+  const texture=printTexture(g,id,height,c=>{
+   if(bg){c.fillStyle=bg;c.fillRect(0,0,512,height);}
+   const tint=new THREE.Color(color);if(!lit&&tint.getHSL({}).l>.53)tint.multiplyScalar(.63);
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+tint.getHexString();c.font=`600 ${Math.min(height*.55,512/(String(text).length*.61))}px Arial`;c.fillText(text,256,height/2);
+  });
+  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.64,metalness:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:.6,polygonOffsetUnits:-1,side:THREE.DoubleSide}));
+  if(!lit){mesh.userData.marking=id;mesh.userData.detail=h<.10;}
   mesh.position.set(x,y,z);mesh.rotation.set(...rotation);g.add(mesh);return mesh;
  }
  label(g,p,w,h,x,y,z,rotation=[0,Math.PI/2,0],light=false,tone=null){
-  // A single 512 px factory label contains model, specifications and barcode.
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;const c=canvas.getContext('2d');
-  c.fillStyle=tone??(light?'#c5c8c9':'#181a1b');c.fillRect(0,0,512,256);c.strokeStyle=light?'#7b817e':'#3b4443';c.strokeRect(5,5,502,246);
-  c.fillStyle=light?'#353e3b':'#a1aaa7';c.font='600 26px Arial';c.fillText((p.manufacturer||p.brand||p.name.split(' ')[0]).toUpperCase(),24,45);
-  c.font=`600 ${Math.min(33,455/(p.short.length*.57))}px Arial`;c.fillText(p.short,24,99);
-  c.font='18px monospace';c.fillText((p.sku||p.socket||p.memory||p.interface||p.form||'').slice(0,36),24,135);
-  c.font='15px monospace';c.fillText((p.certification||p.efficiency||p.form||p.memory||p.brand||'').slice(0,30),24,229);
-  for(let i=0;i<85;i++)if((i*7+i%3)%5>1)c.fillRect(25+i*3,165,1+i%2,33);
-  c.font='18px Arial';c.fillText('CE',391,192);
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
-  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.73,metalness:light?.35:.08,polygonOffset:true,polygonOffsetFactor:-1}));
-  mesh.userData.marking=JSON.stringify(['label',p.id,light,tone]);
+  const id=JSON.stringify(['label',p.id,light,tone]);
+  const texture=printTexture(g,id,256,c=>paintLabel(c,p,light,tone));
+  const mesh=new THREE.Mesh(printedPlane(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.73,metalness:light?.35:.08,polygonOffset:true,polygonOffsetFactor:.6,polygonOffsetUnits:-1}));
+  mesh.userData.marking=id;
   mesh.position.set(x,y,z);mesh.rotation.set(...rotation);g.add(mesh);return mesh;
  }
  lightStrip(g,w,h,d,x,y,z,color=C.light){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5,roughness:.35}));mesh.position.set(x,y,z);g.add(mesh);this.tagLight(mesh,{type:'rgb'});return mesh;}
@@ -166,21 +162,26 @@ export class PCScene {
   const lightHousing=chassis?.id==='view-270-pink'?0x94cede:chassis?.color==='white'?0xd1d8dc:null;
   const housing=finish.housing??lightHousing??C.black;
   const fan=new THREE.Group();fan.position.set(x,y,z);fan.rotation.set(...rotation);parent.add(fan);
-  const depth=kind==='gpu'?.17:CASE_FAN_DEPTH;
+  const depth=finish.depth??(kind==='gpu'?.17:CASE_FAN_DEPTH),open=finish.open,round=open||finish.round;
   // A continuous square housing, rotor between its faces, and motor braces on
   // the exhaust side (-Z). The intake is +Z for case and CPU fans.
-  if(kind!=='gpu')for(const sign of [-1,1]){
+  if(kind!=='gpu'&&!round)for(const sign of [-1,1]){
    this.box(fan,size,size*.075,depth,0,sign*size*.4625,0,housing);
    this.box(fan,size*.075,size*.85,depth,sign*size*.4625,0,0,housing);
   }
-  const ductShape=new THREE.Shape();ductShape.absarc(0,0,size*.455,0,Math.PI*2,false);const opening=new THREE.Path();opening.absarc(0,0,size*.408,0,Math.PI*2,true);ductShape.holes.push(opening);
-  const duct=new THREE.Mesh(new THREE.ExtrudeGeometry(ductShape,{depth:depth-.008,bevelEnabled:false,curveSegments:24}),mat(housing,.7,.1));duct.position.z=-depth/2+.004;fan.add(duct);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(size*.425,size*.015,6,40),new THREE.MeshStandardMaterial({color:rgb?C.light:0x454e52,emissive:rgb?0xe4edff:0,emissiveIntensity:rgb?.9:0,metalness:.25,roughness:.5}));ring.position.z=depth/2+.003;fan.add(ring);
-  if(lighting?.zones==='ring'){this.tagLight(ring,lighting);const backRing=ring.clone();backRing.position.z=-depth/2-.003;fan.add(backRing);}
-  else {ring.material.emissiveIntensity=0;ring.material.color.set(finish.trim??lightHousing??0x454e52);}
-  const rotor=new THREE.Group();rotor.userData.animated=true;rotor.position.z=.025;fan.add(rotor);
-  const bladeShape=new THREE.Shape(),broad=lighting?.zones==='blades',bladeCount=kind==='gpu'?9:7;
-  const halfArc=(broad?.81:kind==='gpu'?.74:.64)*Math.PI/bladeCount;
+  if(!open){
+   const ringLight=lighting?.zones==='ring',plastic=mat(0xffffff,.64,.14);
+   plastic.vertexColors=true;
+   fan.add(new THREE.Mesh(fanDuct(size,depth,housing,finish.trim??lightHousing??0x454e52,!ringLight&&!finish.flush),plastic));
+   if(ringLight){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(size*.425,size*.015,6,40),mat(C.light));
+    ring.position.z=depth/2+.003;fan.add(ring);this.tagLight(ring,lighting);
+    const backRing=ring.clone();backRing.position.z=-depth/2-.003;fan.add(backRing);
+   }
+  }
+  const rotor=new THREE.Group();rotor.userData.animated=true;rotor.position.z=Math.min(.025,depth/2-.060);fan.add(rotor);
+  const bladeShape=new THREE.Shape(),broad=lighting?.zones==='blades',bladeCount=finish.bladesCount??(kind==='gpu'?9:7);
+  const halfArc=(broad?.86:kind==='gpu'?.74:kind==='cpu'?.807:.68)*Math.PI/bladeCount;
   const point=(r,a)=>new THREE.Vector2(r*Math.cos(a),r*Math.sin(a));
   for(let i=0;i<=6;i++){
    const t=i/6,r=.094+.297*t,a=.38-.52*t*(2-t)-halfArc,q=point(r,a);
@@ -192,16 +193,19 @@ export class PCScene {
    bladeShape.lineTo(q.x,q.y);
   }
   bladeShape.closePath();
-  const bladeGeometry=new THREE.ExtrudeGeometry(bladeShape,{depth:.018,bevelEnabled:false,curveSegments:6});
+  const bladeGeometry=new THREE.ExtrudeGeometry(bladeShape,{depth:.018,bevelEnabled:false,curveSegments:3});
   const blades=new THREE.InstancedMesh(bladeGeometry,mat(rgb?0x657178:(finish.blades??lightHousing??0x303a3e),.65,.15),bladeCount),transform=new THREE.Object3D();
   for(let i=0;i<bladeCount;i++){transform.scale.setScalar(size);transform.rotation.set(.16,0,i/bladeCount*Math.PI*2,'ZXY');transform.updateMatrix();blades.setMatrixAt(i,transform.matrix);}rotor.add(blades);if(broad)this.tagLight(blades,{...lighting,intensity:.65});
   const hub=this.cylinder(rotor,size*.115,.085,0,0,.015,finish.hub??finish.blades??0x252d32);hub.rotation.x=Math.PI/2;if(lighting?.zones==='blades')this.tagLight(hub,{...lighting,intensity:.5});
-  const rearHub=this.cylinder(fan,size*.13,.10,0,0,-depth/2+.05,0x414c52);rearHub.rotation.x=Math.PI/2;
-  for(const angle of [Math.PI/4,-Math.PI/4]){const support=this.box(fan,size*(kind==='gpu'?.88:1.22),size*.040,.035,0,0,-depth/2+.018,finish.housing??lightHousing??0x343f45);support.rotation.z=angle;}
+  const rearHub=this.cylinder(fan,size*.13,Math.min(.10,depth*.34),0,0,-depth/2+Math.min(.05,depth*.17),0x414c52);rearHub.rotation.x=Math.PI/2;
+  for(const angle of [Math.PI/4,-Math.PI/4]){const support=this.box(fan,size*(kind==='gpu'||round?.88:1.22),size*.040,.035,0,0,-depth/2+.018,finish.housing??lightHousing??0x343f45);support.rotation.z=angle;}
   const sticker=new THREE.Mesh(new THREE.CircleGeometry(size*.108,24),mat(0x6c7679,.85,.05));sticker.position.z=-depth/2-.004;sticker.rotation.y=Math.PI;fan.add(sticker);
-  if(kind!=='gpu')for(const sx of [-1,1])for(const sy of [-1,1])for(const face of [-1,1]){const screw=new THREE.Mesh(new THREE.CircleGeometry(size*.026,8),mat(0x788387));screw.position.set(sx*size*.447,sy*size*.447,face*(depth/2+.004));if(face<0)screw.rotation.y=Math.PI;fan.add(screw);}
+  if(kind!=='gpu'&&!round)for(const sx of [-1,1])for(const sy of [-1,1])for(const face of [-1,1]){const screw=new THREE.Mesh(new THREE.CircleGeometry(size*.026,8),mat(0x788387));screw.position.set(sx*size*.447,sy*size*.447,face*(depth/2+.004));if(face<0)screw.rotation.y=Math.PI;fan.add(screw);}
+  if(finish.pads&&!round)for(const sx of [-1,1])for(const sy of [-1,1]){
+   this.fixedBox(fan,size*.102,size*.102,.004,size*.447*sx,size*.447*sy,depth/2+.002,finish.pads);
+  }
   // Moulded airflow arrow on the top edge, visibly pointing through the struts.
-  if(kind!=='gpu'){
+  if(kind!=='gpu'&&!round){
    this.box(fan,.015,.008,.11,0,size/2+.005,0,0x8c999e);
    for(const sign of [-1,1]){const arrow=this.box(fan,.055,.008,.012,sign*.018,size/2+.005,-.043,0x8c999e);arrow.rotation.y=sign*Math.PI/4;}
    this.box(fan,.075,.070,.060,(kind==='front'?-1:1)*size*.46,size*(kind==='cpu'?.39:.35),-depth/2+.015,0x11191c);
@@ -230,22 +234,27 @@ export class PCScene {
   if(this.cableFlight.active && categories.some(([key])=>this.currentBuild?.[key]!==build[key]))this.cableFlight.cancel();
   const changedCase=this.currentBuild?.case!==build.case;this.currentBuild={...build};const p=resolve(build);
   const caseSignature=(p.case?.id||'cc560')+':'+(p.cooler?.type==='aio'?p.cooler.id:'air');
-  if(p.case&&this.caseGroup.userData.signature!==caseSignature){this.fans=this.fans.filter(f=>f.parent!==this.caseGroup);releaseGroup(this.caseGroup);this.makeCase(p.case);packMarkings(this.caseGroup);batchDetails(this.caseGroup);this.caseGroup.userData.signature=caseSignature;this.glass.visible=!this.hideGlass;this.makeCaseFlows(p.case);}
+  if(p.case&&this.caseGroup.userData.signature!==caseSignature){this.fans=this.fans.filter(f=>f.parent!==this.caseGroup);releaseGroup(this.caseGroup);this.makeCase(p.case);packMarkings(this.caseGroup);batchDetails(this.caseGroup);this.caseGroup.userData.signature=caseSignature;this.glass.visible=!this.hideGlass;}
   for(const key of ['motherboard','cpu','ram','gpu','cooler','storage','psu']){
-   const signature=p[key]?.id+(key==='cooler'?':'+p.ram?.id+':'+p.cpu?.socket+':'+caseSignature:'');if(this.parts[key]?.userData.signature===signature)continue;
+   const mount=['cpu','cooler','storage','ram'].includes(key)?p.motherboard?.id:key==='psu'?p.case?.id:'';
+   const signature=p[key]?.id+':'+mount+(key==='cooler'?':'+p.ram?.id+':'+p.cpu?.socket+':'+caseSignature:'');if(this.parts[key]?.userData.signature===signature)continue;
    if(this.parts[key]){const old=this.parts[key];this.root.remove(old);this.fans=this.fans.filter(f=>f.parent!==old&&!old.getObjectById(f.parent.id));this.transitions=this.transitions.filter(t=>t.group!==old);releaseGroup(old);delete this.parts[key];}
    if(!p[key])continue;
    const factories={motherboard:'makeMotherboard',cpu:'makeCPU',ram:'makeRAM',gpu:'makeGPU',cooler:'makeCooler',storage:'makeStorage',psu:'makePSU'};
    const group=this[factories[key]](p[key]);packMarkings(group);batchDetails(group);group.userData.id=p[key].id;group.userData.signature=signature;group.userData.componentKey=key;this.root.add(group);this.parts[key]=group;// Install directly at shared anchors, including during the first rendered frame.
   }
   this.setFanLayout(this.fanLayout);
-  for(const [i,cover] of (this.slotCovers||[]).entries())cover.visible=!p.gpu||i>=gpuSlots(p.gpu);
+  if(this.slotStack)fitSlotCovers(this.slotStack,p.motherboard,p.gpu);
+  if(this.parts.gpu)this.parts.gpu.position.y=gpuOffset(p.motherboard);
   if(this.parts.cooler)this.parts.cooler.visible=!this.hideCooler;
   this.guides.setBuild(build,p,{...this.parts,case:this.caseGroup});
   this.rearPanel.visible=!this.hideRearPanel;
   if(changedCase){
    const frame=caseLayout(p.case);
-   this.contact.position.set((frame.side+frame.back)/2,this.contact.position.y,frame.centerZ);
+   this.caseFeet=frame.feet;
+   this.root.position.y=(this.caseSupport??.04)-this.caseFeet;
+   this.contact.position.set((frame.side+frame.back)/2,frame.feet+.002,frame.centerZ);
+   this.root.updateMatrixWorld(true);
    this.contact.scale.set((frame.side-frame.back+1.6)/4.4,(frame.depth+1.8)/6.5,1);
    this.fitCaseView();
   }
@@ -258,45 +267,67 @@ export class PCScene {
   if(this.wireKey!==key){
    this.invalidateShadows();this.wireKey=key;
    const previous=this.wires;
-   const existing=new Map(previous?.children.filter(g=>g.userData.cableId).map(g=>[g.userData.cableId,g]));
+   const connectedCables=available.filter(c=>active.includes(c.id));
    this.wires=new THREE.Group();this.root.add(this.wires);
-   for(const cable of available.filter(c=>active.includes(c.id))){
-    const signature=JSON.stringify(cable);
-    const cached=existing.get(cable.id);
-    if(cached?.userData.route===signature){this.wires.add(cached);continue;}
-    const cableGroup=new THREE.Group();
-    cableGroup.userData.cableId=cable.id;cableGroup.userData.route=signature;
-    this.wires.add(cableGroup);
+   if(connectedCables.length){
     const finish=mat(0xffffff,.76,.1);finish.vertexColors=true;
-    const mesh=new THREE.Mesh(harnessGeometry(cable),finish);
-    mesh.name='sleeve';mesh.castShadow=true;cableGroup.add(mesh);
-    const [x,y,z]=targets[cable.id].position;
-    const axis=targets[cable.id].axis,vertical=axis==='y'||axis==='-y',direction=axis==='-y'?-1:1;
-    const width=cable.id==='atx'?.46:cable.id==='usb3'?.43:cable.id==='gpu16'||cable.strands===8?.20:.17;
-    const plug=this.box(cableGroup,.09,width,cable.id==='atx'?.13:.11,x+(axis?0:.075),y+(vertical?.075*direction:0),z+(axis==='z'?.075:0),0x242c30);
-    if(vertical)plug.rotation.z=direction*Math.PI/2;
-    if(axis==='z')plug.rotation.y=-Math.PI/2;
-    if(['atx','eps','eps2'].includes(cable.id)||cable.id.startsWith('gpu'))for(const run of cableCombs(cable)){
-     const comb=this.box(cableGroup,.044,run.width+.012,.040,...run.center.toArray(),0x424e53);
-     comb.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),run.axis);
+    const glow=finish.clone();glow.emissive.setHex(0x9eaab4);
+    const geo=installedHarness(connectedCables,this.sleeve?.geometry);
+    this.sleeve=new THREE.Mesh(geo,[finish,glow]);
+    this.sleeve.name='sleeve';this.sleeve.castShadow=true;this.wires.add(this.sleeve);
+    this.plugs=plugSet(connectedCables,targets);this.wires.add(this.plugs);
+   }else this.sleeve=this.plugs=null;
+   for(const cable of connectedCables){
+    const cableGroup=this.wires;
+    const id=cable.id;
+    if(cable.fixed===false){
+     const [sx,sy,sz]=cable.points[0];
+     const w=id==='atx'?.222:id==='gpu16'?.173:.202,h=id==='gpu16'?.071:.104;
+     this.fixedBox(cableGroup,w,h,.083,sx,sy,sz+.038,0x1d2428);
+     this.fixedBox(cableGroup,w-.012,h-.018,.021,sx,sy,sz+.09,0x121619);
+     this.fixedBox(cableGroup,.048,.017,.089,sx,sy+h/2+.006,sz+.029,0x40484c);
+    }else if(id==='sataData'){
+     const [sx,sy,sz]=cable.points[0];
+     this.fixedBox(cableGroup,.048,.136,.107,sx,sy,sz+.055,0x1d2428);
+     this.fixedBox(cableGroup,.008,.059,.074,sx+.027,sy,sz+.058,0x838889);
+     this.fixedBox(cableGroup,.038,.088,.024,sx,sy,sz+.120,0x14191c);
     }
-    batchDetails(cableGroup);
+   }
+   const frame=caseLayout(resolve(this.currentBuild).case);
+   for(const cables of [
+    connectedCables.filter(c=>c.id==='atx'||c.id.startsWith('eps')),
+    connectedCables.filter(c=>['usb3','usbC','panel','usb2','audio'].includes(c.id))
+   ]){
+    if(!cables.length)continue;
+    const power=cables[0].from==='Блок питания';
+    let min=Infinity,max=-Infinity;
+    for(const c of cables){
+     const center=c.harnessZ;
+     const half=power?c.radius*(1+(c.strands-1)*1.075):c.radius;
+     min=Math.min(min,center-half);max=Math.max(max,center+half);
+    }
+    const mid=(min+max)/2;
+    for(const y of power?[1.86,2.622]:[3.782,3.257]){
+     const left=frame.back+.035;
+     this.fixedBox(this.wires,.009,.075,max-min+.044,left,y,mid,0x353c3e);
+     for(const z of [min-.019,max+.019])this.fixedBox(this.wires,-1.045-left,.075,.013,(left-1.045)/2,y,z,0x282e31);
+     this.fixedBox(this.wires,.009,.082,.068,left-.009,y,min+.031,0x545e62);
+    }
    }
    if(active.includes('cpuFan')||selected==='cpuFan'){
     const p=resolve(this.currentBuild),c=available.find(c=>c.id==='cpuFan');
     if(c&&p.cooler?.type!=='aio'&&(p.cooler?.fans||1)>1){
-     const l=coolerLayout(p.cooler,p.ram,p.cpu?.socket),size=l.sizes[0]||l.size,start=[l.top-size*.04-.01,CPU_CENTER.y+size*.40,l.fanZ[0]-.10];
-     const points=[start,[start[0]+.06,4.42,start[2]],[start[0]+.06,4.42,c.points[0][2]],c.points[0]];
+     const start=coolerLead(p,0),frame=caseLayout(p.case);
+     const x=Math.min(start[0]+.046,frame.side-.04),y=frame.ceiling-.192;
+     const points=[start,[x,y,start[2]],[x,y,c.points[0][2]],c.points[0]];
      this.wires.add(new THREE.Mesh(routeTube(points,.012,6),mat(0x151d20,.8,.1)));
     }
    }
    this.addFanBranches(active,selected);
+   batchSolids(this.wires);batchDetails(this.wires);
    if(previous)releaseGroup(previous);
   }
-  for(const group of this.wires.children){
-   const sleeve=group.getObjectByName('sleeve');
-   if(sleeve)sleeve.material.emissive.setHex(showPorts&&group.userData.cableId===selected?0x9eaab4:0);
-  }
+  if(this.sleeve)selectHarness(this.sleeve.geometry,showPorts?selected:null);
   this.frameDirty=true;
   if(!this.markerLayer){this.markerLayer=document.createElement('div');this.markerLayer.className='port-markers';this.container.append(this.markerLayer);}
   this.markerLayer.replaceChildren();this.markers=[];
@@ -308,11 +339,18 @@ export class PCScene {
   this.markerLayer.hidden=!!this.fanEditing;this.updatePlugHandle();
   const width=this.viewportWidth??this.container.clientWidth,height=this.viewportHeight??this.container.clientHeight;
   const targetIds=this.dragging?.source.ids||(this.hoverCableIds?.length?this.hoverCableIds:this.showPorts&&this.selectedCable?[this.selectedCable]:[]);
+  const m=this.markerMatrix??=new THREE.Matrix4(),point=this.markerPoint??=new THREE.Vector3();
+  this.root.updateWorldMatrix(true,false);
+  m.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse).multiply(this.root.matrixWorld);
   const project=(button,position,show)=>{
    if(!show){if(!button.hidden)button.hidden=true;return;}
-   const p=this.root.localToWorld(position.clone()).project(this.camera);
-   button.style.left=(p.x*.5+.5)*width+'px';button.style.top=(-p.y*.5+.5)*height+'px';
-   button.hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+   const p=point.copy(position).applyMatrix4(m);
+   const hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+   if(button.hidden!==hidden)button.hidden=hidden;
+   if(hidden)return;
+   const left=Math.round((p.x*.5+.5)*width*4)/4+'px',top=Math.round((.5-p.y*.5)*height*4)/4+'px';
+   if(button.style.left!==left)button.style.left=left;
+   if(button.style.top!==top)button.style.top=top;
   };
   for(const marker of this.markers){const target=targetIds.includes(marker.button.dataset.port);marker.button.classList.toggle('target',target);project(marker.button,marker.position,this.showPorts||target);}
   for(const source of this.sourceMarkers||[]){
@@ -327,10 +365,10 @@ export class PCScene {
  }
  fitCaseView(){
   this.controls.stopMotion();
-  const p=resolve(this.currentBuild||{}),f=caseLayout(p.case||{},p.gpu,p.cooler),center=this.root.localToWorld(new THREE.Vector3((f.side+f.back)/2,2.38,f.centerZ)),offset=this.camera.position.clone().sub(this.controls.target),back=offset.clone().normalize();
+  const p=resolve(this.currentBuild||{}),f=caseLayout(p.case||{},p.gpu,p.cooler),center=this.root.localToWorld(new THREE.Vector3((f.side+f.back)/2,(f.feet+f.roof)/2,f.centerZ)),offset=this.camera.position.clone().sub(this.controls.target),back=offset.clone().normalize();
   const right=new THREE.Vector3().crossVectors(this.camera.up,back).normalize(),up=new THREE.Vector3().crossVectors(back,right),tanV=Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2)),tanH=tanV*this.camera.aspect;
   const corners=[];
-  for(const x of [f.back-.04,f.side+.07])for(const y of [.04,4.69])for(const z of [f.rear-.10,f.front+.12]){
+  for(const x of [f.back-.04,f.side+.07])for(const y of [f.feet,f.roof])for(const z of [f.rear-.10,f.front+.12]){
    const v=new THREE.Vector3(x,y,z).applyMatrix4(this.root.matrixWorld).sub(center);
    corners.push([v.dot(right),v.dot(up),v.dot(back)]);
   }
@@ -346,9 +384,7 @@ export class PCScene {
   center.addScaledVector(right,Math.min(.42,far*tanH*.055));
   this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(back,far);this.controls.update();
  }
- makeCaseFlows(p){if(this.flowGroup){this.flowGroup.removeFromParent();this.flowGroup.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}this.flowParticles=[];this.makeFlows(p.frontFanCount??3);this.flowGroup.visible=this.airflow;}
- makeFlows(){this.makeFanFlows();}
- setOptions(options){if(['hideGlass','hideCooler','hideRearPanel'].some(key=>key in options&&this[key]!==options[key]))this.invalidateShadows();this.frameDirty=true;Object.assign(this,options);this.updateSideGuards();this.glass.visible=!this.hideGlass;this.rearPanel.visible=!this.hideRearPanel;if(this.parts.cooler)this.parts.cooler.visible=!this.hideCooler;this.flowGroup.visible=this.airflow;this.updateMarkers();}
+ setOptions(options){if(['hideGlass','hideCooler','hideRearPanel'].some(key=>key in options&&this[key]!==options[key]))this.invalidateShadows();this.frameDirty=true;Object.assign(this,options);this.updateSideGuards();this.glass.visible=!this.hideGlass;this.rearPanel.visible=!this.hideRearPanel;if(this.parts.cooler)this.parts.cooler.visible=!this.hideCooler;if('airflow' in options)this.makeCaseFlows();this.updateMarkers();}
  reset(){this.view('assembly');}
  zoom(factor){
   this.cableFlight.cancel();
@@ -398,7 +434,8 @@ export class PCScene {
   const project=this.projectionDirty||flying;
   this.projectionDirty=false;
   const rainbowKeys=this.keyboardModel&&this.keyboardLighting?.mode==='rainbow';
-  const animated=!!(this.running||this.transitions.length||this.dragging||this.fanDrag||this.externalCables?.drag||rainbowKeys||this.lighting?.mode==='rainbow');
+  const streams=this.airflow&&this.updateFanFlows(elapsed);
+  const animated=!!(streams||this.running||this.transitions.length||this.dragging||this.fanDrag||this.externalCables?.drag||rainbowKeys||this.lighting?.mode==='rainbow');
   const active=!!(project||animated||this.controls.autoRotate||this.controls.zoomTarget!=null);
   if(this.graphics){
    this.graphics.sample(time,active&&!resizing);
@@ -418,7 +455,6 @@ export class PCScene {
   if(this.transitions.length)this.invalidateShadows();
   if(this.running)for(const f of this.fans){const fraction=f.mountId?(f.direction==='in'?this.settings.front:this.settings.rear)/100:f.kind==='front'?this.settings.front/100:f.kind==='rear'?this.settings.rear/100:f.kind==='cpu'?this.settings.cpuFan/100:(this.settings.gpuFan??60)/100;f.rotor.rotation.z-=dt*fraction*12;}
   this.transitions=this.transitions.filter(t=>{const p=Math.min((time-t.start)/650,1);t.group.position.x=.65*(1-p)**3;return p<1;});
-  if(this.airflow)this.updateFanFlows(dt);
   if(this.looseDirty){this.looseDirty=false;this.drawLooseCable();}
   if(project){this.camera.updateMatrixWorld();this.updateFanMarkers();this.updateMarkers();this.externalCables?.update();}
   if(rainbowKeys)this.keyboardModel.userData.updateLighting(this.keyboardLighting,time);

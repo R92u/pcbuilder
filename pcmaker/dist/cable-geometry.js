@@ -40,17 +40,18 @@ export function strandPoints(cable,index){
  const offset=(index-(cable.strands-1)/2)*cable.radius*2.15;
  return cable.points.map((p,n)=>{
   const source=n===0&&cable.from==='Блок питания',end=n===cable.points.length-1;
-  // The vertical runs behind the tray are ribbons in the YZ plane.
-  // Offsetting only along Y would collapse every strand onto its neighbour.
-  if((n===2||n===3)&&['atx','eps','eps2'].includes(cable.id)){
-   const direction=cable.id==='atx'?-1:1;
-   return [p[0],p[1]+offset,p[2]+direction*offset];
+  const axis=cable.ribbon?.[n]||(source?'x':'y'),sign=axis[0]==='-'?-1:1;
+  if(cable.fixed&&n<2){
+   const lane={atx:-.071,eps:-.035,eps2:-.007,gpu1:.026,gpu2:.056,gpu3:.088,gpu16:.053,sataPower:.092}[cable.id];
+   const half=cable.radius*(cable.strands-1)*1.075;
+   const spread=n===0?Math.min(1,.071/half):1;
+   return [p[0]+offset*spread*sign,p[1]+lane,p[2]+(axis.endsWith('xz')?sign*offset:0)];
   }
-  const atPlug=n>=cable.points.length-2;
-  const ioLead=(n===0||n===cable.points.length-6)&&['panel','usb2'].includes(cable.id);
-  const axis=cable.sideRun?.includes(n)?2:ioLead||source||cable.spreadAxis==='x'||(atPlug&&cable.endSpreadAxis==='x')?0:1;
-  const taper=source?.60:end&&cable.id==='gpu16'?.65:1;
-  return p.map((v,k)=>v+(k===axis?offset*taper:0));
+  if(axis==='yx-')return [p[0]-offset,p[1]+offset,p[2]];
+  if(axis.endsWith('xz'))return [p[0]+offset*sign,p[1],p[2]+offset*sign];
+  const taper=source?.57:end&&cable.id==='gpu16'?.84:1;
+  if(axis==='yz'||axis==='yz-')return [p[0],p[1]+offset,p[2]+(axis==='yz-'?-offset:offset)];
+  return p.map((v,k)=>v+(k==='xyz'.indexOf(axis.at(-1))?offset*taper*sign:0));
  });
 }
 
@@ -88,13 +89,14 @@ export function routeTube(points,radius,sides=5,fillet=.075){
  return new TubeGeometry(path,count,radius,sides,false);
 }
 
+const sleeveSides=5,ringSize=sleeveSides+1;
 // Each strand can have a different number of rings.
 // The source paths and Frenet frame arrays can be collected after assembly.
 export function harnessGeometry(cable){
  const paths=Array.from({length:cable.strands},(_,i)=>strandPoints(cable,i));
- const fast=buildTube(paths,cable.radius,5,.075,{colored:true});
+ const fast=buildTube(paths,cable.radius,sleeveSides,.075,{colored:true});
  if(fast)return fast;
- const tubes=paths.map(path=>routeTube(path,cable.radius));
+ const tubes=paths.map(path=>routeTube(path,cable.radius,sleeveSides));
  const count=tubes.reduce((n,t)=>n+t.attributes.position.count,0);
  const indices=new (count>65535?Uint32Array:Uint16Array)(tubes.reduce((n,t)=>n+t.index.count,0));
  const geo=new BufferGeometry();
@@ -115,6 +117,61 @@ export function harnessGeometry(cable){
  }
  geo.setIndex(new BufferAttribute(indices,1));
  return geo;
+}
+
+export function installedHarness(cables,previous){
+ const ranges=new Map(),entries=[];
+ let vertices=0,indices=0;
+ for(const cable of cables){
+  const signature=JSON.stringify(cable);
+  const old=previous?.userData.ranges?.get(cable.id);
+  const reuse=old?.signature===signature;
+  const src=reuse?previous:harnessGeometry(cable);
+  const count=reuse?old.count:src.index.count;
+  // Untextured sleeves use five sides. The sixth vertex of each ring
+  // duplicates vertex zero for UV wrapping and is unnecessary in the scene.
+  const length=reuse?old.length:src.attributes.position.count/ringSize*sleeveSides;
+  const range={signature,count,length,start:indices,offset:vertices};
+  ranges.set(cable.id,range);
+  entries.push({src,range,old:reuse?old:null});
+  indices+=count;vertices+=length;
+ }
+ const geo=new BufferGeometry();
+ const idx=vertices>65535?new Uint32Array(indices):new Uint16Array(indices);
+ for(const name of ['position','normal','color']){
+  const merged=new Float32Array(vertices*3);
+  for(const {src,range,old} of entries){
+   const data=src.attributes[name].array;
+   if(old)merged.set(data.subarray(old.offset*3,(old.offset+old.length)*3),range.offset*3);
+   else{
+    let next=range.offset*3;
+    for(let i=0;i<data.length;i+=ringSize*3)for(let k=0;k<sleeveSides*3;k++)merged[next++]=data[i+k];
+   }
+  }
+  geo.setAttribute(name,new BufferAttribute(merged,3));
+ }
+ for(const {src,range,old} of entries){
+  const begin=old?.start??0,delta=range.offset-(old?.offset??0);
+  const source=src.index.array;
+  for(let i=0;i<range.count;i++){
+   const j=source[begin+i];
+   idx[range.start+i]=(old?j:Math.floor(j/ringSize)*sleeveSides+(j%ringSize)%sleeveSides)+delta;
+  }
+  if(!old)src.dispose();
+ }
+ geo.setIndex(new BufferAttribute(idx,1));geo.userData.ranges=ranges;
+ selectHarness(geo,null);
+ return geo;
+}
+
+export function selectHarness(geo,selected,held=false){
+ const current=geo.userData.ranges.get(selected);
+ geo.clearGroups();
+ if(!current){geo.addGroup(0,geo.index.count,0);return;}
+ const end=current.start+current.count;
+ if(current.start)geo.addGroup(0,current.start,0);
+ if(!held)geo.addGroup(current.start,current.count,1);
+ if(end<geo.index.count)geo.addGroup(end,geo.index.count-end,0);
 }
 
 export function splineTube(points,segments,radius,sides){

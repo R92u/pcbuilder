@@ -6,11 +6,27 @@ export function printedPlane(w,h){
  return geometry;
 }
 
+const artwork=new WeakMap();
+
+export function printTexture(part,id,height,paint){
+ let group=artwork.get(part);
+ if(!group)artwork.set(part,group=new Map());
+ if(group.has(id))return group.get(id);
+ const canvas=document.createElement('canvas');
+ canvas.width=512;canvas.height=height;
+ paint(canvas.getContext('2d'));
+ const map=new CanvasTexture(canvas);
+ map.colorSpace=SRGBColorSpace;map.anisotropy=2;
+ group.set(id,map);
+ return map;
+}
+
 // Pack within a replaceable component. A motherboard and a RAM kit never
 // share GPU resources, so removing one cannot invalidate the other.
 export function packMarkings(group){
  const cells=new Map(),pad=8;
  group.traverse(mesh=>{
+  artwork.delete(mesh);
   const id=mesh.userData.marking;
   if(!id||!mesh.material?.map||mesh.material.userData.lighting)return;
   if(!cells.has(id))cells.set(id,{image:mesh.material.map.image,meshes:[]});
@@ -24,6 +40,7 @@ export function packMarkings(group){
   const ctx=canvas.getContext('2d'),map=new CanvasTexture(canvas);
   map.colorSpace=SRGBColorSpace;map.anisotropy=2;
   for(const {image,meshes,top} of batch){
+   meshes[0].material.map.dispose();
    ctx.drawImage(image,pad,top);
    for(const mesh of meshes){
     const uv=mesh.geometry.attributes.uv;
@@ -32,7 +49,7 @@ export function packMarkings(group){
       1-(top+.5+(1-uv.getY(i))*(image.height-1))/height);
     }
     uv.needsUpdate=true;
-    mesh.material.map.dispose();mesh.material.map=map;
+    mesh.material.map=map;
     delete mesh.userData.marking;
    }
   }

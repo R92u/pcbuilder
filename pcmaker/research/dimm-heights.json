@@ -1,0 +1,94 @@
+{
+  "checkedAt": "2026-12-14",
+  "units": "mm",
+  "models": {
+    "mem-ntbsd4p32sp-16": {
+      "sku": "NTBSD4P32SP-16",
+      "height": 31.25,
+      "source": "https://storage.mtender.gov.md/get/4d43f100-3c89-4992-9114-5fcf6c6cc41a-1748592734607#page=2"
+    },
+    "mem-psd44g266681": {
+      "sku": "PSD44G266681",
+      "height": 31,
+      "width": 2.8,
+      "source": "https://api.cenoteka.rs/uploads/2023/08/informacije-o-proizvodu-en-patriot-4gb-ddr4-2666mhz-psd44g266681-64ca5f4c0cb49.pdf#page=2"
+    },
+    "mem-ks3200d4p13508g": {
+      "sku": "KS3200D4P13508G",
+      "height": 31.2,
+      "source": "https://club.dns-shop.ru/digest/168863-v-dns-poyavilis-moduli-operativnoi-pamyati-kingspec-ddr4-3200-emk/"
+    },
+    "mem-ntbsd4p26sp-08": {
+      "sku": "NTBSD4P26SP-08",
+      "height": 31.25,
+      "source": "https://storage.mtender.gov.md/get/4d43f100-3c89-4992-9114-5fcf6c6cc41a-1748592734607#page=2"
+    },
+    "mem-psd48g266681": {
+      "sku": "PSD48G266681",
+      "height": 31,
+      "width": 2.8,
+      "source": "https://api.cenoteka.rs/uploads/2023/08/informacije-o-proizvodu-en-patriot-8gb-ddr4-2666mhz-psd48g266681-64ca556680177.pdf#page=2"
+    },
+    "mem-ntbsd4p26sp-16": {
+      "sku": "NTBSD4P26SP-16",
+      "height": 31.25,
+      "source": "https://storage.mtender.gov.md/get/4d43f100-3c89-4992-9114-5fcf6c6cc41a-1748592734607#page=2"
+    },
+    "mem-psp48g3200h1": {
+      "sku": "PSP48G3200H1",
+      "height": 37,
+      "width": 6,
+      "source": "https://patriot-cms-media.sgp1.cdn.digitaloceanspaces.com/PSP_48_G3200_H1_sku_sheet_f505bb07b5.pdf#page=1"
+    },
+    "mem-ks2666d4p12016g": {
+      "sku": "KS2666D4P12016G",
+      "height": 31.25,
+      "source": "https://comparema.ru/modul-pamyati-ddr4-kingspec-16gb-2666mhz-cl19-1-2v-ks2666d4p12016g-380436"
+    },
+    "mem-au08ggb32csybgh": {
+      "sku": "AU08GGB32CSYBGH",
+      "height": 31.25,
+      "source": "https://aurapc.live/en/product/apacer-au-8gb-1x8gb-ddr4-3200-cl22-desktop-memory-3200-mts-12v-288-pin-u-dimm-au08ggb32csybgh-el-badr-group-price-egypt"
+    },
+    "mem-ntbsd5p48sp-16": {
+      "sku": "NTBSD5P48SP-16",
+      "height": 31.25,
+      "source": "https://v4.cecdn.yun300.cn/100001_2111025007/Netac%20Basic%20DDR5%20UDIMM%20Datasheet.pdf#page=2"
+    },
+    "mem-ax5u6000c3016g-dclabk": {
+      "sku": "AX5U6000C3016G-DCLABK",
+      "height": 43.56,
+      "width": 8,
+      "source": "https://www.overclockers.co.uk/adata-xpg-lancer-expo-xmp-32gb-2x16gb-ddr5-c30-6000mhz-dual-channel-kit-black/MEM-ADA-07171.html"
+    },
+    "mem-psp516g560081h1": {
+      "sku": "PSP516G560081H1",
+      "height": 37,
+      "width": 6,
+      "source": "https://supertec.com.pe/img-apps/productos/MEMORIA-PATRIOT-SIGNATURE-PREMIUM-DDR5-16GB-5600MT_S-CL46-PSP516G560081H1.pdf#page=1"
+    },
+    "mem-au08ggb26cqybgh": {
+      "sku": "AU08GGB26CQYBGH",
+      "height": 31.25,
+      "source": "https://betechno.ru/catalog/id/143780/modul_pamyati_apacer_ddr4_8gb_2666mhz_udimm_pc4_21300_cl19_1_2v_retail_1024_8_au08ggb26cqybgh/"
+    },
+    "mem-psp416g3200h1": {
+      "sku": "PSP416G3200H1",
+      "height": 37,
+      "width": 6,
+      "source": "https://www.regard.ru/api/site/files/goodspdf/download/14134#page=1"
+    },
+    "mem-psd432g32002": {
+      "sku": "PSD432G32002",
+      "height": 31,
+      "width": 3.2,
+      "source": "https://patriot-cms-media.sgp1.cdn.digitaloceanspaces.com/PSD_432_G32002_sku_sheet_ffa301eee3.pdf#page=1"
+    },
+    "mem-psd416g26662": {
+      "sku": "PSD416G26662",
+      "height": 31,
+      "width": 2.8,
+      "source": "https://gzhls.at/blob/ldb/c/3/0/c/f3ab39876ee729ba8ff1e2911988220f15a0.pdf#page=1"
+    }
+  }
+}
