@@ -1,6 +1,6 @@
 import './navigation.js';
 import {isVerified} from './verification.js';
-import {categories,byId,sanitizeBuild} from './catalog.js';
+import {categories,byId,emptyBuild,sanitizeBuild} from './catalog.js';
 import {productImages} from './product-images.js';
 import {compatibility} from './engine.js';
 import {formatTotals} from './money.js';
@@ -30,14 +30,17 @@ function applyBuild(item){
  const params=new URLSearchParams({build:categories.map(([key])=>build[key]||'').join(','),fans:encodeFans(fans)});
  location.href='./#'+params;
 }
-const draft=getBuild(),draftCount=categories.filter(([key])=>draft.build[key]).length;
+const draft=getBuild(),draftParts=categories.map(([key])=>byId[draft.build[key]]).filter(Boolean);
+const draftCount=draftParts.length;
 const preferredRegion=$('region-select');
 preferredRegion.value=draft.region;
 preferredRegion.addEventListener('change',()=>{
  try{localStorage.setItem('pcmaker-region',regionFor(preferredRegion.value).id);}catch{}
 });
 $('market-draft-count').innerHTML=draftCount+'<span>/8</span>';
-$('market-draft-name').textContent=byId[draft.build.cpu]?.short||'Начни с выбора комплектующих';
+const defaultCase=emptyBuild().case;
+const draftPart=byId[draft.build.cpu]||byId[draft.build.gpu]||draftParts.find(part=>part.id!==defaultCase);
+$('market-draft-name').textContent=draftPart?.short||draftPart?.name||'Начни с выбора комплектующих';
 
 let servicePromise,user=null,items=[],mine=false,query='',region='all',sort='newest',requestId=0,hasMore=false,editItem=null,authIntent=null;
 const local=['localhost','127.0.0.1'].includes(location.hostname);

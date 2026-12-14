@@ -13,6 +13,8 @@ import {normalizePriceHistory,historyToday,priceSourceKey,historyCurrencies} fro
 import {byStoreProduct} from '../dist/regions.js';
 import {createHash} from 'node:crypto';
 const root=path.resolve(import.meta.dirname,'..');
+const marketCheck=spawnSync(process.execPath,[path.join(root,'firebase/generate-rules.mjs'),'--check'],{encoding:'utf8'});
+if(marketCheck.status!==0)throw marketCheck.error||Error(marketCheck.stderr);
 for(const file of ['settings.js','settings.css','material3.css','material-catalog.css','material-workshop.css','workshop-layout.css','favicon.svg','store-picker.js','store-picker.css','price-history.css','price-history.json'])if(!fs.existsSync(path.join(root,'dist',file)))throw Error('Missing '+file);
 for(const name of ['price-history.js','price-history-ui.js']){
  const file=path.join(root,'dist',name);if(!fs.existsSync(file))throw Error('Missing '+name);

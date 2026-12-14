@@ -4,7 +4,12 @@ import {radiatorSupport} from '../dist/aio.js';
 const pick={cpu:p=>({socket:p.socket,memory:[p.memory].flat(),power:p.peakPower}),motherboard:p=>({socket:p.socket,memory:p.memory,maxRam:p.maxRam,slots:p.slots,form:p.form}),ram:p=>({memory:p.memory,capacity:p.capacity,modules:p.modules,height:p.height||0}),gpu:p=>({length:p.length,power:p.power,psu:p.recommendedPsu||0,pins:p.connectorType==='16pin',connectors:p.connectors||0}),cooler:p=>({socket:p.sockets,height:p.height,clearance:p.ramClearance||999,adjust:!!p.adjustableFrontFan,unlimited:!!p.ramUnrestricted,sockets:p.ramUnrestrictedSockets||[],aio:p.type==='aio',radiator:p.radiator||0,thickness:p.radiatorDimensions?.[2]||0}),psu:p=>({watts:p.watts,length:p.length,pins:!!p.connector16pin,pinWatts:p.connector16pinWatts||9999,connectors:p.connectors||0}),case:p=>({forms:p.forms,gpu:p.gpuLimit,cooler:p.coolerLimit,psu:p.psuLimit||9999,top:radiatorSupport[p.id]?.top||(p.concept==='dual'?[240,360]:[]),front:radiatorSupport[p.id]?.front||[],ram:p.id.startsWith('pop-air')?46:9999})};
 pick.storage = () => ({});
 const facts=Object.fromEntries(Object.entries(catalog).flatMap(([category,ps])=>ps.map(p=>[p.id,{category,...pick[category](p)}])));
-fs.writeFileSync(new URL('catalog-facts.json',import.meta.url),JSON.stringify(facts,null,2));
+function output(name,content){
+ const file=new URL(name,import.meta.url);
+ if(!process.argv.includes('--check'))return fs.writeFileSync(file,content);
+ if(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')!==content)throw Error('Stale '+name+'. Run node firebase/generate-rules.mjs and publish the reviewed market catalog.');
+}
+output('catalog-facts.json',JSON.stringify(facts,null,2));
 const functions=`function part(id) {return get(/databases/$(database)/documents/catalog/$(id)).data;}
 function knownBuild(b) {return b is map && b.keys().hasAll(${JSON.stringify(Object.keys(catalog))}) && b.keys().hasOnly(${JSON.stringify(Object.keys(catalog))}) && ${Object.keys(catalog).map(k=>`b.${k} is string && b.${k}.size()<=100`).join(' && ')};}`;
 const rules=`rules_version = '2';
@@ -45,5 +50,5 @@ service cloud.firestore {
  }
 }
 `;
-fs.writeFileSync(new URL('firestore.rules',import.meta.url),rules);
-console.log('Generated Firestore validation for',Object.values(catalog).flat().length,'parts');
+output('firestore.rules',rules);
+console.log(process.argv.includes('--check')?'Checked Firestore validation for':'Generated Firestore validation for',Object.values(catalog).flat().length,'parts');

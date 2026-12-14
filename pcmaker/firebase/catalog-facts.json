@@ -250,6 +250,113 @@
     ],
     "power": 253
   },
+  "r3-4100": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r5-4500": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r3-3100": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r3-3300x": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r5-3500": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r5-3500x": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "r5-3600": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
+  "g6900": {
+    "category": "cpu",
+    "socket": "LGA1700",
+    "memory": [
+      "DDR4",
+      "DDR5"
+    ],
+    "power": 46
+  },
+  "g7400": {
+    "category": "cpu",
+    "socket": "LGA1700",
+    "memory": [
+      "DDR4",
+      "DDR5"
+    ],
+    "power": 46
+  },
+  "i3-12100": {
+    "category": "cpu",
+    "socket": "LGA1700",
+    "memory": [
+      "DDR4",
+      "DDR5"
+    ],
+    "power": 89
+  },
+  "amd-athlon-200ge": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 47
+  },
+  "amd-athlon-3000g": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 47
+  },
+  "r3-1200-af": {
+    "category": "cpu",
+    "socket": "AM4",
+    "memory": [
+      "DDR4"
+    ],
+    "power": 88
+  },
   "b550": {
     "category": "motherboard",
     "socket": "AM4",
@@ -393,6 +500,46 @@
     "maxRam": 256,
     "slots": 4,
     "form": "ATX"
+  },
+  "b550m-aorus-elite": {
+    "category": "motherboard",
+    "socket": "AM4",
+    "memory": "DDR4",
+    "maxRam": 128,
+    "slots": 4,
+    "form": "Micro-ATX"
+  },
+  "a520m-a-pro": {
+    "category": "motherboard",
+    "socket": "AM4",
+    "memory": "DDR4",
+    "maxRam": 64,
+    "slots": 2,
+    "form": "Micro-ATX"
+  },
+  "h610m-e-ddr4": {
+    "category": "motherboard",
+    "socket": "LGA1700",
+    "memory": "DDR4",
+    "maxRam": 64,
+    "slots": 2,
+    "form": "Micro-ATX"
+  },
+  "a320m-hdv-r4": {
+    "category": "motherboard",
+    "socket": "AM4",
+    "memory": "DDR4",
+    "maxRam": 32,
+    "slots": 2,
+    "form": "Micro-ATX"
+  },
+  "b450m-hdv-r4": {
+    "category": "motherboard",
+    "socket": "AM4",
+    "memory": "DDR4",
+    "maxRam": 64,
+    "slots": 2,
+    "form": "Micro-ATX"
   },
   "rtx3060": {
     "category": "gpu",
@@ -658,6 +805,102 @@
     "pins": false,
     "connectors": 2
   },
+  "gt1030-aero-oc": {
+    "category": "gpu",
+    "length": 147,
+    "power": 30,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gtx1650-d6-ventus-xs-oc": {
+    "category": "gpu",
+    "length": 178,
+    "power": 75,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt710-1gd3h-lp": {
+    "category": "gpu",
+    "length": 146,
+    "power": 19,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt710-2gd3h-lp": {
+    "category": "gpu",
+    "length": 146,
+    "power": 19,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt730-n730-2gd3": {
+    "category": "gpu",
+    "length": 152,
+    "power": 49,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt730-n730k-lp-oc": {
+    "category": "gpu",
+    "length": 141,
+    "power": 30,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt730-asus-sl": {
+    "category": "gpu",
+    "length": 165,
+    "power": 25,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt1030-msi-passive": {
+    "category": "gpu",
+    "length": 153,
+    "power": 30,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt1030-asus-sl": {
+    "category": "gpu",
+    "length": 173,
+    "power": 30,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt710-asus-evo": {
+    "category": "gpu",
+    "length": 170,
+    "power": 19,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt610-afox-2gb": {
+    "category": "gpu",
+    "length": 164,
+    "power": 30,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
+  "gt710-afox-1gb": {
+    "category": "gpu",
+    "length": 146,
+    "power": 19,
+    "psu": 300,
+    "pins": false,
+    "connectors": 0
+  },
   "ddr4-32": {
     "category": "ram",
     "memory": "DDR4",
@@ -770,159 +1013,166 @@
     "modules": 2,
     "height": 39.2
   },
+  "viper-steel-16-3200": {
+    "category": "ram",
+    "memory": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "height": 44.4
+  },
   "mem-kf432c16bb1k2-32": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 34
   },
   "mem-ax4u32008g16a-dtwhd35g": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 36
   },
   "mem-pvs416g373c7k": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 44.4
   },
   "mem-kf568c34bbeak2-32": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 42.23
   },
   "mem-ntbsd4p32sp-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-kf432c16bb-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 34
   },
   "mem-kf432c16bb2a-8": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 43
   },
   "mem-kf556c36bbek2-16": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 34.9
   },
   "mem-psd44g266681": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 4,
     "modules": 1,
-    "height": 0
+    "height": 31
   },
   "mem-ks3200d4p13508g": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31.2
   },
   "mem-kf556c36bbek2-32": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 34.9
   },
   "mem-kf556c36bbe-16": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 34.9
   },
   "mem-ntbsd4p26sp-08": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-kvr32n22s8-8wp": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-psd48g266681": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31
   },
   "mem-kf560c30bbek2-16": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 34.9
   },
   "mem-ax4u32008g16a-dtwhd35": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 34
   },
   "mem-kf436c18bb-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 34
   },
   "mem-kf564c32bbek2-32": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 34.9
   },
   "mem-ntbsd4p26sp-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-pvv516g56c36": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 43
   },
   "mem-kvr32n22s8-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-ks3200d4p13516g": {
     "category": "ram",
@@ -936,77 +1186,77 @@
     "memory": "DDR5",
     "capacity": 64,
     "modules": 2,
-    "height": 0
+    "height": 34.9
   },
   "mem-psp48g3200h1": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 37
   },
   "mem-ks2666d4p12016g": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-ax5u6000c3016g-dtlabbk": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 33.8
   },
   "mem-au08ggb32csybgh": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-ax5u6000c3016g-dtlabrbk": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 40
   },
   "mem-ax5u6400c3216g-dclarwh": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 43.56
   },
   "mem-ax5u5600c468g-dtlabbk": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 16,
     "modules": 2,
-    "height": 0
+    "height": 33.8
   },
   "mem-ntbsd5p48sp-16": {
     "category": "ram",
-    "memory": "DDR4",
+    "memory": "DDR5",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-kf552c40bba-8": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 42.23
   },
   "mem-kf560c30bbe-32": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 1,
-    "height": 0
+    "height": 34.9
   },
   "mem-dgmad43200016d": {
     "category": "ram",
@@ -1020,7 +1270,7 @@
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 43.56
   },
   "mem-ks3200d4p12008g": {
     "category": "ram",
@@ -1041,70 +1291,70 @@
     "memory": "DDR5",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 37
   },
   "mem-au08ggb26cqybgh": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 31.25
   },
   "mem-ax5u5600c4616g-dtlabwh": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 33.8
   },
   "mem-kf432c16rb12-16": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 41.98
   },
   "mem-ax5u6400c3216g-dtlabbk": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 33.8
   },
   "mem-psp416g3200h1": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 37
   },
   "mem-ax5u6000c3616g-dtlabrbk": {
     "category": "ram",
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 40
   },
   "mem-ax4u32008g16a-sbkd35": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 8,
     "modules": 1,
-    "height": 0
+    "height": 34
   },
   "mem-psd432g32002": {
     "category": "ram",
-    "memory": "DDR5",
+    "memory": "DDR4",
     "capacity": 32,
     "modules": 1,
-    "height": 0
+    "height": 31
   },
   "mem-psd416g26662": {
     "category": "ram",
     "memory": "DDR4",
     "capacity": 16,
     "modules": 1,
-    "height": 0
+    "height": 31
   },
   "mem-ks2666d4p12008g": {
     "category": "ram",
@@ -1118,7 +1368,35 @@
     "memory": "DDR5",
     "capacity": 32,
     "modules": 2,
-    "height": 0
+    "height": 40
+  },
+  "patriot-8-3200": {
+    "category": "ram",
+    "memory": "DDR4",
+    "capacity": 8,
+    "modules": 1,
+    "height": 31
+  },
+  "patriot-16-3200": {
+    "category": "ram",
+    "memory": "DDR4",
+    "capacity": 16,
+    "modules": 1,
+    "height": 31
+  },
+  "amd-r7-4-2666": {
+    "category": "ram",
+    "memory": "DDR4",
+    "capacity": 4,
+    "modules": 1,
+    "height": 31
+  },
+  "crucial-basic-4-2666": {
+    "category": "ram",
+    "memory": "DDR4",
+    "capacity": 4,
+    "modules": 1,
+    "height": 31
   },
   "nv2": {
     "category": "storage"
@@ -1292,6 +1570,21 @@
     "category": "storage"
   },
   "ssd-r3mp30128g8": {
+    "category": "storage"
+  },
+  "p300-256": {
+    "category": "storage"
+  },
+  "p300-512": {
+    "category": "storage"
+  },
+  "cbr-bs24b-128": {
+    "category": "storage"
+  },
+  "netac-sa500-120": {
+    "category": "storage"
+  },
+  "kingspec-ne-128": {
     "category": "storage"
   },
   "ak400": {
@@ -1671,6 +1964,85 @@
     "radiator": 240,
     "thickness": 27
   },
+  "ag200": {
+    "category": "cooler",
+    "socket": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1200",
+      "LGA1151",
+      "LGA1150",
+      "LGA1155",
+      "LGA1851"
+    ],
+    "height": 133,
+    "clearance": 999,
+    "adjust": false,
+    "unlimited": false,
+    "sockets": [],
+    "aio": false,
+    "radiator": 0,
+    "thickness": 0
+  },
+  "ag300": {
+    "category": "cooler",
+    "socket": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1200",
+      "LGA1151",
+      "LGA1150",
+      "LGA1155"
+    ],
+    "height": 129,
+    "clearance": 999,
+    "adjust": false,
+    "unlimited": false,
+    "sockets": [],
+    "aio": false,
+    "radiator": 0,
+    "thickness": 0
+  },
+  "id-cooling-dk01s": {
+    "category": "cooler",
+    "socket": [
+      "AM4",
+      "AM5",
+      "LGA1200",
+      "LGA1151",
+      "LGA1150",
+      "LGA1155"
+    ],
+    "height": 43,
+    "clearance": 999,
+    "adjust": false,
+    "unlimited": false,
+    "sockets": [],
+    "aio": false,
+    "radiator": 0,
+    "thickness": 0
+  },
+  "gamma-archer": {
+    "category": "cooler",
+    "socket": [
+      "AM4",
+      "AM5",
+      "LGA1200",
+      "LGA1151",
+      "LGA1150",
+      "LGA1155"
+    ],
+    "height": 65.5,
+    "clearance": 999,
+    "adjust": false,
+    "unlimited": false,
+    "sockets": [],
+    "aio": false,
+    "radiator": 0,
+    "thickness": 0
+  },
   "pk550": {
     "category": "psu",
     "watts": 550,
@@ -1799,6 +2171,46 @@
     "pinWatts": 9999,
     "connectors": 3
   },
+  "pk700d": {
+    "category": "psu",
+    "watts": 700,
+    "length": 140,
+    "pins": false,
+    "pinWatts": 9999,
+    "connectors": 2
+  },
+  "pf450": {
+    "category": "psu",
+    "watts": 450,
+    "length": 140,
+    "pins": false,
+    "pinWatts": 9999,
+    "connectors": 2
+  },
+  "pf500": {
+    "category": "psu",
+    "watts": 500,
+    "length": 140,
+    "pins": false,
+    "pinWatts": 9999,
+    "connectors": 2
+  },
+  "exegate-400ppe": {
+    "category": "psu",
+    "watts": 400,
+    "length": 140,
+    "pins": false,
+    "pinWatts": 9999,
+    "connectors": 1
+  },
+  "exegate-450pph-lt": {
+    "category": "psu",
+    "watts": 450,
+    "length": 140,
+    "pins": false,
+    "pinWatts": 9999,
+    "connectors": 2
+  },
   "cc560": {
     "category": "case",
     "forms": [
@@ -1916,62 +2328,139 @@
     ],
     "ram": 9999
   },
-  "pcmaker-panorama": {
+  "matrexx40": {
     "category": "case",
     "forms": [
-      "ATX",
       "Micro-ATX",
       "Mini-ITX"
     ],
-    "gpu": 420,
-    "cooler": 190,
-    "psu": 200,
-    "top": [
-      240,
-      360
-    ],
-    "front": [],
-    "ram": 9999
-  },
-  "pcmaker-dual": {
-    "category": "case",
-    "forms": [
-      "ATX",
-      "Micro-ATX",
-      "Mini-ITX"
-    ],
-    "gpu": 400,
-    "cooler": 190,
-    "psu": 200,
-    "top": [
-      240,
-      360
-    ],
-    "front": [],
-    "ram": 9999
-  },
-  "pcmaker-compact": {
-    "category": "case",
-    "forms": [
-      "ATX",
-      "Micro-ATX",
-      "Mini-ITX"
-    ],
-    "gpu": 350,
-    "cooler": 190,
-    "psu": 200,
+    "gpu": 320,
+    "cooler": 165,
+    "psu": 160,
     "top": [
       240
     ],
+    "front": [
+      240
+    ],
+    "ram": 9999
+  },
+  "matrexx55-mesh": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 380,
+    "cooler": 160,
+    "psu": 170,
+    "top": [
+      240
+    ],
+    "front": [
+      240,
+      360
+    ],
+    "ram": 9999
+  },
+  "matrexx30": {
+    "category": "case",
+    "forms": [
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 250,
+    "cooler": 151,
+    "psu": 170,
+    "top": [],
     "front": [],
     "ram": 9999
   },
-  "b550m-aorus-elite": {
-    "category": "motherboard",
-    "socket": "AM4",
-    "memory": "DDR4",
-    "maxRam": 128,
-    "slots": 4,
-    "form": "Micro-ATX"
+  "zalman-s2-tg": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 330,
+    "cooler": 156,
+    "psu": 180,
+    "top": [],
+    "front": [],
+    "ram": 9999
+  },
+  "focus-g-red": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 380,
+    "cooler": 165,
+    "psu": 230,
+    "top": [],
+    "front": [],
+    "ram": 9999
+  },
+  "focus-g-blue": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 380,
+    "cooler": 165,
+    "psu": 230,
+    "top": [],
+    "front": [],
+    "ram": 9999
+  },
+  "focus-g-gray": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX"
+    ],
+    "gpu": 380,
+    "cooler": 165,
+    "psu": 230,
+    "top": [],
+    "front": [],
+    "ram": 9999
+  },
+  "view-270-green": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX",
+      "E-ATX"
+    ],
+    "gpu": 420,
+    "cooler": 180,
+    "psu": 220,
+    "top": [],
+    "front": [],
+    "ram": 9999
+  },
+  "view-270-pink": {
+    "category": "case",
+    "forms": [
+      "ATX",
+      "Micro-ATX",
+      "Mini-ITX",
+      "E-ATX"
+    ],
+    "gpu": 420,
+    "cooler": 180,
+    "psu": 220,
+    "top": [],
+    "front": [],
+    "ram": 9999
   }
 }

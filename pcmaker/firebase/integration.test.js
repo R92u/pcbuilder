@@ -28,6 +28,9 @@ test('Google emulator identity publishes, searches, edits and removes an AIO bui
  assert.equal((await service.call('/builds?q=проверка&offset=0')).items[0].id,id);
  await service.call('/builds/'+id,'PUT',{...data,title:'Обновлённая СЖО'});
  assert.equal((await service.call('/builds?mine=1&offset=0')).items[0].title,'Обновлённая СЖО');
+ const office={cpu:'amd-athlon-200ge',motherboard:'b450m-hdv-r4',gpu:'gt610-afox-2gb',ram:'amd-r7-4-2666',storage:'cbr-bs24b-128',cooler:'id-cooling-dk01s',psu:'exegate-400ppe',case:'matrexx30'};
+ await service.call('/builds/'+id,'PUT',{...data,region:'ru',build:office,fanLayout:defaultFanLayout(office)});
+ assert.deepEqual((await service.call('/builds/'+id)).build,office);
  await service.call('/builds/'+id,'DELETE');assert.equal((await service.call('/builds?offset=0')).items.length,0);
  const owner=(await service.call('/me')).user.id;
  await env.withSecurityRulesDisabled(async c=>{
