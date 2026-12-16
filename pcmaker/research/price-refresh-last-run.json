@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-14T21:13:30.810Z",
+  "checkedAt": "2026-12-16T00:32:51.115Z",
   "scope": {
     "region": "all",
     "host": "all",
@@ -9,7 +9,7 @@
   "updated": 377,
   "failed": 118,
   "manualRetained": 0,
-  "offerAttempts": 513,
+  "offerAttempts": 511,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
@@ -18,9 +18,13 @@
       "updated": 25,
       "failed": 7,
       "reasons": {
-        "product-not-confirmed": 7
+        "product-not-confirmed": 4,
+        "http-429": 1,
+        "source-rate-limited": 2
       },
-      "causes": {}
+      "causes": {
+        "http-429": 2
+      }
     },
     "lifebook-shop.ru": {
       "attempted": 26,
@@ -30,11 +34,11 @@
       "causes": {}
     },
     "kns.ru": {
-      "attempted": 196,
+      "attempted": 194,
       "updated": 132,
-      "failed": 64,
+      "failed": 62,
       "reasons": {
-        "product-not-confirmed": 64
+        "product-not-confirmed": 62
       },
       "causes": {}
     },
