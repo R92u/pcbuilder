@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-12-17T11:05:05.311Z",
+  "checkedAt": "2026-12-18T10:39:39.189Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 495,
-  "updated": 366,
-  "failed": 129,
+  "updated": 367,
+  "failed": 128,
   "manualRetained": 0,
   "offerAttempts": 511,
   "fallbackUpdated": 0,
@@ -43,10 +43,9 @@
     },
     "andpro.ru": {
       "attempted": 33,
-      "updated": 31,
-      "failed": 2,
+      "updated": 32,
+      "failed": 1,
       "reasons": {
-        "http-404": 1,
         "price-not-confirmed": 1
       },
       "causes": {}
