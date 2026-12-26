@@ -1,44 +1,44 @@
 {
-  "checkedAt": "2026-12-25T11:39:27.121Z",
+  "checkedAt": "2026-12-26T11:07:13.290Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 495,
-  "updated": 369,
-  "failed": 126,
+  "updated": 368,
+  "failed": 127,
   "manualRetained": 0,
-  "offerAttempts": 511,
+  "offerAttempts": 510,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
       "attempted": 32,
-      "updated": 17,
-      "failed": 15,
+      "updated": 16,
+      "failed": 16,
       "reasons": {
         "http-429": 1,
-        "source-rate-limited": 14
+        "source-rate-limited": 15
       },
       "causes": {
-        "http-429": 14
+        "http-429": 15
       }
-    },
-    "kns.ru": {
-      "attempted": 194,
-      "updated": 133,
-      "failed": 61,
-      "reasons": {
-        "product-not-confirmed": 61
-      },
-      "causes": {}
     },
     "lifebook-shop.ru": {
       "attempted": 26,
       "updated": 26,
       "failed": 0,
       "reasons": {},
+      "causes": {}
+    },
+    "kns.ru": {
+      "attempted": 193,
+      "updated": 132,
+      "failed": 61,
+      "reasons": {
+        "product-not-confirmed": 61
+      },
       "causes": {}
     },
     "andpro.ru": {
@@ -93,15 +93,6 @@
       },
       "causes": {}
     },
-    "5element.by": {
-      "attempted": 132,
-      "updated": 123,
-      "failed": 9,
-      "reasons": {
-        "product-not-confirmed": 9
-      },
-      "causes": {}
-    },
     "masterdom.by": {
       "attempted": 4,
       "updated": 0,
@@ -112,6 +103,15 @@
       "causes": {
         "http-403": 4
       }
+    },
+    "5element.by": {
+      "attempted": 132,
+      "updated": 123,
+      "failed": 9,
+      "reasons": {
+        "product-not-confirmed": 9
+      },
+      "causes": {}
     },
     "tecno.by": {
       "attempted": 1,
@@ -143,11 +143,9 @@
     },
     "cybermarket.by": {
       "attempted": 2,
-      "updated": 1,
-      "failed": 1,
-      "reasons": {
-        "http-404": 1
-      },
+      "updated": 2,
+      "failed": 0,
+      "reasons": {},
       "causes": {}
     },
     "dns-shop.ru": {
