@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-12-28T13:26:15.956Z",
+  "checkedAt": "2026-12-29T12:49:59.947Z",
   "scope": {
     "region": "all",
     "host": "all",
     "limit": 500
   },
   "attempted": 495,
-  "updated": 369,
-  "failed": 126,
+  "updated": 366,
+  "failed": 129,
   "manualRetained": 0,
-  "offerAttempts": 513,
+  "offerAttempts": 514,
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
     "regard.ru": {
       "attempted": 32,
-      "updated": 17,
-      "failed": 15,
+      "updated": 15,
+      "failed": 17,
       "reasons": {
         "http-429": 1,
-        "source-rate-limited": 14
+        "source-rate-limited": 16
       },
       "causes": {
-        "http-429": 14
+        "http-429": 16
       }
     },
     "lifebook-shop.ru": {
@@ -33,11 +33,11 @@
       "causes": {}
     },
     "kns.ru": {
-      "attempted": 196,
+      "attempted": 197,
       "updated": 132,
-      "failed": 64,
+      "failed": 65,
       "reasons": {
-        "product-not-confirmed": 64
+        "product-not-confirmed": 65
       },
       "causes": {}
     },
@@ -93,15 +93,6 @@
       },
       "causes": {}
     },
-    "5element.by": {
-      "attempted": 132,
-      "updated": 123,
-      "failed": 9,
-      "reasons": {
-        "product-not-confirmed": 9
-      },
-      "causes": {}
-    },
     "masterdom.by": {
       "attempted": 4,
       "updated": 0,
@@ -112,6 +103,15 @@
       "causes": {
         "http-403": 4
       }
+    },
+    "5element.by": {
+      "attempted": 132,
+      "updated": 123,
+      "failed": 9,
+      "reasons": {
+        "product-not-confirmed": 9
+      },
+      "causes": {}
     },
     "tecno.by": {
       "attempted": 1,
@@ -143,9 +143,11 @@
     },
     "cybermarket.by": {
       "attempted": 2,
-      "updated": 2,
-      "failed": 0,
-      "reasons": {},
+      "updated": 1,
+      "failed": 1,
+      "reasons": {
+        "http-404": 1
+      },
       "causes": {}
     },
     "dns-shop.ru": {
