@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-31T12:30:41.520Z",
+  "checkedAt": "2027-01-01T12:57:57.773Z",
   "scope": {
     "region": "all",
     "host": "all",
@@ -13,13 +13,6 @@
   "fallbackUpdated": 0,
   "withBackup": 24,
   "sources": {
-    "lifebook-shop.ru": {
-      "attempted": 26,
-      "updated": 26,
-      "failed": 0,
-      "reasons": {},
-      "causes": {}
-    },
     "regard.ru": {
       "attempted": 32,
       "updated": 15,
@@ -31,6 +24,13 @@
       "causes": {
         "http-429": 16
       }
+    },
+    "lifebook-shop.ru": {
+      "attempted": 26,
+      "updated": 26,
+      "failed": 0,
+      "reasons": {},
+      "causes": {}
     },
     "kns.ru": {
       "attempted": 197,
